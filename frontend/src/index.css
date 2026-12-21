@@ -1,0 +1,82 @@
+@import 'tailwindcss';
+
+/* Dark mode berbasis class "dark" pada <html>, diatur oleh useTheme */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Token warna semantik. Nilai terang di :root, nilai gelap di .dark */
+:root {
+  --bg: #f3f8fa;
+  --surface: #ffffff;
+  --ink: #0f2b3a;
+  --muted: #4c6a79;
+  --line: #d6e4ea;
+  --primary: #137a90;
+  --link: #0a6c7a;
+  --accent-soft: #e3f3f6;
+  --cta: #f97316;
+  --on-cta: #1c1208;
+  --warn-bg: #fff4e5;
+  --warn-ink: #7a3b00;
+  --warn-line: #f2c78f;
+  --hero-from: #137a90;
+  --hero-to: #0b4f9c;
+}
+
+.dark {
+  --bg: #0b1a22;
+  --surface: #12262f;
+  --ink: #e6f1f5;
+  --muted: #9bb5c1;
+  --line: #234350;
+  --primary: #2fa8bd;
+  --link: #6fd3e2;
+  --accent-soft: #163640;
+  --cta: #fb923c;
+  --on-cta: #1c1208;
+  --warn-bg: #3a2a12;
+  --warn-ink: #fcd9a8;
+  --warn-line: #6b4a1e;
+  --hero-from: #0f4f5e;
+  --hero-to: #0a2f63;
+}
+
+@theme inline {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-link: var(--link);
+  --color-accent-soft: var(--accent-soft);
+  --color-cta: var(--cta);
+  --color-on-cta: var(--on-cta);
+  --color-warn-bg: var(--warn-bg);
+  --color-warn-ink: var(--warn-ink);
+  --color-warn-line: var(--warn-line);
+  --color-hero-from: var(--hero-from);
+  --color-hero-to: var(--hero-to);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
