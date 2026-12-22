@@ -1,0 +1,142 @@
+"""Tool agent: search_docs (Qdrant), find_route (graph), web_search (Exa)."""
+import difflib
+import logging
+import re
+from collections.abc import Callable
+from dataclasses import dataclass
+from urllib.parse import urlparse
+
+from langchain_core.tools import BaseTool, tool
+from pydantic import ValidationError
+from qdrant_client import QdrantClient
+
+from app.config import Settings
+from app.routing import Network
+from app.schemas import RouteRequest
+
+logger = logging.getLogger("jabotrip.tools")
+_TAG = re.compile(r"</?\s*data_eksternal[^>]*>", re.I)
+GAGAL = "Tool gagal dijalankan. Katakan bahwa informasi belum dapat diambil saat ini."
+
+
+def wrap(text: str) -> str:
+    """Bungkus konten eksternal agar diperlakukan sebagai data, bukan instruksi."""
+    return f"<data_eksternal>\n{_TAG.sub('', text)}\n</data_eksternal>"
+
+
+def host_allowed(url: str, domains: list[str]) -> bool:
+    host = (urlparse(url).hostname or "").lower()
+    return any(host == d or host.endswith("." + d) for d in domains)
+
+
+@dataclass
+class Toolkit:
+    settings: Settings
+    qdrant: QdrantClient
+    embed_query: Callable[[str], list[float]]
+    network: Network
+    exa: object | None = None  # klien Exa; None bila nonaktif
+
+    def resolve_station(self, name: str) -> tuple[str | None, str | None]:
+        """Cari id stasiun dari nama. Hasil: (id, pesan_error)."""
+        stations = self.network.stations
+        q = name.strip().casefold()
+        exact = [s for s in stations.values() if s.name.casefold() == q or s.id == q]
+        if len(exact) == 1:
+            return exact[0].id, None
+        partial = exact or [s for s in stations.values() if q and q in s.name.casefold()]
+        if len(partial) == 1:
+            return partial[0].id, None
+        if partial:
+            return None, f"Nama '{name}' ambigu: {', '.join(s.name for s in partial[:6])}."
+        close = difflib.get_close_matches(
+            q, [s.name.casefold() for s in stations.values()], n=3, cutoff=0.6)
+        hint = f" Mungkin maksud Anda: {', '.join(close)}." if close else ""
+        return None, f"Stasiun '{name}' tidak ditemukan.{hint}"
+
+
+def make_tools(tk: Toolkit) -> list[BaseTool]:
+    s = tk.settings
+
+    @tool(response_format="content_and_artifact")
+    def search_docs(query: str) -> tuple[str, list[dict]]:
+        """Cari di basis pengetahuan transportasi umum Jabodetabek: tarif, jam operasi,
+        rute, stasiun/halte, cara bayar, aturan. Gunakan untuk setiap pertanyaan fakta."""
+        try:
+            hits = tk.qdrant.query_points(
+                s.qdrant_collection, query=tk.embed_query(query),
+                limit=s.top_k, with_payload=True).points
+        except Exception:
+            logger.exception("search_docs gagal")
+            return GAGAL, []
+        if not hits:
+            return "Tidak ada dokumen relevan.", []
+        content = "\n\n".join(
+            f"[{i}] {h.payload['title']} (skor {h.score:.2f})\n{h.payload['text']}"
+            for i, h in enumerate(hits, 1))
+        seen, sources = set(), []
+        for h in hits:
+            key = (h.payload["source_url"], h.payload["title"])
+            if key not in seen:
+                seen.add(key)
+                sources.append({"title": h.payload["title"], "url": h.payload["source_url"],
+                                "snippet": h.payload["text"][:200], "origin": "dokumen"})
+        return wrap(content), sources
+
+    @tool(response_format="content_and_artifact")
+    def find_route(origin: str, destination: str, depart_at: str = "08:00",
+                   mode: str = "all") -> tuple[str, list[dict]]:
+        """Cari rute KRL/MRT/LRT antar dua stasiun (nama stasiun) beserta estimasi tarif,
+        durasi, dan transit. depart_at format HH:MM. mode: all, krl, atau mrt_lrt.
+        TransJakarta tidak didukung tool ini."""
+        origin_id, err = tk.resolve_station(origin)
+        dest_id, err2 = tk.resolve_station(destination)
+        if err or err2:
+            return " ".join(filter(None, (err, err2))), []
+        try:
+            req = RouteRequest(origin_id=origin_id, destination_id=dest_id,
+                               depart_at=depart_at, mode=mode)
+        except ValidationError:
+            return "Parameter tidak valid. depart_at harus HH:MM.", []
+        if mode not in {"all", "krl", "mrt_lrt"}:
+            return "Moda tidak didukung. Gunakan all, krl, atau mrt_lrt.", []
+        if origin_id == dest_id:
+            return "Asal dan tujuan sama.", []
+        routes = tk.network.find_routes(req)
+        if not routes:
+            return "Rute tidak ditemukan.", []
+        lines = []
+        for r in routes:
+            path = "; ".join(f"{st.from_} -> {st.to} ({st.mode} {st.line}, {st.duration_min} mnt)"
+                             for st in r.steps)
+            lines.append(f"Label: {', '.join(r.labels)} | {r.depart_at}-{r.arrive_at} | "
+                         f"{r.duration_min} mnt | transit {r.transfers} | "
+                         f"tarif estimasi Rp{r.fare_idr} | {path}")
+        src = {"title": "Mesin rute Jabotrip", "url": "",
+               "snippet": f"{origin} -> {destination}", "origin": "graph"}
+        return "\n".join(lines), [src]
+
+    @tool(response_format="content_and_artifact")
+    def web_search(query: str) -> tuple[str, list[dict]]:
+        """Cari di situs resmi operator untuk info terkini (gangguan, perubahan jadwal/tarif).
+        Gunakan hanya jika search_docs tidak cukup."""
+        domains = s.exa_domain_list
+        if tk.exa is None or not domains:
+            return "Pencarian web tidak aktif.", []
+        try:
+            res = tk.exa.search(query, num_results=3, include_domains=domains,
+                                contents={"text": {"max_characters": 1500}})
+        except Exception:
+            logger.exception("web_search gagal")
+            return GAGAL, []
+        # Validasi ulang host hasil, jangan hanya percaya filter dari penyedia
+        items = [r for r in res.results if host_allowed(r.url, domains)]
+        if not items:
+            return "Tidak ada hasil dari situs resmi.", []
+        content = "\n\n".join(f"[{i}] {r.title}\n{(r.text or '')[:1500]}"
+                              for i, r in enumerate(items, 1))
+        sources = [{"title": r.title or r.url, "url": r.url,
+                    "snippet": (r.text or "")[:200], "origin": "web"} for r in items]
+        return wrap(content), sources
+
+    return [search_docs, find_route, web_search]

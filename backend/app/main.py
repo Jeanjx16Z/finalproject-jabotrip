@@ -5,7 +5,8 @@ from fastapi import FastAPI, Query, WebSocket, WebSocketDisconnect
 from pydantic import ValidationError
 from qdrant_client import QdrantClient
 
-from app import mock, routing
+from app import routing
+from app.agent import run_chat
 from app.config import get_settings
 from app.errors import AppError, register_error_handlers
 from app.schemas import ChatMessage, Health, RouteRequest, RouteResponse, Station
@@ -75,7 +76,7 @@ async def chat(ws: WebSocket) -> None:
                                     "message": "Pesan tidak valid."})
                 continue
             try:
-                async for event in mock.chat(msg.content):
+                async for event in run_chat(str(msg.session_id), msg.content):
                     await ws.send_json(event)
             except WebSocketDisconnect:
                 raise
