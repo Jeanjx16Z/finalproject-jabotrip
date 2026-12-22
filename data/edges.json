@@ -1,0 +1,278 @@
+[
+  {
+    "from": "mrt-lebak-bulus",
+    "to": "mrt-fatmawati",
+    "line": "MRT Utara-Selatan",
+    "mode": "mrt",
+    "duration_min": 3,
+    "source_url": "https://jakartamrt.co.id/rencana-perjalanan"
+  },
+  {
+    "from": "mrt-fatmawati",
+    "to": "mrt-cipete-raya",
+    "line": "MRT Utara-Selatan",
+    "mode": "mrt",
+    "duration_min": 3,
+    "source_url": "https://jakartamrt.co.id/rencana-perjalanan"
+  },
+  {
+    "from": "mrt-cipete-raya",
+    "to": "mrt-haji-nawi",
+    "line": "MRT Utara-Selatan",
+    "mode": "mrt",
+    "duration_min": 2,
+    "source_url": "https://jakartamrt.co.id/rencana-perjalanan"
+  },
+  {
+    "from": "mrt-haji-nawi",
+    "to": "mrt-blok-a",
+    "line": "MRT Utara-Selatan",
+    "mode": "mrt",
+    "duration_min": 2,
+    "source_url": "https://jakartamrt.co.id/rencana-perjalanan"
+  },
+  {
+    "from": "mrt-blok-a",
+    "to": "mrt-blok-m",
+    "line": "MRT Utara-Selatan",
+    "mode": "mrt",
+    "duration_min": 3,
+    "source_url": "https://jakartamrt.co.id/rencana-perjalanan"
+  },
+  {
+    "from": "mrt-blok-m",
+    "to": "mrt-asean",
+    "line": "MRT Utara-Selatan",
+    "mode": "mrt",
+    "duration_min": 2,
+    "source_url": "https://jakartamrt.co.id/rencana-perjalanan"
+  },
+  {
+    "from": "mrt-asean",
+    "to": "mrt-senayan",
+    "line": "MRT Utara-Selatan",
+    "mode": "mrt",
+    "duration_min": 3,
+    "source_url": "https://jakartamrt.co.id/rencana-perjalanan"
+  },
+  {
+    "from": "mrt-senayan",
+    "to": "mrt-istora",
+    "line": "MRT Utara-Selatan",
+    "mode": "mrt",
+    "duration_min": 2,
+    "source_url": "https://jakartamrt.co.id/rencana-perjalanan"
+  },
+  {
+    "from": "mrt-istora",
+    "to": "mrt-bendungan-hilir",
+    "line": "MRT Utara-Selatan",
+    "mode": "mrt",
+    "duration_min": 2,
+    "source_url": "https://jakartamrt.co.id/rencana-perjalanan"
+  },
+  {
+    "from": "mrt-bendungan-hilir",
+    "to": "mrt-setiabudi",
+    "line": "MRT Utara-Selatan",
+    "mode": "mrt",
+    "duration_min": 2,
+    "source_url": "https://jakartamrt.co.id/rencana-perjalanan"
+  },
+  {
+    "from": "mrt-setiabudi",
+    "to": "mrt-dukuh-atas",
+    "line": "MRT Utara-Selatan",
+    "mode": "mrt",
+    "duration_min": 2,
+    "source_url": "https://jakartamrt.co.id/rencana-perjalanan"
+  },
+  {
+    "from": "mrt-dukuh-atas",
+    "to": "mrt-bundaran-hi",
+    "line": "MRT Utara-Selatan",
+    "mode": "mrt",
+    "duration_min": 3,
+    "source_url": "https://jakartamrt.co.id/rencana-perjalanan"
+  },
+  {
+    "from": "lrt-kelapa-gading",
+    "to": "lrt-boulevard-utara",
+    "line": "LRT Jakarta",
+    "mode": "lrt",
+    "duration_min": 4,
+    "oneway": true,
+    "source_url": "https://lrtjakarta.co.id/schedule"
+  },
+  {
+    "from": "lrt-boulevard-utara",
+    "to": "lrt-kelapa-gading",
+    "line": "LRT Jakarta",
+    "mode": "lrt",
+    "duration_min": 5,
+    "oneway": true,
+    "source_url": "https://lrtjakarta.co.id/schedule"
+  },
+  {
+    "from": "lrt-boulevard-utara",
+    "to": "lrt-boulevard-selatan",
+    "line": "LRT Jakarta",
+    "mode": "lrt",
+    "duration_min": 3,
+    "oneway": true,
+    "source_url": "https://lrtjakarta.co.id/schedule"
+  },
+  {
+    "from": "lrt-boulevard-selatan",
+    "to": "lrt-boulevard-utara",
+    "line": "LRT Jakarta",
+    "mode": "lrt",
+    "duration_min": 3,
+    "oneway": true,
+    "source_url": "https://lrtjakarta.co.id/schedule"
+  },
+  {
+    "from": "lrt-boulevard-selatan",
+    "to": "lrt-pulomas",
+    "line": "LRT Jakarta",
+    "mode": "lrt",
+    "duration_min": 2,
+    "oneway": true,
+    "source_url": "https://lrtjakarta.co.id/schedule"
+  },
+  {
+    "from": "lrt-pulomas",
+    "to": "lrt-boulevard-selatan",
+    "line": "LRT Jakarta",
+    "mode": "lrt",
+    "duration_min": 2,
+    "oneway": true,
+    "source_url": "https://lrtjakarta.co.id/schedule"
+  },
+  {
+    "from": "lrt-pulomas",
+    "to": "lrt-equestrian",
+    "line": "LRT Jakarta",
+    "mode": "lrt",
+    "duration_min": 2,
+    "oneway": true,
+    "source_url": "https://lrtjakarta.co.id/schedule"
+  },
+  {
+    "from": "lrt-equestrian",
+    "to": "lrt-pulomas",
+    "line": "LRT Jakarta",
+    "mode": "lrt",
+    "duration_min": 2,
+    "oneway": true,
+    "source_url": "https://lrtjakarta.co.id/schedule"
+  },
+  {
+    "from": "lrt-equestrian",
+    "to": "lrt-velodrome",
+    "line": "LRT Jakarta",
+    "mode": "lrt",
+    "duration_min": 2,
+    "oneway": true,
+    "source_url": "https://lrtjakarta.co.id/schedule"
+  },
+  {
+    "from": "lrt-velodrome",
+    "to": "lrt-equestrian",
+    "line": "LRT Jakarta",
+    "mode": "lrt",
+    "duration_min": 2,
+    "oneway": true,
+    "source_url": "https://lrtjakarta.co.id/schedule"
+  },
+  {
+    "from": "lrt-velodrome",
+    "to": "lrt-rawamangun",
+    "line": "LRT Jakarta",
+    "mode": "lrt",
+    "duration_min": 3,
+    "oneway": true,
+    "source_url": "https://lrtjakarta.co.id/schedule"
+  },
+  {
+    "from": "lrt-rawamangun",
+    "to": "lrt-velodrome",
+    "line": "LRT Jakarta",
+    "mode": "lrt",
+    "duration_min": 3,
+    "oneway": true,
+    "source_url": "https://lrtjakarta.co.id/schedule"
+  },
+  {
+    "from": "lrt-rawamangun",
+    "to": "lrt-pramuka",
+    "line": "LRT Jakarta",
+    "mode": "lrt",
+    "duration_min": 3,
+    "oneway": true,
+    "source_url": "https://lrtjakarta.co.id/schedule"
+  },
+  {
+    "from": "lrt-pramuka",
+    "to": "lrt-rawamangun",
+    "line": "LRT Jakarta",
+    "mode": "lrt",
+    "duration_min": 3,
+    "oneway": true,
+    "source_url": "https://lrtjakarta.co.id/schedule"
+  },
+  {
+    "from": "lrt-pramuka",
+    "to": "lrt-matraman",
+    "line": "LRT Jakarta",
+    "mode": "lrt",
+    "duration_min": 2,
+    "oneway": true,
+    "source_url": "https://lrtjakarta.co.id/schedule"
+  },
+  {
+    "from": "lrt-matraman",
+    "to": "lrt-pramuka",
+    "line": "LRT Jakarta",
+    "mode": "lrt",
+    "duration_min": 2,
+    "oneway": true,
+    "source_url": "https://lrtjakarta.co.id/schedule"
+  },
+  {
+    "from": "lrt-matraman",
+    "to": "lrt-proklamasi",
+    "line": "LRT Jakarta",
+    "mode": "lrt",
+    "duration_min": 3,
+    "oneway": true,
+    "source_url": "https://lrtjakarta.co.id/schedule"
+  },
+  {
+    "from": "lrt-proklamasi",
+    "to": "lrt-matraman",
+    "line": "LRT Jakarta",
+    "mode": "lrt",
+    "duration_min": 2,
+    "oneway": true,
+    "source_url": "https://lrtjakarta.co.id/schedule"
+  },
+  {
+    "from": "lrt-proklamasi",
+    "to": "lrt-manggarai",
+    "line": "LRT Jakarta",
+    "mode": "lrt",
+    "duration_min": 3,
+    "oneway": true,
+    "source_url": "https://lrtjakarta.co.id/schedule"
+  },
+  {
+    "from": "lrt-manggarai",
+    "to": "lrt-proklamasi",
+    "line": "LRT Jakarta",
+    "mode": "lrt",
+    "duration_min": 3,
+    "oneway": true,
+    "source_url": "https://lrtjakarta.co.id/schedule"
+  }
+]

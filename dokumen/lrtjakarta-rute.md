@@ -34,7 +34,11 @@ Sumber: https://lrtjakarta.co.id/faq (diakses 2026-12-22).
 
 ## Tarif LRT Jakarta
 
-Pada 22 Desember 2026, halaman Jadwal Kereta di situs resmi LRT Jakarta (https://lrtjakarta.co.id/schedule) menampilkan tarif Rp5.000 untuk perjalanan dari Kelapa Gading ke Manggarai.
+Menurut data stasiun pada halaman Jadwal Kereta di situs resmi LRT Jakarta (https://lrtjakarta.co.id/schedule, diakses 22 Desember 2026), tarif LRT Jakarta adalah Rp5.000 untuk semua pasangan stasiun, berapa pun jumlah stasiun yang dilewati.
+
+## Waktu tempuh LRT Jakarta
+
+Data resmi yang sama mencantumkan waktu tempuh antarstasiun LRT Jakarta. Kelapa Gading ke Manggarai sekitar 27 menit, begitu juga arah sebaliknya. Contoh lain dari Kelapa Gading: ke Velodrome 13 menit, ke Rawamangun 16 menit, ke Pramuka 19 menit. Waktu antara dua stasiun bersebelahan sekitar 2 sampai 5 menit.
 
 ## Jadwal operasional LRT Jakarta
 
@@ -54,5 +58,5 @@ Jadwal dapat berubah, misalnya pada hari libur atau acara khusus. Jadwal terbaru
 ## Hal yang belum dipastikan tentang LRT Jakarta
 
 - Jadwal di atas dicatat pada hari Selasa. Belum dipastikan apakah jadwal akhir pekan dan hari libur sama.
-- Waktu tempuh dan jarak untuk ruas Velodrome sampai Manggarai belum ditemukan di sumber resmi.
-- Tarif Rp5.000 baru terlihat untuk rute Kelapa Gading ke Manggarai. Belum dipastikan apakah tarif yang sama berlaku untuk semua pasangan stasiun, dan tarif ini dapat berubah karena masih dievaluasi Pemprov DKI Jakarta.
+- Jarak dalam kilometer per ruas belum ditemukan di sumber resmi; yang tersedia adalah waktu tempuh.
+- Tarif dapat berubah karena masih dievaluasi Pemprov DKI Jakarta.

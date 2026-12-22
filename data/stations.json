@@ -1,0 +1,229 @@
+[
+  {
+    "id": "mrt-lebak-bulus",
+    "name": "Lebak Bulus",
+    "mode": "mrt",
+    "lines": [
+      "MRT Utara-Selatan"
+    ],
+    "source_url": "https://jakartamrt.co.id/rencana-perjalanan"
+  },
+  {
+    "id": "mrt-fatmawati",
+    "name": "Fatmawati",
+    "mode": "mrt",
+    "lines": [
+      "MRT Utara-Selatan"
+    ],
+    "source_url": "https://jakartamrt.co.id/rencana-perjalanan"
+  },
+  {
+    "id": "mrt-cipete-raya",
+    "name": "Cipete Raya",
+    "mode": "mrt",
+    "lines": [
+      "MRT Utara-Selatan"
+    ],
+    "source_url": "https://jakartamrt.co.id/rencana-perjalanan"
+  },
+  {
+    "id": "mrt-haji-nawi",
+    "name": "Haji Nawi",
+    "mode": "mrt",
+    "lines": [
+      "MRT Utara-Selatan"
+    ],
+    "source_url": "https://jakartamrt.co.id/rencana-perjalanan"
+  },
+  {
+    "id": "mrt-blok-a",
+    "name": "Blok A",
+    "mode": "mrt",
+    "lines": [
+      "MRT Utara-Selatan"
+    ],
+    "source_url": "https://jakartamrt.co.id/rencana-perjalanan"
+  },
+  {
+    "id": "mrt-blok-m",
+    "name": "Blok M",
+    "mode": "mrt",
+    "lines": [
+      "MRT Utara-Selatan"
+    ],
+    "source_url": "https://jakartamrt.co.id/rencana-perjalanan"
+  },
+  {
+    "id": "mrt-asean",
+    "name": "ASEAN",
+    "mode": "mrt",
+    "lines": [
+      "MRT Utara-Selatan"
+    ],
+    "source_url": "https://jakartamrt.co.id/rencana-perjalanan"
+  },
+  {
+    "id": "mrt-senayan",
+    "name": "Senayan",
+    "mode": "mrt",
+    "lines": [
+      "MRT Utara-Selatan"
+    ],
+    "source_url": "https://jakartamrt.co.id/rencana-perjalanan"
+  },
+  {
+    "id": "mrt-istora",
+    "name": "Istora",
+    "mode": "mrt",
+    "lines": [
+      "MRT Utara-Selatan"
+    ],
+    "source_url": "https://jakartamrt.co.id/rencana-perjalanan"
+  },
+  {
+    "id": "mrt-bendungan-hilir",
+    "name": "Bendungan Hilir",
+    "mode": "mrt",
+    "lines": [
+      "MRT Utara-Selatan"
+    ],
+    "source_url": "https://jakartamrt.co.id/rencana-perjalanan"
+  },
+  {
+    "id": "mrt-setiabudi",
+    "name": "Setiabudi",
+    "mode": "mrt",
+    "lines": [
+      "MRT Utara-Selatan"
+    ],
+    "source_url": "https://jakartamrt.co.id/rencana-perjalanan"
+  },
+  {
+    "id": "mrt-dukuh-atas",
+    "name": "Dukuh Atas",
+    "mode": "mrt",
+    "lines": [
+      "MRT Utara-Selatan"
+    ],
+    "source_url": "https://jakartamrt.co.id/rencana-perjalanan"
+  },
+  {
+    "id": "mrt-bundaran-hi",
+    "name": "Bundaran HI",
+    "mode": "mrt",
+    "lines": [
+      "MRT Utara-Selatan"
+    ],
+    "source_url": "https://jakartamrt.co.id/rencana-perjalanan"
+  },
+  {
+    "id": "lrt-kelapa-gading",
+    "name": "Kelapa Gading",
+    "mode": "lrt",
+    "lines": [
+      "LRT Jakarta"
+    ],
+    "source_url": "https://lrtjakarta.co.id/schedule",
+    "code": "KPG"
+  },
+  {
+    "id": "lrt-boulevard-utara",
+    "name": "Boulevard Utara",
+    "mode": "lrt",
+    "lines": [
+      "LRT Jakarta"
+    ],
+    "source_url": "https://lrtjakarta.co.id/schedule",
+    "code": "BVU"
+  },
+  {
+    "id": "lrt-boulevard-selatan",
+    "name": "Boulevard Selatan",
+    "mode": "lrt",
+    "lines": [
+      "LRT Jakarta"
+    ],
+    "source_url": "https://lrtjakarta.co.id/schedule",
+    "code": "BVS"
+  },
+  {
+    "id": "lrt-pulomas",
+    "name": "Pulomas",
+    "mode": "lrt",
+    "lines": [
+      "LRT Jakarta"
+    ],
+    "source_url": "https://lrtjakarta.co.id/schedule",
+    "code": "PUM"
+  },
+  {
+    "id": "lrt-equestrian",
+    "name": "Equestrian",
+    "mode": "lrt",
+    "lines": [
+      "LRT Jakarta"
+    ],
+    "source_url": "https://lrtjakarta.co.id/schedule",
+    "code": "EQT"
+  },
+  {
+    "id": "lrt-velodrome",
+    "name": "Velodrome",
+    "mode": "lrt",
+    "lines": [
+      "LRT Jakarta"
+    ],
+    "source_url": "https://lrtjakarta.co.id/schedule",
+    "code": "VEL"
+  },
+  {
+    "id": "lrt-rawamangun",
+    "name": "Rawamangun",
+    "mode": "lrt",
+    "lines": [
+      "LRT Jakarta"
+    ],
+    "source_url": "https://lrtjakarta.co.id/schedule",
+    "code": "RWM"
+  },
+  {
+    "id": "lrt-pramuka",
+    "name": "Pramuka",
+    "mode": "lrt",
+    "lines": [
+      "LRT Jakarta"
+    ],
+    "source_url": "https://lrtjakarta.co.id/schedule",
+    "code": "PKA"
+  },
+  {
+    "id": "lrt-matraman",
+    "name": "Matraman",
+    "mode": "lrt",
+    "lines": [
+      "LRT Jakarta"
+    ],
+    "source_url": "https://lrtjakarta.co.id/schedule",
+    "code": "MAT"
+  },
+  {
+    "id": "lrt-proklamasi",
+    "name": "Proklamasi",
+    "mode": "lrt",
+    "lines": [
+      "LRT Jakarta"
+    ],
+    "source_url": "https://lrtjakarta.co.id/schedule",
+    "code": "PKM"
+  },
+  {
+    "id": "lrt-manggarai",
+    "name": "Manggarai",
+    "mode": "lrt",
+    "lines": [
+      "LRT Jakarta"
+    ],
+    "source_url": "https://lrtjakarta.co.id/schedule",
+    "code": "MGI"
+  }
+]

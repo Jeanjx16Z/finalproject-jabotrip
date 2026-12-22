@@ -106,7 +106,7 @@
     "rule": "flat",
     "params": {
       "price": 5000,
-      "note": "LRT Jakarta. Ditampilkan untuk rute Kelapa Gading-Manggarai di halaman Jadwal Kereta resmi pada 2026-12-22. Belum dipastikan untuk semua pasangan stasiun. Jika LRT Jabodebek ditambahkan, perlu mode terpisah karena tarifnya berbeda."
+      "note": "LRT Jakarta. Rp5.000 untuk semua pasangan stasiun menurut data stasiun di halaman Jadwal Kereta resmi (diakses 2026-12-22). Jika LRT Jabodebek ditambahkan, perlu mode terpisah karena tarifnya berbeda."
     },
     "source_url": "https://lrtjakarta.co.id/schedule",
     "retrieved_at": "2026-12-22"

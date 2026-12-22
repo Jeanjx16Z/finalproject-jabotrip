@@ -16,14 +16,20 @@ Pada 22 Desember 2026, tarif di fitur Rencana Perjalanan situs resmi MRT Jakarta
 
 ## Jadwal operasional MRT Jakarta
 
-Menurut fitur Rencana Perjalanan di situs resmi MRT Jakarta (https://jakartamrt.co.id/rencana-perjalanan, diakses 22 Desember 2026):
+Menurut data jadwal per stasiun yang dipakai fitur Rencana Perjalanan di situs resmi MRT Jakarta (https://jakartamrt.co.id/rencana-perjalanan, diakses 22 Desember 2026), jam keberangkatan MRT Jakarta dari stasiun ujung sama untuk hari kerja dan akhir pekan:
 
 | Arah MRT Jakarta | Kereta pertama | Kereta terakhir |
 | --- | --- | --- |
-| Lebak Bulus ke Bundaran HI | 05.12 | belum dicatat (setelah 23.12) |
-| Bundaran HI ke Lebak Bulus | 05.21 | 23.31 |
+| Lebak Bulus ke Bundaran HI | 05.00 | 23.27 |
+| Bundaran HI ke Lebak Bulus | 05.06 | 23.31 |
 
-Setelah kereta terakhir, fitur Rencana Perjalanan menampilkan kereta pertama hari berikutnya. Jadwal dapat berubah pada hari libur atau acara khusus.
+Pada hari kerja ada 142 keberangkatan per arah, sedangkan pada akhir pekan 109 keberangkatan. Jarak antarkereta pada hari kerja sekitar 5 menit pada jam sibuk dan 10 menit di luar jam sibuk; pada akhir pekan umumnya 10 menit.
+
+Jadwal dapat berubah pada hari libur atau acara khusus.
+
+## Waktu tempuh MRT Jakarta
+
+Waktu tempuh MRT Jakarta dihitung dari selisih jam keberangkatan kereta yang sama di stasiun berurutan pada jadwal resmi. Perjalanan Lebak Bulus ke Bundaran HI sekitar 29 menit. Contoh lain: Blok M ke Bundaran HI sekitar 16 menit, Senayan ke Dukuh Atas sekitar 8 menit. Waktu antarstasiun berkisar 2 sampai 3,5 menit.
 
 ## Cara tarif MRT Jakarta dihitung
 
@@ -64,6 +70,6 @@ Tabel lengkap 13 × 13 stasiun tersedia di data/fares.json (mode MRT).
 
 ## Hal yang belum dipastikan tentang MRT Jakarta
 
-- Kereta terakhir dari Lebak Bulus ke Bundaran HI belum dicatat; yang sudah terlihat adalah keberangkatan pukul 23.12.
-- Jadwal dicatat pada hari Selasa. Belum dipastikan apakah jadwal akhir pekan dan hari libur sama.
+- Tampilan Rencana Perjalanan tidak menampilkan keberangkatan pertama dalam daftar (misalnya menampilkan 05.12, bukan 05.00, untuk Lebak Bulus). Angka di dokumen ini diambil dari data jadwal yang sama dan perlu dicek ulang langsung di stasiun bila ada keraguan.
+- Jadwal hari libur nasional belum dipastikan.
 - Fitur Rencana Perjalanan selalu menampilkan estimasi waktu 10 menit untuk rute pendek maupun ujung ke ujung, sehingga angka itu tidak dipakai sebagai waktu tempuh.
