@@ -3,8 +3,9 @@ import logging
 
 from fastapi import FastAPI, Query, WebSocket, WebSocketDisconnect
 from pydantic import ValidationError
+from qdrant_client import QdrantClient
 
-from app import mock
+from app import mock, routing
 from app.config import get_settings
 from app.errors import AppError, register_error_handlers
 from app.schemas import ChatMessage, Health, RouteRequest, RouteResponse, Station
@@ -22,28 +23,40 @@ def health() -> Health:
     return Health(
         llm_configured=bool(s.google_api_key.get_secret_value()),
         exa_configured=bool(s.exa_api_key.get_secret_value()),
-        index_ready=False,
+        index_ready=_index_ready(),
     )
+
+
+def _index_ready() -> bool:
+    s = get_settings()
+    try:
+        client = QdrantClient(url=s.qdrant_url, timeout=5,
+                              api_key=s.qdrant_api_key.get_secret_value() or None)
+        return client.count(s.qdrant_collection).count > 0
+    except Exception:
+        # Qdrant mati atau collection belum ada: bukan kegagalan health check
+        return False
 
 
 @app.get("/api/stations")
 def stations(q: str = Query("", max_length=64)) -> list[Station]:
     needle = q.casefold()
-    return [s for s in mock.STATIONS if needle in s.name.casefold()]
+    return [s for s in routing.get_network().stations.values() if needle in s.name.casefold()]
 
 
 @app.post("/api/routes")
 def routes(req: RouteRequest) -> RouteResponse:
     if req.mode not in {"all", "krl", "mrt_lrt"}:
         raise AppError(422, "MODE_NOT_SUPPORTED", "Moda ini belum didukung. Gunakan chatbot.")
-    known = {s.id for s in mock.STATIONS}
-    if not {req.origin_id, req.destination_id} <= known:
+    network = routing.get_network()
+    if not {req.origin_id, req.destination_id} <= network.stations.keys():
         raise AppError(404, "STATION_NOT_FOUND", "Stasiun tidak ditemukan.")
     if req.origin_id == req.destination_id:
         raise AppError(422, "INPUT_INVALID", "Asal dan tujuan harus berbeda.")
-    if req.mode == "mrt_lrt":
+    found = network.find_routes(req)
+    if not found:
         raise AppError(404, "NO_ROUTE", "Rute tidak ditemukan.")
-    return RouteResponse(routes=mock.find_routes(req))
+    return RouteResponse(routes=found)
 
 
 @app.websocket("/ws/chat")
