@@ -2,6 +2,7 @@ import { Footer } from './components/Footer'
 import { Header } from './components/Header'
 import { HealthNotice } from './components/HealthNotice'
 import { Hero } from './components/Hero'
+import { MockBadge } from './components/MockBadge'
 import { useHealth } from './hooks/useHealth'
 import { useTheme } from './hooks/useTheme'
 
@@ -15,6 +16,7 @@ export default function App() {
         Lewati ke konten
       </a>
       <Header theme={theme} onToggleTheme={toggle} />
+      {import.meta.env.VITE_USE_MOCK === 'true' && <MockBadge />}
       <HealthNotice state={health} />
       <main id="konten">
         <Hero />
