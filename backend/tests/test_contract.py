@@ -33,12 +33,20 @@ def test_error_rute(patch, status, code):
     assert (res.status_code, res.json()["error"]["code"]) == (status, code)
 
 
-def test_websocket():
+def test_websocket_tanpa_api_key():
     with client.websocket_connect("/ws/chat") as ws:
         ws.send_text("bukan json")
         assert ws.receive_json()["code"] == "INPUT_INVALID"
         ws.send_json({"type": "message", "session_id": str(uuid4()), "content": "halo"})
-        events = [ws.receive_json()]
-        while events[-1]["type"] != "done":
-            events.append(ws.receive_json())
-    assert [e["type"] for e in events] == ["status", "token", "token", "token", "sources", "done"]
+        assert ws.receive_json()["code"] == "LLM_NOT_CONFIGURED"
+
+
+def test_websocket_meneruskan_event(monkeypatch):
+    async def fake(session_id, content):
+        for event in ({"type": "token", "content": "a"}, {"type": "done"}):
+            yield event
+
+    monkeypatch.setattr("app.main.run_chat", fake)
+    with client.websocket_connect("/ws/chat") as ws:
+        ws.send_json({"type": "message", "session_id": str(uuid4()), "content": "halo"})
+        assert [ws.receive_json()["type"] for _ in range(2)] == ["token", "done"]

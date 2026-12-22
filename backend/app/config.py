@@ -15,9 +15,18 @@ class Settings(BaseSettings):
     embedding_dim: int = 768
     qdrant_url: str = "http://localhost:6333"
     qdrant_api_key: SecretStr = SecretStr("")
+    thinking_level: str = "medium"
+    top_k: int = 5
+    # Daftar domain resmi dipisah koma; kosong berarti web_search nonaktif
+    exa_domains: str = ""
     qdrant_collection: str = "jabotrip_docs"
     docs_dir: str = "../dokumen"
     data_dir: str = "../data"
+
+
+    @property
+    def exa_domain_list(self) -> list[str]:
+        return [d.strip().lower() for d in self.exa_domains.split(",") if d.strip()]
 
 
 @lru_cache
