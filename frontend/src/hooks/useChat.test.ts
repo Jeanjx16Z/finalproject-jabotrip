@@ -76,6 +76,15 @@ describe('reconnect dan rate limit', () => {
     expect(answer(hook)).toMatchObject({ error: 'NETWORK' })
   })
 
+  it('masih menunggu setelah 60 detik diam, lalu menyerah di 70 detik', () => {
+    const hook = start()
+    act(() => last().open())
+    wait(60_000)
+    expect(answer(hook)).toMatchObject({ pending: true })
+    wait(10_000)
+    expect(answer(hook)).toMatchObject({ error: 'TIMEOUT', pending: false })
+  })
+
   it('menahan pengiriman selama 10 detik setelah RATE_LIMITED', () => {
     const hook = start()
     act(() => last().open())

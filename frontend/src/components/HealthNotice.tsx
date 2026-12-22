@@ -10,7 +10,7 @@ export function HealthNotice({ state }: { state: HealthState }) {
       : [
           ...(state.health.llm_configured
             ? []
-            : ['Kunci API Google belum diisi pada konfigurasi server (.env), jadi chatbot belum memberi jawaban asli. Jawaban yang muncul masih contoh.']),
+            : ['Chatbot belum aktif karena kunci API Google belum diisi pada konfigurasi server (.env).']),
           ...(state.health.index_ready
             ? []
             : ['Indeks dokumen belum siap, jadi jawaban chatbot belum dapat disertai sumber.']),

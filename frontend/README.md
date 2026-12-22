@@ -18,5 +18,6 @@ pip install -r requirements-dev.txt
 uvicorn app.main:app --port 8000
 ```
 
-Selama `data/` belum ada, backend memakai data contoh FIKTIF. Chat backend juga masih jawaban tiruan.
+Selama `data/stations.json` belum ada, backend memakai data rute contoh FIKTIF.
+Chat asli butuh `GOOGLE_API_KEY` di `backend/.env`; tanpa itu muncul error "Chatbot belum aktif".
 Di mode chat tiruan (`dev:mock`), ketik `/error`, `/ratelimit`, atau `/internal` untuk mencoba kondisi error.

@@ -5,8 +5,11 @@ import { parseServerMessage } from '../api/guards'
 import { CHAT_MAX_LENGTH, type ChatSource, type ChatStage } from '../api/types'
 import { COOLDOWN_SECONDS, useCooldown } from './useCooldown'
 
-/** Batas diam: diulang setiap ada event, jadi jawaban panjang yang terus mengalir tidak terpotong. */
-const IDLE_TIMEOUT_MS = 30_000
+/**
+ * Batas diam: diulang setiap ada event, jadi jawaban panjang yang terus mengalir tidak terpotong.
+ * Harus lebih besar dari TIMEOUT_S (60 s) di backend/app/agent.py, supaya error dari server sempat tiba.
+ */
+const IDLE_TIMEOUT_MS = 70_000
 /** Jeda sambung ulang bila koneksi gagal terbuka. Habis daftar ini, giliran dianggap gagal. */
 const RECONNECT_DELAYS_MS = [1000, 2000, 4000]
 
