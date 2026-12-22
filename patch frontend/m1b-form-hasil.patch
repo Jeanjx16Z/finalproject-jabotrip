@@ -1,0 +1,1089 @@
+From de1c64d66edb0d8ef31a1bfce7715deb4c8d93ab Mon Sep 17 00:00:00 2001
+From: Darryl <darryl@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 03:09:29 +0000
+Subject: [PATCH] feat(frontend): form pencarian rute, autocomplete stasiun,
+ dan kartu hasil (M1b)
+
+---
+ frontend/src/App.tsx                         |   2 +
+ frontend/src/components/Hero.tsx             |   4 +-
+ frontend/src/components/ModeTabs.tsx         |  41 +++
+ frontend/src/components/RouteCard.tsx        |  79 ++++++
+ frontend/src/components/RouteResults.tsx     |  82 ++++++
+ frontend/src/components/RouteSearch.test.tsx | 280 +++++++++++++++++++
+ frontend/src/components/RouteSearch.tsx      |  16 ++
+ frontend/src/components/SearchForm.tsx       |  98 +++++++
+ frontend/src/components/StationCombobox.tsx  | 153 ++++++++++
+ frontend/src/hooks/useRouteSearch.ts         |  41 +++
+ frontend/src/hooks/useStationSearch.ts       |  51 ++++
+ frontend/src/index.css                       |   3 +
+ frontend/src/lib/format.test.ts              |  31 ++
+ frontend/src/lib/format.ts                   |  51 ++++
+ 14 files changed, 930 insertions(+), 2 deletions(-)
+ create mode 100644 frontend/src/components/ModeTabs.tsx
+ create mode 100644 frontend/src/components/RouteCard.tsx
+ create mode 100644 frontend/src/components/RouteResults.tsx
+ create mode 100644 frontend/src/components/RouteSearch.test.tsx
+ create mode 100644 frontend/src/components/RouteSearch.tsx
+ create mode 100644 frontend/src/components/SearchForm.tsx
+ create mode 100644 frontend/src/components/StationCombobox.tsx
+ create mode 100644 frontend/src/hooks/useRouteSearch.ts
+ create mode 100644 frontend/src/hooks/useStationSearch.ts
+ create mode 100644 frontend/src/lib/format.test.ts
+ create mode 100644 frontend/src/lib/format.ts
+
+diff --git a/frontend/src/App.tsx b/frontend/src/App.tsx
+index eed7858..22d3dd9 100644
+--- a/frontend/src/App.tsx
++++ b/frontend/src/App.tsx
+@@ -3,6 +3,7 @@ import { Header } from './components/Header'
+ import { HealthNotice } from './components/HealthNotice'
+ import { Hero } from './components/Hero'
+ import { MockBadge } from './components/MockBadge'
++import { RouteSearch } from './components/RouteSearch'
+ import { useHealth } from './hooks/useHealth'
+ import { useTheme } from './hooks/useTheme'
+ 
+@@ -20,6 +21,7 @@ export default function App() {
+       <HealthNotice state={health} />
+       <main id="konten">
+         <Hero />
++        <RouteSearch />
+         {/* Kerangka section; isinya diisi pada milestone berikutnya */}
+         <section id="peta-rute" className="mx-auto max-w-6xl px-4 py-12">
+           <h2 className="text-2xl font-bold">Peta Rute</h2>
+diff --git a/frontend/src/components/Hero.tsx b/frontend/src/components/Hero.tsx
+index e565b2b..d2b2fae 100644
+--- a/frontend/src/components/Hero.tsx
++++ b/frontend/src/components/Hero.tsx
+@@ -1,8 +1,8 @@
+-/** Bagian pembuka. Form pencarian rute ditambahkan pada M1. */
++/** Bagian pembuka. Form pencarian menumpuk di tepi bawahnya (lihat RouteSearch). */
+ export function Hero() {
+   return (
+     <section id="beranda" className="bg-linear-to-br from-hero-from to-hero-to text-white">
+-      <div className="mx-auto max-w-6xl px-4 py-14 md:py-20">
++      <div className="mx-auto max-w-6xl px-4 pt-14 pb-24 md:pt-20 md:pb-28">
+         <h1 className="max-w-2xl text-3xl leading-tight font-bold md:text-5xl">
+           Keliling Jabodetabek Tanpa Macet, Lebih Hemat &amp; Mudah
+         </h1>
+diff --git a/frontend/src/components/ModeTabs.tsx b/frontend/src/components/ModeTabs.tsx
+new file mode 100644
+index 0000000..3f77d28
+--- /dev/null
++++ b/frontend/src/components/ModeTabs.tsx
+@@ -0,0 +1,41 @@
++import type { RouteMode } from '../api/types'
++
++interface Props {
++  value: RouteMode
++  onChange: (mode: RouteMode) => void
++}
++
++const OPTIONS: Array<{ value: RouteMode; label: string }> = [
++  { value: 'all', label: 'Semua Moda' },
++  { value: 'krl', label: 'KRL' },
++  { value: 'mrt_lrt', label: 'MRT/LRT' },
++]
++
++const pill = 'rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors'
++
++/** Filter moda (radio group). TransJakarta tidak punya mesin rute, jadi dilayani chatbot. */
++export function ModeTabs({ value, onChange }: Props) {
++  return (
++    <div role="radiogroup" aria-label="Moda transportasi" className="flex flex-wrap gap-2">
++      {OPTIONS.map((o) => {
++        const selected = o.value === value
++        return (
++          <button
++            key={o.value}
++            type="button"
++            role="radio"
++            aria-checked={selected}
++            onClick={() => onChange(o.value)}
++            className={`${pill} ${selected ? 'border-primary bg-primary text-on-primary' : 'border-line bg-surface hover:border-primary'}`}
++          >
++            {o.label}
++          </button>
++        )
++      })}
++      {/* Aktif bersama chatbot pada langkah (d); sementara dinonaktifkan */}
++      <button type="button" disabled title="Segera hadir lewat chatbot" className={`${pill} border-line bg-surface text-muted opacity-70`}>
++        TransJakarta
++      </button>
++    </div>
++  )
++}
+diff --git a/frontend/src/components/RouteCard.tsx b/frontend/src/components/RouteCard.tsx
+new file mode 100644
+index 0000000..97b0c6a
+--- /dev/null
++++ b/frontend/src/components/RouteCard.tsx
+@@ -0,0 +1,79 @@
++import { useId, useState } from 'react'
++
++import type { Route } from '../api/types'
++import { arrivalDayOffset, formatRupiah, formatTransfers, isRouteLabel, modeLabel, routeLabelText } from '../lib/format'
++
++/** Semua teks dari server dirender sebagai teks biasa (React meng-escape otomatis). */
++export function RouteCard({ route }: { route: Route }) {
++  const [open, setOpen] = useState(false)
++  const detailId = useId()
++  const dayOffset = arrivalDayOffset(route.depart_at, route.duration_min)
++
++  return (
++    <li className="rounded-2xl border border-line bg-surface p-4 md:p-5">
++      <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
++        <div className="space-y-2">
++          <div className="flex flex-wrap gap-1.5">
++            {route.labels.filter(isRouteLabel).map((l) => (
++              <span key={l} className="rounded-md bg-primary px-2 py-0.5 text-xs font-bold text-on-primary">
++                {routeLabelText(l)}
++              </span>
++            ))}
++          </div>
++          <div className="flex flex-wrap gap-1.5">
++            {route.modes.map((m) => (
++              <span key={m} className="rounded-md bg-hero-to px-2 py-0.5 text-xs font-bold text-white">
++                {modeLabel(m)}
++              </span>
++            ))}
++          </div>
++          <button
++            type="button"
++            aria-expanded={open}
++            aria-controls={detailId}
++            onClick={() => setOpen((v) => !v)}
++            className="text-sm font-semibold text-link hover:underline"
++          >
++            {open ? 'Sembunyikan detail langkah ▴' : 'Lihat detail langkah ▾'}
++          </button>
++        </div>
++
++        <div className="md:text-center">
++          <p className="text-xl font-bold">
++            {route.depart_at} → {route.arrive_at}
++            {dayOffset > 0 && (
++              <>
++                {' '}
++                <span className="text-sm font-semibold text-muted">(+{dayOffset} hari)</span>
++              </>
++            )}
++          </p>
++          <p className="text-sm text-muted">
++            {route.duration_min} mnt · {formatTransfers(route.transfers)}
++          </p>
++        </div>
++
++        <div className="md:text-right">
++          <p className="text-xl font-bold text-orange-700 dark:text-orange-300">{formatRupiah(route.fare_idr)}</p>
++          <p className="text-sm text-muted">estimasi</p>
++        </div>
++      </div>
++
++      {open && (
++        <ol id={detailId} className="mt-4 space-y-2 border-t border-line pt-4">
++          {route.steps.map((s, i) => (
++            <li key={i} className="flex flex-wrap items-baseline justify-between gap-x-4 text-sm">
++              <span>
++                <span className="font-semibold">
++                  {modeLabel(s.mode)} {s.line}
++                </span>
++                : {s.from} → {s.to}
++              </span>
++              <span className="text-muted">{s.duration_min} mnt</span>
++            </li>
++          ))}
++        </ol>
++      )}
++    </li>
++  )
++}
+diff --git a/frontend/src/components/RouteResults.tsx b/frontend/src/components/RouteResults.tsx
+new file mode 100644
+index 0000000..4167e8c
+--- /dev/null
++++ b/frontend/src/components/RouteResults.tsx
+@@ -0,0 +1,82 @@
++import { useEffect, useRef } from 'react'
++
++import { userMessage } from '../api/errors'
++import type { RouteSearchState } from '../hooks/useRouteSearch'
++import { RouteCard } from './RouteCard'
++
++const RETRYABLE = new Set(['NETWORK', 'TIMEOUT', 'INTERNAL', 'RATE_LIMITED', 'INVALID_RESPONSE'])
++
++interface Props {
++  state: RouteSearchState
++  onRetry: () => void
++}
++
++function Skeleton() {
++  return (
++    <div role="status" aria-label="Mencari rute" className="space-y-3">
++      {[0, 1].map((i) => (
++        <div key={i} className="h-24 animate-pulse rounded-2xl border border-line bg-surface motion-reduce:animate-none" />
++      ))}
++    </div>
++  )
++}
++
++function Notice({ title, children }: { title: string; children: React.ReactNode }) {
++  return (
++    <div className="rounded-2xl border border-line bg-surface p-5">
++      <p className="font-bold">{title}</p>
++      <div className="mt-1 text-sm text-muted">{children}</div>
++    </div>
++  )
++}
++
++export function RouteResults({ state, onRetry }: Props) {
++  const headingRef = useRef<HTMLHeadingElement>(null)
++
++  // Pindahkan fokus ke judul saat hasil siap, agar pembaca layar mengetahui ada hasil baru
++  useEffect(() => {
++    if (state.status === 'success' || state.status === 'error') headingRef.current?.focus()
++  }, [state.status])
++
++  if (state.status === 'idle') return null
++
++  const empty =
++    (state.status === 'success' && state.routes.length === 0) || (state.status === 'error' && state.code === 'NO_ROUTE')
++
++  return (
++    <section aria-labelledby="hasil-judul" className="mx-auto max-w-6xl px-4 py-10">
++      <h2 id="hasil-judul" ref={headingRef} tabIndex={-1} className="mb-4 text-2xl font-bold outline-none">
++        Hasil Pencarian
++      </h2>
++
++      {state.status === 'loading' && <Skeleton />}
++
++      {empty && (
++        <Notice title="Rute tidak ditemukan">
++          <p>{userMessage('NO_ROUTE')}</p>
++        </Notice>
++      )}
++
++      {state.status === 'error' && !empty && (
++        <div role="alert">
++          <Notice title="Pencarian belum berhasil">
++            <p>{userMessage(state.code)}</p>
++            {RETRYABLE.has(state.code) && (
++              <button type="button" onClick={onRetry} className="mt-3 rounded-lg border border-primary px-3 py-1.5 font-semibold text-link hover:bg-accent-soft">
++                Coba lagi
++              </button>
++            )}
++          </Notice>
++        </div>
++      )}
++
++      {state.status === 'success' && state.routes.length > 0 && (
++        <ul className="space-y-3" aria-label="Alternatif rute">
++          {state.routes.map((r, i) => (
++            <RouteCard key={i} route={r} />
++          ))}
++        </ul>
++      )}
++    </section>
++  )
++}
+diff --git a/frontend/src/components/RouteSearch.test.tsx b/frontend/src/components/RouteSearch.test.tsx
+new file mode 100644
+index 0000000..ed90b27
+--- /dev/null
++++ b/frontend/src/components/RouteSearch.test.tsx
+@@ -0,0 +1,280 @@
++import { fireEvent, render, screen, within } from '@testing-library/react'
++import userEvent from '@testing-library/user-event'
++import { http, HttpResponse } from 'msw'
++import { describe, expect, it } from 'vitest'
++
++import type { Route } from '../api/types'
++import { setupMockServer } from '../test/mockServer'
++import { RouteSearch } from './RouteSearch'
++
++const server = setupMockServer()
++
++type User = ReturnType<typeof userEvent.setup>
++
++/** Ketik di field stasiun lalu pilih saran yang namanya cocok. */
++async function pick(user: User, field: string, query: string, option: RegExp) {
++  await user.type(screen.getByRole('combobox', { name: field }), query)
++  await user.click(await screen.findByRole('option', { name: option }))
++}
++
++async function fillAndSubmit(user: User, time = '07:30') {
++  await pick(user, 'Lokasi awal', 'alfa', /Contoh Alfa.*KRL/)
++  await pick(user, 'Lokasi tujuan', 'beta', /Contoh Beta/)
++  fireEvent.change(screen.getByLabelText('Jam berangkat'), { target: { value: time } })
++  await user.click(screen.getByRole('button', { name: 'Cari Rute & Estimasi' }))
++}
++
++describe('autocomplete stasiun', () => {
++  it('menampilkan saran dan menetapkan pilihan dengan klik', async () => {
++    const user = userEvent.setup()
++    render(<RouteSearch />)
++    await pick(user, 'Lokasi awal', 'beta', /Contoh Beta/)
++    expect(screen.getByRole('combobox', { name: 'Lokasi awal' })).toHaveValue('Contoh Beta')
++    expect(screen.getByText(/KRL · Jalur Contoh 1, Jalur Contoh 2/)).toBeInTheDocument()
++    expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
++  })
++
++  it('stasiun senama dibedakan lewat moda', async () => {
++    const user = userEvent.setup()
++    render(<RouteSearch />)
++    await user.type(screen.getByRole('combobox', { name: 'Lokasi awal' }), 'alfa')
++    const options = await screen.findAllByRole('option')
++    expect(options).toHaveLength(2)
++    expect(options.map((o) => o.textContent).join('|')).toMatch(/KRL.*\|.*MRT/)
++  })
++
++  it('bisa dioperasikan dengan keyboard tanpa mengirim form', async () => {
++    const user = userEvent.setup()
++    render(<RouteSearch />)
++    const input = screen.getByRole('combobox', { name: 'Lokasi awal' })
++    await user.type(input, 'beta')
++    await screen.findByRole('option', { name: /Contoh Beta/ })
++    await user.keyboard('{ArrowDown}{Enter}')
++    expect(input).toHaveValue('Contoh Beta')
++    expect(screen.queryByText('Hasil Pencarian')).not.toBeInTheDocument() // Enter hanya memilih saran
++  })
++
++  it('Escape menutup daftar saran', async () => {
++    const user = userEvent.setup()
++    render(<RouteSearch />)
++    await user.type(screen.getByRole('combobox', { name: 'Lokasi awal' }), 'alfa')
++    await screen.findByRole('listbox')
++    await user.keyboard('{Escape}')
++    expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
++  })
++
++  it('menampilkan pesan bila stasiun tidak ditemukan', async () => {
++    const user = userEvent.setup()
++    render(<RouteSearch />)
++    await user.type(screen.getByRole('combobox', { name: 'Lokasi awal' }), 'zzzz')
++    expect(await screen.findByText(/Stasiun tidak ditemukan\. Coba kata kunci lain/)).toBeInTheDocument()
++  })
++
++  it('menampilkan pesan bila pencarian saran gagal', async () => {
++    server.use(http.get('/api/stations', () => HttpResponse.error()))
++    const user = userEvent.setup()
++    render(<RouteSearch />)
++    await user.type(screen.getByRole('combobox', { name: 'Lokasi awal' }), 'alfa')
++    expect(await screen.findByText(/Tidak dapat terhubung ke server/)).toBeInTheDocument()
++  })
++
++  it('tidak mencari untuk kurang dari 2 huruf', async () => {
++    let calls = 0
++    server.use(http.get('/api/stations', () => (calls++, HttpResponse.json([]))))
++    const user = userEvent.setup()
++    render(<RouteSearch />)
++    await user.type(screen.getByRole('combobox', { name: 'Lokasi awal' }), 'a')
++    expect(screen.queryByRole('status')).not.toBeInTheDocument()
++    expect(calls).toBe(0)
++  })
++})
++
++describe('validasi form', () => {
++  it('meminta stasiun dipilih dari daftar saran', async () => {
++    const user = userEvent.setup()
++    render(<RouteSearch />)
++    await user.type(screen.getByRole('combobox', { name: 'Lokasi awal' }), 'alfa') // diketik tapi tidak dipilih
++    await user.click(screen.getByRole('button', { name: 'Cari Rute & Estimasi' }))
++    expect(screen.getByText('Pilih stasiun asal dari daftar saran.')).toBeInTheDocument()
++    expect(screen.getByText('Pilih stasiun tujuan dari daftar saran.')).toBeInTheDocument()
++    expect(screen.queryByText('Hasil Pencarian')).not.toBeInTheDocument()
++  })
++
++  it('mengubah teks setelah memilih membatalkan pilihan', async () => {
++    const user = userEvent.setup()
++    render(<RouteSearch />)
++    await pick(user, 'Lokasi awal', 'beta', /Contoh Beta/)
++    await user.type(screen.getByRole('combobox', { name: 'Lokasi awal' }), 'x')
++    await user.click(screen.getByRole('button', { name: 'Cari Rute & Estimasi' }))
++    expect(screen.getByText('Pilih stasiun asal dari daftar saran.')).toBeInTheDocument()
++  })
++
++  it('menolak asal sama dengan tujuan', async () => {
++    const user = userEvent.setup()
++    render(<RouteSearch />)
++    await pick(user, 'Lokasi awal', 'beta', /Contoh Beta/)
++    await pick(user, 'Lokasi tujuan', 'beta', /Contoh Beta/)
++    await user.click(screen.getByRole('button', { name: 'Cari Rute & Estimasi' }))
++    expect(screen.getByText('Stasiun asal dan tujuan tidak boleh sama.')).toBeInTheDocument()
++  })
++
++  it('menolak jam berangkat kosong', async () => {
++    const user = userEvent.setup()
++    render(<RouteSearch />)
++    await pick(user, 'Lokasi awal', 'alfa', /Contoh Alfa.*KRL/)
++    await pick(user, 'Lokasi tujuan', 'beta', /Contoh Beta/)
++    fireEvent.change(screen.getByLabelText('Jam berangkat'), { target: { value: '' } })
++    await user.click(screen.getByRole('button', { name: 'Cari Rute & Estimasi' }))
++    expect(screen.getByText('Isi jam berangkat.')).toBeInTheDocument()
++  })
++})
++
++describe('form dan kontrol', () => {
++  it('tombol tukar menukar asal dan tujuan', async () => {
++    const user = userEvent.setup()
++    render(<RouteSearch />)
++    await pick(user, 'Lokasi awal', 'alfa', /Contoh Alfa.*KRL/)
++    await pick(user, 'Lokasi tujuan', 'beta', /Contoh Beta/)
++    await user.click(screen.getByRole('button', { name: 'Tukar lokasi awal dan tujuan' }))
++    expect(screen.getByRole('combobox', { name: 'Lokasi awal' })).toHaveValue('Contoh Beta')
++    expect(screen.getByRole('combobox', { name: 'Lokasi tujuan' })).toHaveValue('Contoh Alfa')
++  })
++
++  it('moda terpilih dikirim ke API, dan TransJakarta belum bisa dipilih', async () => {
++    let body: unknown
++    server.use(
++      http.post('/api/routes', async ({ request }) => {
++        body = await request.json()
++        return HttpResponse.json({ routes: [] })
++      }),
++    )
++    const user = userEvent.setup()
++    render(<RouteSearch />)
++    expect(screen.getByRole('radio', { name: 'Semua Moda' })).toBeChecked()
++    expect(screen.getByRole('button', { name: 'TransJakarta' })).toBeDisabled()
++    await user.click(screen.getByRole('radio', { name: 'MRT/LRT' }))
++    expect(screen.getByRole('radio', { name: 'MRT/LRT' })).toBeChecked()
++    await fillAndSubmit(user, '21:15')
++    await screen.findByText('Hasil Pencarian')
++    expect(body).toEqual({ origin_id: 'mock-alfa', destination_id: 'mock-beta', depart_at: '21:15', mode: 'mrt_lrt' })
++  })
++})
++
++describe('hasil pencarian', () => {
++  it('menampilkan kartu rute lengkap dengan label, jam, durasi, dan tarif berlabel estimasi', async () => {
++    const user = userEvent.setup()
++    render(<RouteSearch />)
++    await fillAndSubmit(user)
++
++    const list = await screen.findByRole('list', { name: 'Alternatif rute' })
++    expect(screen.getByRole('heading', { name: 'Hasil Pencarian' })).toHaveFocus() // fokus pindah saat hasil siap
++    const first = within(list).getAllByRole('listitem')[0]!
++    expect(first).toHaveTextContent('Tercepat')
++    expect(first).toHaveTextContent('Paling sedikit transit')
++    expect(first).toHaveTextContent('07:30 → 08:00')
++    expect(first).toHaveTextContent('30 mnt · 0 transit')
++    expect(first).toHaveTextContent('Rp 3.000')
++    expect(first).toHaveTextContent('estimasi')
++  })
++
++  it('detail langkah dapat dibuka dan ditutup', async () => {
++    const user = userEvent.setup()
++    render(<RouteSearch />)
++    await fillAndSubmit(user)
++    const toggle = (await screen.findAllByRole('button', { name: /Lihat detail langkah/ }))[0]!
++    expect(toggle).toHaveAttribute('aria-expanded', 'false')
++    await user.click(toggle)
++    expect(screen.getByText(/Contoh Alfa → Contoh Beta/)).toBeInTheDocument()
++    await user.click(screen.getByRole('button', { name: /Sembunyikan detail langkah/ }))
++    expect(screen.queryByText(/Contoh Alfa → Contoh Beta/)).not.toBeInTheDocument()
++  })
++
++  it('menandai tiba setelah tengah malam', async () => {
++    const user = userEvent.setup()
++    render(<RouteSearch />)
++    await fillAndSubmit(user, '23:50')
++    const list = await screen.findByRole('list', { name: 'Alternatif rute' })
++    const [first, second] = within(list).getAllByRole('listitem')
++    expect(first).toHaveTextContent('23:50 → 00:20 (+1 hari)')
++    expect(second).toHaveTextContent('23:50 → 00:35 (+1 hari)')
++  })
++
++  it('menampilkan kondisi loading lalu hasil', async () => {
++    let release!: () => void
++    const gate = new Promise<void>((r) => (release = r))
++    server.use(
++      http.post('/api/routes', async () => {
++        await gate
++        return HttpResponse.json({ routes: [] })
++      }),
++    )
++    const user = userEvent.setup()
++    render(<RouteSearch />)
++    await fillAndSubmit(user)
++    expect(await screen.findByRole('status', { name: 'Mencari rute' })).toBeInTheDocument()
++    expect(screen.getByRole('button', { name: 'Mencari rute…' })).toBeDisabled()
++    release()
++    expect(await screen.findByText('Rute tidak ditemukan')).toBeInTheDocument()
++    expect(screen.queryByRole('status', { name: 'Mencari rute' })).not.toBeInTheDocument()
++  })
++
++  it('NO_ROUTE ditampilkan sebagai keadaan kosong, bukan error', async () => {
++    server.use(http.post('/api/routes', () => HttpResponse.json({ error: { code: 'NO_ROUTE', message: 'x' } }, { status: 404 })))
++    const user = userEvent.setup()
++    render(<RouteSearch />)
++    await fillAndSubmit(user)
++    expect(await screen.findByText('Rute tidak ditemukan')).toBeInTheDocument()
++    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
++    expect(screen.queryByRole('button', { name: 'Coba lagi' })).not.toBeInTheDocument()
++  })
++
++  it('error server menampilkan pesan Indonesia dan tombol coba lagi yang berfungsi', async () => {
++    let attempt = 0
++    server.use(
++      http.post('/api/routes', () =>
++        ++attempt === 1
++          ? HttpResponse.json({ error: { code: 'INTERNAL', message: 'Traceback (most recent call last)...' } }, { status: 500 })
++          : HttpResponse.json({ routes: [] }),
++      ),
++    )
++    const user = userEvent.setup()
++    render(<RouteSearch />)
++    await fillAndSubmit(user)
++    const alert = await screen.findByRole('alert')
++    expect(alert).toHaveTextContent('Terjadi masalah di server')
++    expect(alert).not.toHaveTextContent('Traceback') // pesan mentah server tidak ditampilkan
++    await user.click(within(alert).getByRole('button', { name: 'Coba lagi' }))
++    expect(await screen.findByText('Rute tidak ditemukan')).toBeInTheDocument()
++    expect(attempt).toBe(2)
++  })
++
++  it('RATE_LIMITED menampilkan pesan tunggu', async () => {
++    server.use(http.post('/api/routes', () => HttpResponse.json({ error: { code: 'RATE_LIMITED', message: 'x' } }, { status: 429 })))
++    const user = userEvent.setup()
++    render(<RouteSearch />)
++    await fillAndSubmit(user)
++    expect(await screen.findByRole('alert')).toHaveTextContent('Terlalu banyak permintaan')
++  })
++
++  it('teks berbahaya dari server dirender sebagai teks, bukan HTML', async () => {
++    const payload = '<img src=x onerror="alert(1)"><script>alert(2)</script>'
++    const evil: Route = {
++      labels: ['tercepat'],
++      modes: [payload],
++      depart_at: '07:30',
++      arrive_at: '08:00',
++      duration_min: 30,
++      transfers: 0,
++      fare_idr: 3000,
++      is_estimate: true,
++      steps: [{ from: payload, to: payload, mode: payload, line: payload, duration_min: 30 }],
++    }
++    server.use(http.post('/api/routes', () => HttpResponse.json({ routes: [evil] })))
++    const user = userEvent.setup()
++    render(<RouteSearch />)
++    await fillAndSubmit(user)
++    await user.click((await screen.findAllByRole('button', { name: /Lihat detail langkah/ }))[0]!)
++    expect(document.querySelector('img, script')).toBeNull()
++    expect(screen.getAllByText(/<img src=x/).length).toBeGreaterThan(0)
++  })
++})
+diff --git a/frontend/src/components/RouteSearch.tsx b/frontend/src/components/RouteSearch.tsx
+new file mode 100644
+index 0000000..50de3f2
+--- /dev/null
++++ b/frontend/src/components/RouteSearch.tsx
+@@ -0,0 +1,16 @@
++import { useRouteSearch } from '../hooks/useRouteSearch'
++import { RouteResults } from './RouteResults'
++import { SearchForm } from './SearchForm'
++
++/** Form pencarian (menumpuk di tepi bawah hero) beserta hasilnya. */
++export function RouteSearch() {
++  const { state, search, retry } = useRouteSearch()
++  return (
++    <>
++      <div className="relative z-10 mx-auto -mt-16 max-w-6xl px-4">
++        <SearchForm busy={state.status === 'loading'} onSubmit={search} />
++      </div>
++      <RouteResults state={state} onRetry={retry} />
++    </>
++  )
++}
+diff --git a/frontend/src/components/SearchForm.tsx b/frontend/src/components/SearchForm.tsx
+new file mode 100644
+index 0000000..f8918ab
+--- /dev/null
++++ b/frontend/src/components/SearchForm.tsx
+@@ -0,0 +1,98 @@
++import { useState } from 'react'
++
++import type { RouteMode, RouteRequest } from '../api/types'
++import { isValidHHMM, nowHHMM } from '../lib/format'
++import { ModeTabs } from './ModeTabs'
++import { StationCombobox, type StationFieldValue } from './StationCombobox'
++
++interface Props {
++  busy: boolean
++  onSubmit: (request: RouteRequest) => void
++}
++
++const EMPTY: StationFieldValue = { text: '', station: null }
++
++interface FieldErrors {
++  origin?: string
++  destination?: string
++  time?: string
++}
++
++export function SearchForm({ busy, onSubmit }: Props) {
++  const [mode, setMode] = useState<RouteMode>('all')
++  const [origin, setOrigin] = useState<StationFieldValue>(EMPTY)
++  const [destination, setDestination] = useState<StationFieldValue>(EMPTY)
++  const [time, setTime] = useState(() => nowHHMM())
++  const [errors, setErrors] = useState<FieldErrors>({})
++
++  function swap() {
++    setOrigin(destination)
++    setDestination(origin)
++    setErrors({})
++  }
++
++  function submit(e: React.FormEvent) {
++    e.preventDefault()
++    const next: FieldErrors = {}
++    if (!origin.station) next.origin = 'Pilih stasiun asal dari daftar saran.'
++    if (!destination.station) next.destination = 'Pilih stasiun tujuan dari daftar saran.'
++    if (origin.station && destination.station && origin.station.id === destination.station.id) {
++      next.destination = 'Stasiun asal dan tujuan tidak boleh sama.'
++    }
++    if (!isValidHHMM(time)) next.time = 'Isi jam berangkat.'
++    setErrors(next)
++    if (next.origin || next.destination || next.time || !origin.station || !destination.station) return
++
++    onSubmit({ origin_id: origin.station.id, destination_id: destination.station.id, depart_at: time, mode })
++  }
++
++  return (
++    <form onSubmit={submit} noValidate aria-label="Cari rute" className="space-y-4 rounded-2xl border border-line bg-surface p-4 shadow-xl md:p-6">
++      <ModeTabs value={mode} onChange={setMode} />
++
++      <div className="grid items-start gap-3 md:grid-cols-[1fr_auto_1fr]">
++        <StationCombobox label="Lokasi awal" value={origin} onChange={setOrigin} error={errors.origin} />
++        <button
++          type="button"
++          onClick={swap}
++          aria-label="Tukar lokasi awal dan tujuan"
++          className="mx-auto grid size-10 place-items-center rounded-full border border-line bg-accent-soft text-link hover:border-primary md:mt-7"
++        >
++          <svg viewBox="0 0 24 24" className="size-5 md:rotate-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
++            <path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7" />
++          </svg>
++        </button>
++        <StationCombobox label="Lokasi tujuan" value={destination} onChange={setDestination} error={errors.destination} />
++      </div>
++
++      <div className="grid gap-3 md:grid-cols-[12rem_1fr] md:items-end">
++        <div>
++          <label htmlFor="depart-time" className="mb-1 block text-sm font-semibold text-muted">
++            Jam berangkat
++          </label>
++          <input
++            id="depart-time"
++            type="time"
++            value={time}
++            onChange={(e) => setTime(e.target.value)}
++            aria-invalid={errors.time ? true : undefined}
++            aria-describedby={errors.time ? 'depart-time-error' : undefined}
++            className="w-full rounded-xl border border-line bg-bg px-3 py-3 text-base text-ink"
++          />
++          {errors.time && (
++            <p id="depart-time-error" role="alert" className="mt-1 text-sm font-medium text-red-700 dark:text-red-300">
++              {errors.time}
++            </p>
++          )}
++        </div>
++        <button
++          type="submit"
++          disabled={busy}
++          className="rounded-xl bg-cta px-4 py-3 text-base font-bold text-on-cta transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
++        >
++          {busy ? 'Mencari rute…' : 'Cari Rute & Estimasi'}
++        </button>
++      </div>
++    </form>
++  )
++}
+diff --git a/frontend/src/components/StationCombobox.tsx b/frontend/src/components/StationCombobox.tsx
+new file mode 100644
+index 0000000..5c3d90a
+--- /dev/null
++++ b/frontend/src/components/StationCombobox.tsx
+@@ -0,0 +1,153 @@
++import { useId, useState } from 'react'
++
++import type { Station } from '../api/types'
++import { useStationSearch } from '../hooks/useStationSearch'
++import { modeLabel } from '../lib/format'
++
++export interface StationFieldValue {
++  text: string
++  /** Stasiun yang dipilih dari daftar saran. null = belum dipilih (teks bebas belum valid). */
++  station: Station | null
++}
++
++interface Props {
++  label: string
++  value: StationFieldValue
++  onChange: (value: StationFieldValue) => void
++  error?: string
++}
++
++/**
++ * Combobox ARIA 1.2: ketik untuk mencari, panah atas/bawah untuk memilih, Enter untuk menetapkan,
++ * Escape untuk menutup. Hanya stasiun dari server yang bisa dipilih, karena API butuh id stasiun.
++ */
++export function StationCombobox({ label, value, onChange, error }: Props) {
++  const id = useId()
++  const listId = `${id}-list`
++  const hintId = `${id}-hint`
++  const errorId = `${id}-error`
++  const [open, setOpen] = useState(false)
++  const [active, setActive] = useState(-1)
++
++  // Saat stasiun sudah dipilih, tidak perlu mencari lagi
++  const search = useStationSearch(value.text, open && value.station === null)
++  const showPopup = open && value.station === null && search.status !== 'idle'
++
++  function select(station: Station) {
++    onChange({ text: station.name, station })
++    setOpen(false)
++    setActive(-1)
++  }
++
++  function onKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
++    const count = search.stations.length
++    if (e.key === 'ArrowDown') {
++      e.preventDefault()
++      setOpen(true)
++      if (count > 0) setActive((i) => (i + 1) % count)
++    } else if (e.key === 'ArrowUp') {
++      e.preventDefault()
++      if (count > 0) setActive((i) => (i <= 0 ? count - 1 : i - 1))
++    } else if (e.key === 'Enter' && open && active >= 0) {
++      const chosen = search.stations[active]
++      if (chosen) {
++        e.preventDefault() // jangan kirim form; Enter di sini berarti memilih saran
++        select(chosen)
++      }
++    } else if (e.key === 'Escape' && open) {
++      e.preventDefault()
++      setOpen(false)
++    }
++  }
++
++  const describedBy = [error ? errorId : null, value.station ? hintId : null].filter(Boolean).join(' ') || undefined
++
++  return (
++    <div className="relative">
++      <label htmlFor={id} className="mb-1 block text-sm font-semibold text-muted">
++        {label}
++      </label>
++      <input
++        id={id}
++        type="text"
++        role="combobox"
++        autoComplete="off"
++        aria-autocomplete="list"
++        aria-expanded={showPopup}
++        aria-controls={listId}
++        aria-activedescendant={showPopup && active >= 0 ? `${id}-opt-${active}` : undefined}
++        aria-invalid={error ? true : undefined}
++        aria-describedby={describedBy}
++        value={value.text}
++        placeholder="Ketik nama stasiun"
++        onChange={(e) => {
++          // Mengubah teks membatalkan pilihan sebelumnya agar id yang terkirim selalu sesuai teks
++          onChange({ text: e.target.value, station: null })
++          setOpen(true)
++          setActive(-1)
++        }}
++        onFocus={() => setOpen(true)}
++        onBlur={() => setOpen(false)}
++        onKeyDown={onKeyDown}
++        className="w-full rounded-xl border border-line bg-bg px-3 py-3 text-base text-ink placeholder:text-muted/70"
++      />
++
++      {value.station && (
++        <p id={hintId} className="mt-1 text-xs text-muted">
++          {modeLabel(value.station.mode)}
++          {value.station.lines.length > 0 && ` · ${value.station.lines.join(', ')}`}
++        </p>
++      )}
++      {error && (
++        <p id={errorId} role="alert" className="mt-1 text-sm font-medium text-red-700 dark:text-red-300">
++          {error}
++        </p>
++      )}
++
++      {showPopup && (
++        <div
++          // mouseDown dicegah agar input tidak kehilangan fokus sebelum klik pilihan terproses
++          onMouseDown={(e) => e.preventDefault()}
++          className="absolute z-30 mt-1 w-full overflow-hidden rounded-xl border border-line bg-surface shadow-lg"
++        >
++          {search.status === 'loading' && (
++            <p role="status" className="px-3 py-3 text-sm text-muted">
++              Mencari stasiun…
++            </p>
++          )}
++          {search.status === 'error' && (
++            <p role="alert" className="px-3 py-3 text-sm text-red-700 dark:text-red-300">
++              {search.message}
++            </p>
++          )}
++          {search.status === 'ready' && search.stations.length === 0 && (
++            <p role="status" className="px-3 py-3 text-sm text-muted">
++              Stasiun tidak ditemukan. Coba kata kunci lain.
++            </p>
++          )}
++          {search.status === 'ready' && search.stations.length > 0 && (
++            <ul id={listId} role="listbox" aria-label={`Saran ${label.toLowerCase()}`} className="max-h-64 overflow-y-auto">
++              {search.stations.map((s, i) => (
++                <li
++                  key={s.id}
++                  id={`${id}-opt-${i}`}
++                  role="option"
++                  aria-selected={i === active}
++                  onClick={() => select(s)}
++                  onMouseEnter={() => setActive(i)}
++                  className={`flex cursor-pointer items-center justify-between gap-3 px-3 py-2 ${i === active ? 'bg-accent-soft' : ''}`}
++                >
++                  <span className="font-medium">{s.name}</span>
++                  <span className="shrink-0 text-xs text-muted">
++                    {modeLabel(s.mode)}
++                    {s.lines[0] && ` · ${s.lines[0]}`}
++                  </span>
++                </li>
++              ))}
++            </ul>
++          )}
++        </div>
++      )}
++    </div>
++  )
++}
+diff --git a/frontend/src/hooks/useRouteSearch.ts b/frontend/src/hooks/useRouteSearch.ts
+new file mode 100644
+index 0000000..e2d1e39
+--- /dev/null
++++ b/frontend/src/hooks/useRouteSearch.ts
+@@ -0,0 +1,41 @@
++import { useCallback, useEffect, useRef, useState } from 'react'
++
++import { searchRoutes } from '../api/client'
++import { ApiError, type AnyErrorCode } from '../api/errors'
++import type { Route, RouteRequest } from '../api/types'
++
++export type RouteSearchState =
++  | { status: 'idle' }
++  | { status: 'loading' }
++  | { status: 'success'; routes: Route[] }
++  | { status: 'error'; code: AnyErrorCode }
++
++/** Pencarian rute dengan pembatalan: pencarian baru membatalkan yang masih berjalan. */
++export function useRouteSearch() {
++  const [state, setState] = useState<RouteSearchState>({ status: 'idle' })
++  const controllerRef = useRef<AbortController | null>(null)
++  const lastRequestRef = useRef<RouteRequest | null>(null)
++
++  const search = useCallback(async (request: RouteRequest) => {
++    controllerRef.current?.abort()
++    const controller = new AbortController()
++    controllerRef.current = controller
++    lastRequestRef.current = request
++    setState({ status: 'loading' })
++    try {
++      const { routes } = await searchRoutes(request, controller.signal)
++      if (!controller.signal.aborted) setState({ status: 'success', routes })
++    } catch (err) {
++      if (controller.signal.aborted) return
++      setState({ status: 'error', code: err instanceof ApiError ? err.code : 'INTERNAL' })
++    }
++  }, [])
++
++  const retry = useCallback(() => {
++    if (lastRequestRef.current) void search(lastRequestRef.current)
++  }, [search])
++
++  useEffect(() => () => controllerRef.current?.abort(), [])
++
++  return { state, search, retry }
++}
+diff --git a/frontend/src/hooks/useStationSearch.ts b/frontend/src/hooks/useStationSearch.ts
+new file mode 100644
+index 0000000..9455439
+--- /dev/null
++++ b/frontend/src/hooks/useStationSearch.ts
+@@ -0,0 +1,51 @@
++import { useEffect, useState } from 'react'
++
++import { fetchStations } from '../api/client'
++import { ApiError, userMessage } from '../api/errors'
++import type { Station } from '../api/types'
++
++const MIN_CHARS = 2
++const DEBOUNCE_MS = import.meta.env.MODE === 'test' ? 0 : 250
++
++export type StationSearch =
++  | { status: 'idle'; stations: [] }
++  | { status: 'loading'; stations: [] }
++  | { status: 'ready'; stations: Station[] }
++  | { status: 'error'; stations: []; message: string }
++
++type Settled = { query: string } & ({ ok: true; stations: Station[] } | { ok: false; message: string })
++
++/**
++ * Saran stasiun untuk autocomplete. Permintaan di-debounce, dan permintaan lama dibatalkan
++ * agar hasil yang terlambat tidak menimpa hasil ketikan terbaru.
++ */
++export function useStationSearch(rawQuery: string, enabled: boolean): StationSearch {
++  const query = rawQuery.trim()
++  const active = enabled && query.length >= MIN_CHARS
++  const [settled, setSettled] = useState<Settled | null>(null)
++
++  useEffect(() => {
++    if (!active) return
++    const controller = new AbortController()
++    const timer = setTimeout(() => {
++      fetchStations(query, controller.signal)
++        .then((stations) => setSettled({ query, ok: true, stations }))
++        .catch((err: unknown) => {
++          if (controller.signal.aborted) return
++          const message = userMessage(err instanceof ApiError ? err.code : 'NETWORK')
++          setSettled({ query, ok: false, message })
++        })
++    }, DEBOUNCE_MS)
++    return () => {
++      clearTimeout(timer)
++      controller.abort()
++    }
++  }, [active, query])
++
++  if (!active) return { status: 'idle', stations: [] }
++  // Hasil tersimpan milik ketikan lain berarti ketikan terbaru masih dimuat
++  if (settled?.query !== query) return { status: 'loading', stations: [] }
++  return settled.ok
++    ? { status: 'ready', stations: settled.stations }
++    : { status: 'error', stations: [], message: settled.message }
++}
+diff --git a/frontend/src/index.css b/frontend/src/index.css
+index 4faace5..73595ac 100644
+--- a/frontend/src/index.css
++++ b/frontend/src/index.css
+@@ -11,6 +11,7 @@
+   --muted: #4c6a79;
+   --line: #d6e4ea;
+   --primary: #137a90;
++  --on-primary: #ffffff;
+   --link: #0a6c7a;
+   --accent-soft: #e3f3f6;
+   --cta: #f97316;
+@@ -29,6 +30,7 @@
+   --muted: #9bb5c1;
+   --line: #234350;
+   --primary: #2fa8bd;
++  --on-primary: #05222a;
+   --link: #6fd3e2;
+   --accent-soft: #163640;
+   --cta: #fb923c;
+@@ -48,6 +50,7 @@
+   --color-muted: var(--muted);
+   --color-line: var(--line);
+   --color-primary: var(--primary);
++  --color-on-primary: var(--on-primary);
+   --color-link: var(--link);
+   --color-accent-soft: var(--accent-soft);
+   --color-cta: var(--cta);
+diff --git a/frontend/src/lib/format.test.ts b/frontend/src/lib/format.test.ts
+new file mode 100644
+index 0000000..6b33dfc
+--- /dev/null
++++ b/frontend/src/lib/format.test.ts
+@@ -0,0 +1,31 @@
++import { describe, expect, it } from 'vitest'
++
++import { arrivalDayOffset, formatRupiah, isValidHHMM, modeLabel, nowHHMM } from './format'
++
++describe('format', () => {
++  it('formatRupiah memakai pemisah ribuan Indonesia tanpa desimal', () => {
++    expect(formatRupiah(3000)).toBe('Rp 3.000')
++    expect(formatRupiah(0)).toBe('Rp 0')
++    expect(formatRupiah(11966.4)).toBe('Rp 11.966')
++  })
++  it('modeLabel mengenali moda dan tahan moda baru', () => {
++    expect(modeLabel('krl')).toBe('KRL')
++    expect(modeLabel('transjakarta')).toBe('TransJakarta')
++    expect(modeLabel('monorel')).toBe('MONOREL')
++  })
++  it('nowHHMM selalu dua digit', () => {
++    expect(nowHHMM(new Date(2026, 0, 1, 1, 5))).toBe('01:05')
++  })
++  it('isValidHHMM menolak jam di luar rentang', () => {
++    expect(isValidHHMM('23:59')).toBe(true)
++    expect(isValidHHMM('24:00')).toBe(false)
++    expect(isValidHHMM('7:30')).toBe(false)
++    expect(isValidHHMM('')).toBe(false)
++  })
++  it('arrivalDayOffset menandai tiba melewati tengah malam', () => {
++    expect(arrivalDayOffset('07:30', 40)).toBe(0)
++    expect(arrivalDayOffset('23:50', 30)).toBe(1)
++    expect(arrivalDayOffset('23:59', 1)).toBe(1)
++    expect(arrivalDayOffset('00:00', 1439)).toBe(0)
++  })
++})
+diff --git a/frontend/src/lib/format.ts b/frontend/src/lib/format.ts
+new file mode 100644
+index 0000000..643bcd3
+--- /dev/null
++++ b/frontend/src/lib/format.ts
+@@ -0,0 +1,51 @@
++import { ROUTE_LABELS, type RouteLabel } from '../api/types'
++
++/** "Rp 3.000": format rupiah Indonesia, tanpa desimal. */
++export function formatRupiah(amount: number): string {
++  return `Rp ${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(Math.round(amount))}`
++}
++
++const MODE_NAMES: Record<string, string> = {
++  krl: 'KRL',
++  mrt: 'MRT',
++  lrt: 'LRT',
++  transjakarta: 'TransJakarta',
++}
++
++/** Nama moda untuk ditampilkan. Moda baru dari server tetap tampil apa adanya (huruf besar). */
++export function modeLabel(mode: string): string {
++  return MODE_NAMES[mode.toLowerCase()] ?? mode.toUpperCase()
++}
++
++const LABEL_TEXT: Record<RouteLabel, string> = {
++  tercepat: 'Tercepat',
++  termurah: 'Termurah',
++  transit_minimum: 'Paling sedikit transit',
++}
++
++export function routeLabelText(label: RouteLabel): string {
++  return LABEL_TEXT[label]
++}
++
++export const isRouteLabel = (v: string): v is RouteLabel => (ROUTE_LABELS as readonly string[]).includes(v)
++
++/** Jam sekarang dalam format "HH:MM" (zona waktu perangkat). */
++export function nowHHMM(date = new Date()): string {
++  return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
++}
++
++const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/
++export const isValidHHMM = (v: string) => HHMM.test(v)
++
++/**
++ * Berapa hari setelah hari berangkat perjalanan tiba. Kontrak tidak punya tanggal,
++ * jadi diturunkan dari jam berangkat + durasi (0 = hari yang sama).
++ */
++export function arrivalDayOffset(departAt: string, durationMin: number): number {
++  const [h = 0, m = 0] = departAt.split(':').map(Number)
++  return Math.floor((h * 60 + m + durationMin) / 1440)
++}
++
++export function formatTransfers(n: number): string {
++  return `${n} transit`
++}
+-- 
+2.43.0
+

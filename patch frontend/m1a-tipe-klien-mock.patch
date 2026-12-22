@@ -1,0 +1,2678 @@
+From abbd64d5bfbb3ab86662e1dbc7998b12ae39db36 Mon Sep 17 00:00:00 2001
+From: Darryl <darryl@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 02:41:51 +0000
+Subject: [PATCH] feat(frontend): tipe kontrak, klien API, dan server tiruan
+ MSW (M1a)
+
+---
+ frontend/.env.backend                 |   1 +
+ frontend/.env.development             |   1 +
+ frontend/eslint.config.js             |   2 +-
+ frontend/package-lock.json            | 545 ++++++++++++++++++++
+ frontend/package.json                 |   2 +
+ frontend/public/mockServiceWorker.js  | 694 ++++++++++++++++++++++++++
+ frontend/src/App.tsx                  |   2 +
+ frontend/src/api/client.test.ts       | 111 ++++
+ frontend/src/api/client.ts            |  22 +
+ frontend/src/api/errors.ts            |  34 ++
+ frontend/src/api/guards.test.ts       |  90 ++++
+ frontend/src/api/guards.ts            | 141 ++++++
+ frontend/src/api/health.ts            |  29 +-
+ frontend/src/api/request.ts           |  54 ++
+ frontend/src/api/types.ts             | 102 +++-
+ frontend/src/components/MockBadge.tsx |   8 +
+ frontend/src/main.tsx                 |  19 +-
+ frontend/src/mocks/browser.ts         |   5 +
+ frontend/src/mocks/fixtures.ts        | 101 ++++
+ frontend/src/mocks/handlers.ts        | 106 ++++
+ frontend/src/mocks/mocks.test.ts      | 123 +++++
+ frontend/src/mocks/node.ts            |   6 +
+ frontend/src/test/mockServer.ts       |  23 +
+ frontend/src/vite-env.d.ts            |  10 +
+ frontend/vite.config.ts               |  15 +-
+ 25 files changed, 2220 insertions(+), 26 deletions(-)
+ create mode 100644 frontend/.env.backend
+ create mode 100644 frontend/.env.development
+ create mode 100644 frontend/public/mockServiceWorker.js
+ create mode 100644 frontend/src/api/client.test.ts
+ create mode 100644 frontend/src/api/client.ts
+ create mode 100644 frontend/src/api/errors.ts
+ create mode 100644 frontend/src/api/guards.test.ts
+ create mode 100644 frontend/src/api/guards.ts
+ create mode 100644 frontend/src/api/request.ts
+ create mode 100644 frontend/src/components/MockBadge.tsx
+ create mode 100644 frontend/src/mocks/browser.ts
+ create mode 100644 frontend/src/mocks/fixtures.ts
+ create mode 100644 frontend/src/mocks/handlers.ts
+ create mode 100644 frontend/src/mocks/mocks.test.ts
+ create mode 100644 frontend/src/mocks/node.ts
+ create mode 100644 frontend/src/test/mockServer.ts
+ create mode 100644 frontend/src/vite-env.d.ts
+
+diff --git a/frontend/.env.backend b/frontend/.env.backend
+new file mode 100644
+index 0000000..a340d7f
+--- /dev/null
++++ b/frontend/.env.backend
+@@ -0,0 +1 @@
++VITE_USE_MOCK=false
+diff --git a/frontend/.env.development b/frontend/.env.development
+new file mode 100644
+index 0000000..6727fa1
+--- /dev/null
++++ b/frontend/.env.development
+@@ -0,0 +1 @@
++VITE_USE_MOCK=true
+diff --git a/frontend/eslint.config.js b/frontend/eslint.config.js
+index e62e5b4..1694bc6 100644
+--- a/frontend/eslint.config.js
++++ b/frontend/eslint.config.js
+@@ -4,7 +4,7 @@ import globals from 'globals'
+ import tseslint from 'typescript-eslint'
+ 
+ export default tseslint.config(
+-  { ignores: ['dist', 'node_modules'] },
++  { ignores: ['dist', 'node_modules', 'public/mockServiceWorker.js'] },
+   js.configs.recommended,
+   ...tseslint.configs.recommended,
+   {
+diff --git a/frontend/package-lock.json b/frontend/package-lock.json
+index 4c9210e..7cca87e 100644
+--- a/frontend/package-lock.json
++++ b/frontend/package-lock.json
+@@ -26,6 +26,7 @@
+         "eslint-plugin-react-hooks": "7.1.1",
+         "globals": "17.15.0",
+         "jsdom": "31.3.0",
++        "msw": "3.0.13",
+         "tailwindcss": "4.3.5",
+         "typescript": "6.0.3",
+         "typescript-eslint": "8.76.0",
+@@ -538,6 +539,94 @@
+         "url": "https://github.com/sponsors/nzakas"
+       }
+     },
++    "node_modules/@inquirer/ansi": {
++      "version": "2.1.2",
++      "resolved": "https://registry.npmjs.org/@inquirer/ansi/-/ansi-2.1.2.tgz",
++      "integrity": "sha512-gs91nc/KlpNAEWKdSrxZ+Sqwv/IxWMXvGkORdr0gmAz1eDre1o9Y7RCusRMS78TvUyNGiy+nPjQpIsMk2FDZfg==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=23.5.0 || ^22.13.0 || ^20.17.0"
++      }
++    },
++    "node_modules/@inquirer/confirm": {
++      "version": "6.4.2",
++      "resolved": "https://registry.npmjs.org/@inquirer/confirm/-/confirm-6.4.2.tgz",
++      "integrity": "sha512-4vqBFW+CLfZRwfA5DHAPMvpR3KA7JEoWEpiqkQFAEKKodc60R5I4P2Cus0dKP5hQokkhzvp3plGuhqHY0gvq7A==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "@inquirer/core": "^12.1.2",
++        "@inquirer/type": "4.3.2"
++      },
++      "engines": {
++        "node": ">=23.5.0 || ^22.13.0 || ^20.17.0"
++      },
++      "peerDependencies": {
++        "@types/node": ">=18"
++      },
++      "peerDependenciesMeta": {
++        "@types/node": {
++          "optional": true
++        }
++      }
++    },
++    "node_modules/@inquirer/core": {
++      "version": "12.1.2",
++      "resolved": "https://registry.npmjs.org/@inquirer/core/-/core-12.1.2.tgz",
++      "integrity": "sha512-nKOyNA7cimSDAxFP0P4kl4cOpt1FsGghAlh/PQBoHoz4tKmg9PWhlGD2OEJMuZevR3g8X4SVNrIo7Z6iRzCC4Q==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "@inquirer/ansi": "^2.1.2",
++        "@inquirer/figures": "^2.1.1",
++        "@inquirer/type": "4.3.2",
++        "cli-width": "^4.1.0",
++        "fast-string-width": "^3.0.2",
++        "fast-wrap-ansi": "^0.2.0",
++        "mute-stream": "^3.0.0",
++        "signal-exit": "^4.1.0"
++      },
++      "engines": {
++        "node": ">=23.5.0 || ^22.13.0 || ^20.17.0"
++      },
++      "peerDependencies": {
++        "@types/node": ">=18"
++      },
++      "peerDependenciesMeta": {
++        "@types/node": {
++          "optional": true
++        }
++      }
++    },
++    "node_modules/@inquirer/figures": {
++      "version": "2.1.1",
++      "resolved": "https://registry.npmjs.org/@inquirer/figures/-/figures-2.1.1.tgz",
++      "integrity": "sha512-63AOoKi9Wlsd1G+X5dKRg15GzN/WIEf0VghxHkcVn9JswideMlwq40qJMAO3II6JyhpDZPmi3CmVKjwOSYBAmA==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=23.5.0 || ^22.13.0 || ^20.17.0"
++      }
++    },
++    "node_modules/@inquirer/type": {
++      "version": "4.3.2",
++      "resolved": "https://registry.npmjs.org/@inquirer/type/-/type-4.3.2.tgz",
++      "integrity": "sha512-8qv52TJcz1pUvUcZ4VFJ2xSQQEI3DVbCUJFfVORQ6qAqgb8XaUuNZaZ6ET3D8p9ZBv2dWvNAKPamXNYk+o2vig==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=23.5.0 || ^22.13.0 || ^20.17.0"
++      },
++      "peerDependencies": {
++        "@types/node": ">=18"
++      },
++      "peerDependenciesMeta": {
++        "@types/node": {
++          "optional": true
++        }
++      }
++    },
+     "node_modules/@isaacs/nonrecursive-glob-match": {
+       "version": "1.1.9",
+       "resolved": "https://registry.npmjs.org/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.9.tgz",
+@@ -639,6 +728,41 @@
+       "dev": true,
+       "license": "MIT"
+     },
++    "node_modules/@msw/url": {
++      "version": "0.1.3",
++      "resolved": "https://registry.npmjs.org/@msw/url/-/url-0.1.3.tgz",
++      "integrity": "sha512-IvN0kCVRFtr12gBS3Nk8PRqjWjE/80ydze2DNQ0Z74ZjnMDWibVoaYFqGv9vR2LoiUfcVgEVaBWLFyp15M5YJg==",
++      "dev": true,
++      "license": "MIT"
++    },
++    "node_modules/@mswjs/interceptors": {
++      "version": "0.45.16",
++      "resolved": "https://registry.npmjs.org/@mswjs/interceptors/-/interceptors-0.45.16.tgz",
++      "integrity": "sha512-OHIAaRTqvQcYe1NUvVS18qJh77oDeuXxylu+2ND65KinKxn4sPdYkKKjs/6XCj3Y03/mVnCzMJLQ2koQw0M3mQ==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "@open-draft/until": "^3.0.1",
++        "@types/debug": "^4.1.13",
++        "debug": "^4.4.3",
++        "is-node-process": "^1.2.0",
++        "outvariant": "^1.4.3",
++        "rettime": "^0.11.12"
++      },
++      "engines": {
++        "node": ">=22"
++      }
++    },
++    "node_modules/@open-draft/until": {
++      "version": "3.0.1",
++      "resolved": "https://registry.npmjs.org/@open-draft/until/-/until-3.0.1.tgz",
++      "integrity": "sha512-s7/9ELP4aP9YZtW7RJaa0Xf3RISaRH9+EFN18FtykJYRHGNrl8f9ymvoNXzjhrjmftFvkQudtuDU9RYhk0xs3A==",
++      "dev": true,
++      "license": "MIT",
++      "funding": {
++        "url": "https://github.com/sponsors/kettanaito"
++      }
++    },
+     "node_modules/@oxc-project/types": {
+       "version": "0.163.0",
+       "resolved": "https://registry.npmjs.org/@oxc-project/types/-/types-0.163.0.tgz",
+@@ -1384,6 +1508,16 @@
+         "assertion-error": "^2.0.1"
+       }
+     },
++    "node_modules/@types/debug": {
++      "version": "4.1.13",
++      "resolved": "https://registry.npmjs.org/@types/debug/-/debug-4.1.13.tgz",
++      "integrity": "sha512-KSVgmQmzMwPlmtljOomayoR89W4FynCAi3E8PPs7vmDVPe84hT+vGPKkJfThkmXs0x0jAaa9U8uW8bbfyS2fWw==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "@types/ms": "*"
++      }
++    },
+     "node_modules/@types/deep-eql": {
+       "version": "4.0.2",
+       "resolved": "https://registry.npmjs.org/@types/deep-eql/-/deep-eql-4.0.2.tgz",
+@@ -1405,6 +1539,13 @@
+       "dev": true,
+       "license": "MIT"
+     },
++    "node_modules/@types/ms": {
++      "version": "2.1.0",
++      "resolved": "https://registry.npmjs.org/@types/ms/-/ms-2.1.0.tgz",
++      "integrity": "sha512-GsCCIZDE/p3i96vtEqx+7dBUGXrc7zeSK3wwPHIaRThS+9OhWIXRqzs4d6k1SVU8g91DrNRWxWUGhp5KXQb2VA==",
++      "dev": true,
++      "license": "MIT"
++    },
+     "node_modules/@types/node": {
+       "version": "22.20.8",
+       "resolved": "https://registry.npmjs.org/@types/node/-/node-22.20.8.tgz",
+@@ -1435,6 +1576,16 @@
+         "@types/react": "^19.3.0"
+       }
+     },
++    "node_modules/@types/set-cookie-parser": {
++      "version": "2.4.10",
++      "resolved": "https://registry.npmjs.org/@types/set-cookie-parser/-/set-cookie-parser-2.4.10.tgz",
++      "integrity": "sha512-GGmQVGpQWUe5qglJozEjZV/5dyxbOOZ0LHe/lqyWssB88Y4svNfst0uqBVscdDeIKl5Jy5+aPSvy7mI9tYRguw==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "@types/node": "*"
++      }
++    },
+     "node_modules/@typescript-eslint/eslint-plugin": {
+       "version": "8.76.0",
+       "resolved": "https://registry.npmjs.org/@typescript-eslint/eslint-plugin/-/eslint-plugin-8.76.0.tgz",
+@@ -1994,6 +2145,49 @@
+         "url": "https://github.com/sponsors/wooorm"
+       }
+     },
++    "node_modules/cli-width": {
++      "version": "4.1.0",
++      "resolved": "https://registry.npmjs.org/cli-width/-/cli-width-4.1.0.tgz",
++      "integrity": "sha512-ouuZd4/dm2Sw5Gmqy6bGyNNNe1qt9RpmxveLSO7KcgsTnU7RXfsw+/bukWGo1abgBiMAic068rclZsO4IWmmxQ==",
++      "dev": true,
++      "license": "ISC",
++      "engines": {
++        "node": ">= 12"
++      }
++    },
++    "node_modules/cliui": {
++      "version": "9.0.1",
++      "resolved": "https://registry.npmjs.org/cliui/-/cliui-9.0.1.tgz",
++      "integrity": "sha512-k7ndgKhwoQveBL+/1tqGJYNz097I7WOvwbmmU2AR5+magtbjPWQTS1C5vzGkBC8Ym8UWRzfKUzUUqFLypY4Q+w==",
++      "dev": true,
++      "license": "ISC",
++      "dependencies": {
++        "string-width": "^7.2.0",
++        "strip-ansi": "^7.1.0",
++        "wrap-ansi": "^9.0.0"
++      },
++      "engines": {
++        "node": ">=20"
++      }
++    },
++    "node_modules/cliui/node_modules/string-width": {
++      "version": "7.2.0",
++      "resolved": "https://registry.npmjs.org/string-width/-/string-width-7.2.0.tgz",
++      "integrity": "sha512-tsaTIkKW9b4N+AEj+SVA+WhJzV7/zMhcSu78mLKWSk7cXMOSHsBKFWUs0fWwq8QyK3MgJBQRX6Gbi4kYbdvGkQ==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "emoji-regex": "^10.3.0",
++        "get-east-asian-width": "^1.0.0",
++        "strip-ansi": "^7.1.0"
++      },
++      "engines": {
++        "node": ">=18"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/sindresorhus"
++      }
++    },
+     "node_modules/convert-source-map": {
+       "version": "2.0.0",
+       "resolved": "https://registry.npmjs.org/convert-source-map/-/convert-source-map-2.0.0.tgz",
+@@ -2001,6 +2195,20 @@
+       "dev": true,
+       "license": "MIT"
+     },
++    "node_modules/cookie": {
++      "version": "2.0.2",
++      "resolved": "https://registry.npmjs.org/cookie/-/cookie-2.0.2.tgz",
++      "integrity": "sha512-SL0cVuEdETEp7pN0FuZb01toc3vnODEfVUCooxG1SJN0yIirh7JMb9X9bvfCFf0vzzbT68RdbKDHYTiWy7a7iw==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=22"
++      },
++      "funding": {
++        "type": "opencollective",
++        "url": "https://opencollective.com/express"
++      }
++    },
+     "node_modules/cross-spawn": {
+       "version": "7.1.2",
+       "resolved": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.2.tgz",
+@@ -2111,6 +2319,13 @@
+       "dev": true,
+       "license": "ISC"
+     },
++    "node_modules/emoji-regex": {
++      "version": "10.6.0",
++      "resolved": "https://registry.npmjs.org/emoji-regex/-/emoji-regex-10.6.0.tgz",
++      "integrity": "sha512-toUI84YS5YmxW219erniWD0CIVOo46xGKColeNQRgOzDorgBi1v4D71/OFzgD9GO2UGKIv1C3Sp8DAn0+j5w7A==",
++      "dev": true,
++      "license": "MIT"
++    },
+     "node_modules/enhanced-resolve": {
+       "version": "5.27.3",
+       "resolved": "https://registry.npmjs.org/enhanced-resolve/-/enhanced-resolve-5.27.3.tgz",
+@@ -2369,6 +2584,33 @@
+       "dev": true,
+       "license": "MIT"
+     },
++    "node_modules/fast-string-truncated-width": {
++      "version": "3.0.3",
++      "resolved": "https://registry.npmjs.org/fast-string-truncated-width/-/fast-string-truncated-width-3.0.3.tgz",
++      "integrity": "sha512-0jjjIEL6+0jag3l2XWWizO64/aZVtpiGE3t0Zgqxv0DPuxiMjvB3M24fCyhZUO4KomJQPj3LTSUnDP3GpdwC0g==",
++      "dev": true,
++      "license": "MIT"
++    },
++    "node_modules/fast-string-width": {
++      "version": "3.0.2",
++      "resolved": "https://registry.npmjs.org/fast-string-width/-/fast-string-width-3.0.2.tgz",
++      "integrity": "sha512-gX8LrtNEI5hq8DVUfRQMbr5lpaS4nMIWV+7XEbXk2b8kiQIizgnlr12B4dA3ZEx3308ze0O4Q1R+cHts8kyUJg==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "fast-string-truncated-width": "^3.0.2"
++      }
++    },
++    "node_modules/fast-wrap-ansi": {
++      "version": "0.2.4",
++      "resolved": "https://registry.npmjs.org/fast-wrap-ansi/-/fast-wrap-ansi-0.2.4.tgz",
++      "integrity": "sha512-JOeD2reFcbgF7Qz7OXH6wZ+BQUGGJYvMBjYl6wGJHhAe2sLahOawXXMYdoV37pGZnjp/RY5d5XFijOgO20CWMw==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "fast-string-width": "^3.0.2"
++      }
++    },
+     "node_modules/fdir": {
+       "version": "6.5.0",
+       "resolved": "https://registry.npmjs.org/fdir/-/fdir-6.5.0.tgz",
+@@ -2458,6 +2700,29 @@
+         "node": ">=6.9.0"
+       }
+     },
++    "node_modules/get-caller-file": {
++      "version": "2.0.5",
++      "resolved": "https://registry.npmjs.org/get-caller-file/-/get-caller-file-2.0.5.tgz",
++      "integrity": "sha512-DyFP3BM/3YHTQOCUL/w0OZHR0lpKeGrxotcHWcqNEdnltqFwXVfhEBQ94eIo34AfQpo0rGki4cyIiftY06h2Fg==",
++      "dev": true,
++      "license": "ISC",
++      "engines": {
++        "node": "6.* || 8.* || >= 10.*"
++      }
++    },
++    "node_modules/get-east-asian-width": {
++      "version": "1.7.0",
++      "resolved": "https://registry.npmjs.org/get-east-asian-width/-/get-east-asian-width-1.7.0.tgz",
++      "integrity": "sha512-XjH1AECxf0giL2V1aU8vKyRR2ppRUb5c0EvT7zuJTokQ74bNo52zOtghqdWIqrhUD79fo3x0WfKZdOqxF6LG1Q==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=18"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/sindresorhus"
++      }
++    },
+     "node_modules/glob-parent": {
+       "version": "6.0.2",
+       "resolved": "https://registry.npmjs.org/glob-parent/-/glob-parent-6.0.2.tgz",
+@@ -2504,6 +2769,17 @@
+         "node": ">=22.18"
+       }
+     },
++    "node_modules/headers-polyfill": {
++      "version": "5.0.1",
++      "resolved": "https://registry.npmjs.org/headers-polyfill/-/headers-polyfill-5.0.1.tgz",
++      "integrity": "sha512-1TJ6Fih/b8h5TIcv+1+Hw0PDQWJTKDKzFZzcKOiW1wJza3XoAQlkCuXLbymPYB8+ZQyw8mHvdw560e8zVFIWyA==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "@types/set-cookie-parser": "^2.4.10",
++        "set-cookie-parser": "^3.0.1"
++      }
++    },
+     "node_modules/hermes-estree": {
+       "version": "0.25.1",
+       "resolved": "https://registry.npmjs.org/hermes-estree/-/hermes-estree-0.25.1.tgz",
+@@ -2634,6 +2910,13 @@
+         "node": ">=0.10.0"
+       }
+     },
++    "node_modules/is-node-process": {
++      "version": "1.2.0",
++      "resolved": "https://registry.npmjs.org/is-node-process/-/is-node-process-1.2.0.tgz",
++      "integrity": "sha512-Vg4o6/fqPxIjtxgUH5QLJhwZ7gW5diGCVlXpuUfELC62CuxM1iHcRe51f2W1FDy04Ai4KJkagKjx3XaqyfRKXw==",
++      "dev": true,
++      "license": "MIT"
++    },
+     "node_modules/is-potential-custom-element-name": {
+       "version": "1.0.1",
+       "resolved": "https://registry.npmjs.org/is-potential-custom-element-name/-/is-potential-custom-element-name-1.0.1.tgz",
+@@ -3120,6 +3403,62 @@
+       "dev": true,
+       "license": "MIT"
+     },
++    "node_modules/msw": {
++      "version": "3.0.13",
++      "resolved": "https://registry.npmjs.org/msw/-/msw-3.0.13.tgz",
++      "integrity": "sha512-rMARzZsQELLtLgNggSVNUsxDoqnjtyU+1pLqPUwSEIzbFhOsNYexXggQIAaT1Syro9RkBW3he9XJSooQAMC3zA==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "@inquirer/confirm": "^6.4.1",
++        "@msw/url": "^0.1.3",
++        "@mswjs/interceptors": "^0.45.15",
++        "cookie": "^2.0.2",
++        "headers-polyfill": "^5.0.1",
++        "is-node-process": "^1.2.0",
++        "outvariant": "^1.4.3",
++        "rettime": "^0.11.13",
++        "tough-cookie": "^6.1.0",
++        "type-fest": "^5.5.0",
++        "until-async": "^3.0.3",
++        "yargs": "^18.2.0"
++      },
++      "bin": {
++        "msw": "cli/index.js"
++      },
++      "engines": {
++        "node": ">=22.12.0"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/mswjs"
++      },
++      "peerDependencies": {
++        "graphql": ">=16",
++        "typescript": ">=5.9.x",
++        "vite": ">=6"
++      },
++      "peerDependenciesMeta": {
++        "graphql": {
++          "optional": true
++        },
++        "typescript": {
++          "optional": true
++        },
++        "vite": {
++          "optional": true
++        }
++      }
++    },
++    "node_modules/mute-stream": {
++      "version": "3.0.0",
++      "resolved": "https://registry.npmjs.org/mute-stream/-/mute-stream-3.0.0.tgz",
++      "integrity": "sha512-dkEJPVvun4FryqBmZ5KhDo0K9iDXAwn08tMLDinNdRBNPcYEDiWYysLcc6k3mjTMlbP9KyylvRpd4wFtwrT9rw==",
++      "dev": true,
++      "license": "ISC",
++      "engines": {
++        "node": "^20.17.0 || >=22.9.0"
++      }
++    },
+     "node_modules/nanoid": {
+       "version": "3.3.20",
+       "resolved": "https://registry.npmjs.org/nanoid/-/nanoid-3.3.20.tgz",
+@@ -3206,6 +3545,13 @@
+         "node": ">= 0.8.0"
+       }
+     },
++    "node_modules/outvariant": {
++      "version": "1.4.3",
++      "resolved": "https://registry.npmjs.org/outvariant/-/outvariant-1.4.3.tgz",
++      "integrity": "sha512-+Sl2UErvtsoajRDKCE5/dBz4DIvHXQQnAxtQTF04OJxY0+DyZXSo5P5Bb7XYWOh81syohlYL24hbDwxedPUJCA==",
++      "dev": true,
++      "license": "MIT"
++    },
+     "node_modules/p-limit": {
+       "version": "3.1.0",
+       "resolved": "https://registry.npmjs.org/p-limit/-/p-limit-3.1.0.tgz",
+@@ -3425,6 +3771,13 @@
+         "node": ">=8"
+       }
+     },
++    "node_modules/rettime": {
++      "version": "0.11.13",
++      "resolved": "https://registry.npmjs.org/rettime/-/rettime-0.11.13.tgz",
++      "integrity": "sha512-kzDWDmrxn6KPqqyFaBcXtV+GzaUzgYulSrWBetyxsPZjlXabWoeg3uZJU+zK/TnFUtkWC2Yw7J/VAWYnzy0tRA==",
++      "dev": true,
++      "license": "MIT"
++    },
+     "node_modules/rolldown": {
+       "version": "1.5.1",
+       "resolved": "https://registry.npmjs.org/rolldown/-/rolldown-1.5.1.tgz",
+@@ -3489,6 +3842,13 @@
+         "semver": "bin/semver.js"
+       }
+     },
++    "node_modules/set-cookie-parser": {
++      "version": "3.2.3",
++      "resolved": "https://registry.npmjs.org/set-cookie-parser/-/set-cookie-parser-3.2.3.tgz",
++      "integrity": "sha512-bDO7NdAkLprNt3BNl3LAh0oVnOS5+WspzxOxiboo7vRIyTqj2pvFmNWYEFynSGQgpJ+7yG/9nc/aSG20UDBUpg==",
++      "dev": true,
++      "license": "MIT"
++    },
+     "node_modules/shebang-command": {
+       "version": "2.0.0",
+       "resolved": "https://registry.npmjs.org/shebang-command/-/shebang-command-2.0.0.tgz",
+@@ -3512,6 +3872,19 @@
+         "node": ">=8"
+       }
+     },
++    "node_modules/signal-exit": {
++      "version": "4.1.0",
++      "resolved": "https://registry.npmjs.org/signal-exit/-/signal-exit-4.1.0.tgz",
++      "integrity": "sha512-bzyZ1e88w9O1iNJbKnOlvYTrWPDl46O1bG0D3XInv+9tkPrxrN8jUUTiFlDkkmKWgn1M6CfIA13SuGqOa9Korw==",
++      "dev": true,
++      "license": "ISC",
++      "engines": {
++        "node": ">=14"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/isaacs"
++      }
++    },
+     "node_modules/source-map-js": {
+       "version": "1.3.0",
+       "resolved": "https://registry.npmjs.org/source-map-js/-/source-map-js-1.3.0.tgz",
+@@ -3529,6 +3902,52 @@
+       "dev": true,
+       "license": "MIT"
+     },
++    "node_modules/string-width": {
++      "version": "8.3.0",
++      "resolved": "https://registry.npmjs.org/string-width/-/string-width-8.3.0.tgz",
++      "integrity": "sha512-ZbmZM0JCihQN91dWnxoipT2KOEyHqEyfRXUyjuRhW8b/xnqPDoq4gWEVApTVa9db2wN8mmoikgFBbjh71+cGeQ==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "get-east-asian-width": "^1.5.0",
++        "strip-ansi": "^7.1.2"
++      },
++      "engines": {
++        "node": ">=20"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/sindresorhus"
++      }
++    },
++    "node_modules/strip-ansi": {
++      "version": "7.2.0",
++      "resolved": "https://registry.npmjs.org/strip-ansi/-/strip-ansi-7.2.0.tgz",
++      "integrity": "sha512-yDPMNjp4WyfYBkHnjIRLfca1i6KMyGCtsVgoKe/z1+6vukgaENdgGBZt+ZmKPc4gavvEZ5OgHfHdrazhgNyG7w==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "ansi-regex": "^6.2.2"
++      },
++      "engines": {
++        "node": ">=12"
++      },
++      "funding": {
++        "url": "https://github.com/chalk/strip-ansi?sponsor=1"
++      }
++    },
++    "node_modules/strip-ansi/node_modules/ansi-regex": {
++      "version": "6.6.0",
++      "resolved": "https://registry.npmjs.org/ansi-regex/-/ansi-regex-6.6.0.tgz",
++      "integrity": "sha512-XZ5apbzreCbXSKwPjJstu8R0zOi247w3XYwWxtwBXgpZrCyc1Ka7p9/xY0A9/diMewmHbEKz+FIraWaEWjlN5g==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=12"
++      },
++      "funding": {
++        "url": "https://github.com/chalk/ansi-regex?sponsor=1"
++      }
++    },
+     "node_modules/strip-indent": {
+       "version": "3.0.0",
+       "resolved": "https://registry.npmjs.org/strip-indent/-/strip-indent-3.0.0.tgz",
+@@ -3542,6 +3961,19 @@
+         "node": ">=8"
+       }
+     },
++    "node_modules/tagged-tag": {
++      "version": "1.0.0",
++      "resolved": "https://registry.npmjs.org/tagged-tag/-/tagged-tag-1.0.0.tgz",
++      "integrity": "sha512-yEFYrVhod+hdNyx7g5Bnkkb0G6si8HJurOoOEgC8B/O0uXLHlaey/65KRv6cuWBNhBgHKAROVpc7QyYqE5gFng==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=20"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/sindresorhus"
++      }
++    },
+     "node_modules/tailwindcss": {
+       "version": "4.3.5",
+       "resolved": "https://registry.npmjs.org/tailwindcss/-/tailwindcss-4.3.5.tgz",
+@@ -3672,6 +4104,22 @@
+         "node": ">= 0.8.0"
+       }
+     },
++    "node_modules/type-fest": {
++      "version": "5.10.0",
++      "resolved": "https://registry.npmjs.org/type-fest/-/type-fest-5.10.0.tgz",
++      "integrity": "sha512-NoSdpq/WEiAg5sjmBkmV/hfxv6HJH4NqPNrqjtSO5CwRmpsDfaf4begxW34KdJykH/l1yHtwBWQkCRdoXO8mPA==",
++      "dev": true,
++      "license": "(MIT OR CC0-1.0)",
++      "dependencies": {
++        "tagged-tag": "^1.0.0"
++      },
++      "engines": {
++        "node": ">=20"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/sindresorhus"
++      }
++    },
+     "node_modules/typescript": {
+       "version": "6.0.3",
+       "resolved": "https://registry.npmjs.org/typescript/-/typescript-6.0.3.tgz",
+@@ -3727,6 +4175,16 @@
+       "dev": true,
+       "license": "MIT"
+     },
++    "node_modules/until-async": {
++      "version": "3.0.3",
++      "resolved": "https://registry.npmjs.org/until-async/-/until-async-3.0.3.tgz",
++      "integrity": "sha512-Ix78tBf1shsd8V8zc+msjiUk8Yf6upBuqR9iTgcWTyNFkTPy7hMonnsG/W6jhu53vrNTB0VZHxSNayRHrF+Auw==",
++      "dev": true,
++      "license": "MIT",
++      "funding": {
++        "url": "https://github.com/sponsors/kettanaito"
++      }
++    },
+     "node_modules/update-browserslist-db": {
+       "version": "1.4.0",
+       "resolved": "https://registry.npmjs.org/update-browserslist-db/-/update-browserslist-db-1.4.0.tgz",
+@@ -4017,6 +4475,55 @@
+         "node": ">=0.10.0"
+       }
+     },
++    "node_modules/wrap-ansi": {
++      "version": "9.0.2",
++      "resolved": "https://registry.npmjs.org/wrap-ansi/-/wrap-ansi-9.0.2.tgz",
++      "integrity": "sha512-42AtmgqjV+X1VpdOfyTGOYRi0/zsoLqtXQckTmqTeybT+BDIbM/Guxo7x3pE2vtpr1ok6xRqM9OpBe+Jyoqyww==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "ansi-styles": "^6.2.1",
++        "string-width": "^7.0.0",
++        "strip-ansi": "^7.1.0"
++      },
++      "engines": {
++        "node": ">=18"
++      },
++      "funding": {
++        "url": "https://github.com/chalk/wrap-ansi?sponsor=1"
++      }
++    },
++    "node_modules/wrap-ansi/node_modules/ansi-styles": {
++      "version": "6.2.3",
++      "resolved": "https://registry.npmjs.org/ansi-styles/-/ansi-styles-6.2.3.tgz",
++      "integrity": "sha512-4Dj6M28JB+oAH8kFkTLUo+a2jwOFkuqb3yucU0CANcRRUbxS0cP0nZYCGjcc3BNXwRIsUVmDGgzawme7zvJHvg==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=12"
++      },
++      "funding": {
++        "url": "https://github.com/chalk/ansi-styles?sponsor=1"
++      }
++    },
++    "node_modules/wrap-ansi/node_modules/string-width": {
++      "version": "7.2.0",
++      "resolved": "https://registry.npmjs.org/string-width/-/string-width-7.2.0.tgz",
++      "integrity": "sha512-tsaTIkKW9b4N+AEj+SVA+WhJzV7/zMhcSu78mLKWSk7cXMOSHsBKFWUs0fWwq8QyK3MgJBQRX6Gbi4kYbdvGkQ==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "emoji-regex": "^10.3.0",
++        "get-east-asian-width": "^1.0.0",
++        "strip-ansi": "^7.1.0"
++      },
++      "engines": {
++        "node": ">=18"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/sindresorhus"
++      }
++    },
+     "node_modules/xml-name-validator": {
+       "version": "5.0.0",
+       "resolved": "https://registry.npmjs.org/xml-name-validator/-/xml-name-validator-5.0.0.tgz",
+@@ -4034,6 +4541,16 @@
+       "dev": true,
+       "license": "MIT"
+     },
++    "node_modules/y18n": {
++      "version": "5.0.8",
++      "resolved": "https://registry.npmjs.org/y18n/-/y18n-5.0.8.tgz",
++      "integrity": "sha512-0pfFzegeDWJHJIAmTLRP2DwHjdF5s7jo9tuztdQxAhINCdvS+3nGINqPd00AphqJR/0LhANUS6/+7SCb98YOfA==",
++      "dev": true,
++      "license": "ISC",
++      "engines": {
++        "node": ">=10"
++      }
++    },
+     "node_modules/yallist": {
+       "version": "3.1.1",
+       "resolved": "https://registry.npmjs.org/yallist/-/yallist-3.1.1.tgz",
+@@ -4041,6 +4558,34 @@
+       "dev": true,
+       "license": "ISC"
+     },
++    "node_modules/yargs": {
++      "version": "18.2.1",
++      "resolved": "https://registry.npmjs.org/yargs/-/yargs-18.2.1.tgz",
++      "integrity": "sha512-0jkW1G4tKoGBS83KX29iv8yjnnfWi2mpl/llURSvX+ldzzowcb7yfhGNWtoInymcYjRSqh1n/ZfcuJZoc/fZfQ==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "cliui": "^9.0.1",
++        "escalade": "^3.1.1",
++        "get-caller-file": "^2.0.5",
++        "string-width": "^8.2.1",
++        "y18n": "^5.0.5",
++        "yargs-parser": "^22.0.0"
++      },
++      "engines": {
++        "node": "^20.19.0 || ^22.12.0 || >=23"
++      }
++    },
++    "node_modules/yargs-parser": {
++      "version": "22.0.1",
++      "resolved": "https://registry.npmjs.org/yargs-parser/-/yargs-parser-22.0.1.tgz",
++      "integrity": "sha512-gkUDz4TQOR0uDZku22nSnyeaCEpfoKlTKLGH1T5dpNU25rDX185GjC0y2xupfLAX0V+cxwjAoqREmh9XWqv5vQ==",
++      "dev": true,
++      "license": "ISC",
++      "engines": {
++        "node": "^20.19.0 || ^22.12.0 || >=23"
++      }
++    },
+     "node_modules/yocto-queue": {
+       "version": "0.1.0",
+       "resolved": "https://registry.npmjs.org/yocto-queue/-/yocto-queue-0.1.0.tgz",
+diff --git a/frontend/package.json b/frontend/package.json
+index 5a83b22..b716676 100644
+--- a/frontend/package.json
++++ b/frontend/package.json
+@@ -8,6 +8,7 @@
+   },
+   "scripts": {
+     "dev": "vite",
++    "dev:backend": "vite --mode backend",
+     "build": "tsc --noEmit && vite build",
+     "preview": "vite preview",
+     "lint": "eslint .",
+@@ -33,6 +34,7 @@
+     "eslint-plugin-react-hooks": "7.1.1",
+     "globals": "17.15.0",
+     "jsdom": "31.3.0",
++    "msw": "3.0.13",
+     "tailwindcss": "4.3.5",
+     "typescript": "6.0.3",
+     "typescript-eslint": "8.76.0",
+diff --git a/frontend/public/mockServiceWorker.js b/frontend/public/mockServiceWorker.js
+new file mode 100644
+index 0000000..4f44e51
+--- /dev/null
++++ b/frontend/public/mockServiceWorker.js
+@@ -0,0 +1,694 @@
++/* eslint-disable */
++/* tslint:disable */
++
++/**
++ * Mock Service Worker.
++ * @see https://github.com/mswjs/msw
++ * - Please do NOT modify this file.
++ */
++
++const PACKAGE_VERSION = '3.0.13'
++const INTEGRITY_CHECKSUM = 'b71e2968b7bc7cd2b2b2da03bf1126f1'
++const IS_MOCKED_RESPONSE = Symbol('isMockedResponse')
++// Cache Storage is shared by the whole origin. Scope the cache name
++// to this registration so multiple workers do not overwrite each other.
++const ACTIVE_CLIENTS_CACHE_NAME = `msw:active-clients:${self.registration.scope}`
++const ACTIVE_CLIENTS_CACHE_KEY = '/__msw__/active-clients'
++
++const activeClientIds = new Set()
++/**
++ * @type {Map<string, Set<Promise<Response>>>}
++ */
++const pendingRequests = new Map()
++
++/**
++ * The browser may terminate this worker at any point (idle timeout,
++ * hidden page throttling, event timeout) and evaluate it again on the
++ * next event, losing all in-memory state. Restore the active client IDs
++ * from the storage so the worker keeps handling requests after that.
++ */
++let hasRestoredActiveClientIds = false
++let isStoredActiveClientIdsOutdated = false
++let activeClientIdsStorePromise = Promise.resolve()
++const activeClientIdsRestorePromise = restoreActiveClientIds()
++  .catch((error) => {
++    console.error('[MSW] Failed to restore the active clients:', error)
++  })
++  .finally(() => {
++    hasRestoredActiveClientIds = true
++  })
++
++addEventListener('install', function () {
++  self.skipWaiting()
++})
++
++addEventListener('activate', function (event) {
++  event.waitUntil(self.clients.claim())
++})
++
++addEventListener('message', function (event) {
++  const clientId = Reflect.get(event.source || {}, 'id')
++
++  if (!clientId || !self.clients) {
++    return
++  }
++
++  event.waitUntil(
++    (async () => {
++      // Never mutate the active clients before they are restored,
++      // otherwise storing them would persist an incomplete set.
++      await activeClientIdsRestorePromise
++
++      if (event.data === 'CLIENT_CLOSE') {
++        const allClients = await self.clients.matchAll({
++          type: 'window',
++        })
++
++        activeClientIds.delete(clientId)
++        await storeActiveClientIds()
++
++        // Await any pending requests from the closing client.
++        // This makes sure that those requests are handled and not passthrough.
++        const pending = pendingRequests.get(clientId)
++        if (pending != null && pending.size > 0) {
++          await Promise.allSettled(pending)
++        }
++        pendingRequests.delete(clientId)
++
++        const remainingClients = allClients.filter((client) => {
++          return client.id !== clientId
++        })
++
++        // Unregister itself when there are no more clients
++        if (remainingClients.length === 0) {
++          await clearStoredActiveClientIds()
++          await self.registration.unregister()
++        }
++
++        const client = await self.clients.get(clientId)
++
++        if (client != null) {
++          notifyClient(client, {
++            type: 'CLIENT_CLOSED',
++          })
++        }
++
++        return
++      }
++
++      /**
++       * @note Check for the client AFTER handling "CLIENT_CLOSE".
++       * This prevents early return on "!client" in case the page has reloaded
++       * and disassociated itself from the worker. This ensures self-unregistration
++       * still fires for those pages.
++       */
++      const client = await self.clients.get(clientId)
++
++      if (!client) {
++        return
++      }
++
++      switch (event.data) {
++        case 'KEEPALIVE_REQUEST': {
++          // Retry a failed store on the next keepalive so the storage
++          // catches up with the in-memory state before the worker restarts.
++          if (isStoredActiveClientIdsOutdated) {
++            await storeActiveClientIds()
++          }
++
++          notifyClient(client, {
++            type: 'KEEPALIVE_RESPONSE',
++          })
++          break
++        }
++
++        case 'INTEGRITY_CHECK_REQUEST': {
++          notifyClient(client, {
++            type: 'INTEGRITY_CHECK_RESPONSE',
++            payload: {
++              packageVersion: PACKAGE_VERSION,
++              checksum: INTEGRITY_CHECKSUM,
++            },
++          })
++          break
++        }
++
++        case 'MOCK_ACTIVATE': {
++          activeClientIds.add(clientId)
++          await storeActiveClientIds()
++
++          notifyClient(client, {
++            type: 'MOCKING_ENABLED',
++            payload: {
++              client: {
++                id: client.id,
++                frameType: client.frameType,
++              },
++            },
++          })
++          break
++        }
++      }
++    })(),
++  )
++})
++
++addEventListener('fetch', function (event) {
++  // Bypass top-level navigations that no page has initiated (e.g. opening
++  // a new tab). Nothing ties such requests to any of the clients so they must
++  // never be resolved against the request handlers of an unrelated client.
++  if (
++    event.request.mode === 'navigate' &&
++    event.request.destination === 'document' &&
++    // Safari: "clientId" is empty on every navigation.
++    // Chrome: "clientId" is an empty string for navigations in a new tab.
++    // In an existing tab, it points to the document being navigated away from.
++    event.clientId === '' &&
++    event.request.referrer === ''
++  ) {
++    return
++  }
++
++  // Opening the DevTools triggers the "only-if-cached" request
++  // that cannot be handled by the worker. Bypass such requests.
++  if (
++    event.request.cache === 'only-if-cached' &&
++    event.request.mode !== 'same-origin'
++  ) {
++    return
++  }
++
++  // This request may be the one waking the worker up after the browser
++  // has terminated it. Wait for the active clients to be restored
++  // before deciding whether to handle the request.
++  if (!hasRestoredActiveClientIds) {
++    event.respondWith(
++      activeClientIdsRestorePromise.then(() => {
++        if (activeClientIds.size === 0) {
++          return fetch(event.request)
++        }
++
++        return handleRequest(event)
++      }),
++    )
++    return
++  }
++
++  // Bypass all requests when there are no active clients.
++  // Prevents the self-unregistered worked from handling requests
++  // after it's been terminated (still remains active until the next reload).
++  if (activeClientIds.size === 0) {
++    return
++  }
++
++  event.respondWith(handleRequest(event))
++})
++
++/**
++ * Populate the active client IDs from the storage,
++ * ignoring the clients that no longer exist.
++ */
++async function restoreActiveClientIds() {
++  const storedClientIds = await readStoredActiveClientIds()
++
++  if (storedClientIds.length === 0) {
++    return
++  }
++
++  const windowClients = await self.clients.matchAll({
++    type: 'window',
++  })
++  const windowClientIds = new Set(windowClients.map((client) => client.id))
++
++  for (const clientId of storedClientIds) {
++    if (windowClientIds.has(clientId)) {
++      activeClientIds.add(clientId)
++    }
++  }
++}
++
++/**
++ * @returns {Promise<Array<string>>}
++ */
++async function readStoredActiveClientIds() {
++  const cache = await caches.open(ACTIVE_CLIENTS_CACHE_NAME)
++  const response = await cache.match(ACTIVE_CLIENTS_CACHE_KEY)
++
++  if (!response) {
++    return []
++  }
++
++  return response.json()
++}
++
++/**
++ * Storing is best-effort: a failure must never prevent the client
++ * from being activated or closed, in-memory state is still correct.
++ * Stores are serialized so each write persists the latest state
++ * and an earlier success cannot clear the flag of a later failure.
++ */
++function storeActiveClientIds() {
++  activeClientIdsStorePromise =
++    activeClientIdsStorePromise.then(writeActiveClientIds)
++  return activeClientIdsStorePromise
++}
++
++async function writeActiveClientIds() {
++  try {
++    const cache = await caches.open(ACTIVE_CLIENTS_CACHE_NAME)
++    await cache.put(
++      ACTIVE_CLIENTS_CACHE_KEY,
++      new Response(JSON.stringify(Array.from(activeClientIds))),
++    )
++    isStoredActiveClientIdsOutdated = false
++  } catch (error) {
++    isStoredActiveClientIdsOutdated = true
++    console.error('[MSW] Failed to store the active clients:', error)
++  }
++}
++
++async function clearStoredActiveClientIds() {
++  try {
++    await caches.delete(ACTIVE_CLIENTS_CACHE_NAME)
++  } catch (error) {
++    console.error('[MSW] Failed to clear the stored active clients:', error)
++  }
++}
++
++/**
++ * @param {FetchEvent} event
++ */
++async function handleRequest(event) {
++  const requestId = crypto.randomUUID()
++  const client = await resolveMainClient(event)
++  const requestCloneForEvents = event.request.clone()
++
++  const responsePromise = getResponse(event, client, requestId)
++
++  if (client != null) {
++    let pending = pendingRequests.get(client.id)
++
++    if (pending == null) {
++      pendingRequests.set(client.id, (pending = new Set()))
++    }
++
++    pending.add(responsePromise)
++    responsePromise
++      .finally(() => pending.delete(responsePromise))
++      .catch(() => {})
++  }
++
++  let response
++
++  try {
++    response = await responsePromise
++  } catch (error) {
++    // The request has settled without a response (e.g. a passthrough
++    // request failed with a network error). Notify the client so it
++    // can release the resources associated with this request.
++    if (client && activeClientIds.has(client.id)) {
++      notifyClient(client, {
++        type: 'REQUEST_ERROR',
++        payload: {
++          request: {
++            id: requestId,
++          },
++          error: serializeError(error),
++        },
++      })
++    }
++
++    throw error
++  }
++
++  // Send back the response clone for the "response:*" life-cycle events.
++  // Ensure MSW is active and ready to handle the message, otherwise
++  // this message will pend indefinitely.
++  if (client && activeClientIds.has(client.id)) {
++    const serializedRequest = await serializeRequest(requestCloneForEvents)
++
++    // Omit the body of server-sent event stream responses.
++    // Cloning such responses would prevent client-side stream cancelations
++    // from reaching the original stream (a teed stream only cancels its
++    // source once both of its branches cancel) and would buffer the
++    // entire stream into the unconsumed clone indefinitely.
++    const isEventStreamResponse = response.headers
++      .get('content-type')
++      ?.toLowerCase()
++      .startsWith('text/event-stream')
++
++    // Clone the response so both the client and the library could consume it.
++    const responseClone = isEventStreamResponse ? null : response.clone()
++
++    notifyClient(
++      client,
++      {
++        type: 'RESPONSE',
++        payload: {
++          isMockedResponse: IS_MOCKED_RESPONSE in response,
++          request: {
++            id: requestId,
++            ...serializedRequest,
++          },
++          response: {
++            type: response.type,
++            status: response.status,
++            statusText: response.statusText,
++            headers: Object.fromEntries(response.headers.entries()),
++            body: responseClone ? responseClone.body : null,
++          },
++        },
++      },
++      responseClone && responseClone.body
++        ? [serializedRequest.body, responseClone.body]
++        : [],
++    )
++  }
++
++  return response
++}
++
++/**
++ * Resolve the main client for the given event.
++ * Client that issues a request doesn't necessarily equal the client
++ * that registered the worker. It's with the latter the worker should
++ * communicate with during the response resolving phase.
++ * @param {FetchEvent} event
++ * @returns {Promise<Client | undefined>}
++ */
++async function resolveMainClient(event) {
++  // Navigations without a client (e.g. opening a link in a new tab, loading
++  // an iframe, or any navigation in Safari) have to be traced back to the client
++  // that has initiated them, never to the first available client.
++  if (event.request.mode === 'navigate' && event.clientId === '') {
++    return resolveNavigationClient(event)
++  }
++
++  const client = await self.clients.get(event.clientId)
++
++  if (activeClientIds.has(event.clientId)) {
++    return client
++  }
++
++  if (client?.frameType === 'top-level') {
++    return client
++  }
++
++  const allClients = await self.clients.matchAll({
++    type: 'window',
++  })
++
++  return allClients
++    .filter((client) => {
++      // Get only those clients that are currently visible.
++      return client.visibilityState === 'visible'
++    })
++    .find((client) => {
++      // Find the client ID that's recorded in the
++      // set of clients that have registered the worker.
++      return activeClientIds.has(client.id)
++    })
++}
++
++/**
++ * Resolve the client that has initiated the given navigation.
++ * Returns the client only if it is the single possible initiator.
++ * @param {FetchEvent} event
++ * @returns {Promise<Client | undefined>}
++ */
++async function resolveNavigationClient(event) {
++  const referrer = event.request.referrer
++
++  // Navigations initiated by other origins have no client to resolve them.
++  if (referrer === '' || new URL(referrer).origin !== self.location.origin) {
++    return undefined
++  }
++
++  const allClients = await self.clients.matchAll({
++    type: 'window',
++    includeUncontrolled: true,
++  })
++
++  const topLevelClients = allClients.filter((client) => {
++    return client.frameType === 'top-level'
++  })
++
++  // The referrer policy can trim the referrer down to the origin.
++  // Such a referrer does not tell the client at the root URL from any other.
++  const isOriginReferrer = referrer === `${self.location.origin}/`
++
++  // A nested client (e.g. a page in an iframe) can only be
++  // the initiator if it has enabled mocking itself.
++  const referrerClients = isOriginReferrer
++    ? []
++    : allClients.filter((client) => {
++        return (
++          (client.frameType === 'top-level' ||
++            activeClientIds.has(client.id)) &&
++          getClientUrl(client) === referrer
++        )
++      })
++
++  // The referrer cannot always be matched against the client
++  // (e.g. the client has changed its URL via the History API).
++  // In that case, any of the clients could have initiated the navigation.
++  const initiatorClients =
++    referrerClients.length > 0 ? referrerClients : topLevelClients
++
++  // Never guess the initiator among multiple clients.
++  // Bypass the navigation instead.
++  if (initiatorClients.length !== 1) {
++    return undefined
++  }
++
++  const [initiatorClient] = initiatorClients
++
++  if (activeClientIds.has(initiatorClient.id)) {
++    return initiatorClient
++  }
++
++  return undefined
++}
++
++/**
++ * Get the client URL as it would be sent in the request referrer.
++ * @param {Client} client
++ * @returns {string}
++ */
++function getClientUrl(client) {
++  const url = new URL(client.url)
++  url.hash = ''
++
++  return url.href
++}
++
++/**
++ * @param {FetchEvent} event
++ * @param {Client | undefined} client
++ * @param {string} requestId
++ * @returns {Promise<Response>}
++ */
++async function getResponse(event, client, requestId) {
++  // Clone the request because it might've been already used
++  // (i.e. its body has been read and sent to the client).
++  const requestClone = event.request.clone()
++
++  /**
++   * @param {{ request?: { headers?: Array<[string, string]> } }} [data]
++   */
++  function passthrough(data) {
++    const headers = new Headers()
++    const requestHeaders = data?.request?.headers
++
++    if (Array.isArray(requestHeaders)) {
++      // Apply the request headers provided by the client.
++      // Those reflect any modifications made in the request handlers.
++      // Use ".append()" to support multiple headers with the same name.
++      for (const [name, value] of requestHeaders) {
++        headers.append(name, value)
++      }
++    } else {
++      for (const [name, value] of requestClone.headers) {
++        headers.append(name, value)
++      }
++    }
++
++    // Remove the "accept" header value that marked this request as passthrough.
++    // This prevents request alteration and also keeps it compliant with the
++    // user-defined CORS policies.
++    const acceptHeader = headers.get('accept')
++    if (acceptHeader) {
++      const values = acceptHeader.split(',').map((value) => value.trim())
++      const filteredValues = values.filter(
++        (value) => value !== 'msw/passthrough',
++      )
++
++      if (filteredValues.length > 0) {
++        headers.set('accept', filteredValues.join(', '))
++      } else {
++        headers.delete('accept')
++      }
++    }
++
++    return fetch(requestClone, { headers })
++  }
++
++  // Bypass mocking when the client is not active.
++  if (!client) {
++    return passthrough()
++  }
++
++  // Bypass initial page load requests (i.e. static assets).
++  // The absence of the immediate/parent client in the map of the active clients
++  // means that MSW hasn't dispatched the "MOCK_ACTIVATE" event yet
++  // and is not ready to handle requests.
++  if (!activeClientIds.has(client.id)) {
++    return passthrough()
++  }
++
++  // Notify the client that a request has been intercepted.
++  const serializedRequest = await serializeRequest(event.request)
++  const clientMessage = await sendToClient(
++    client,
++    {
++      type: 'REQUEST',
++      payload: {
++        id: requestId,
++        ...serializedRequest,
++      },
++    },
++    [serializedRequest.body],
++  )
++
++  switch (clientMessage.type) {
++    case 'MOCK_RESPONSE': {
++      return respondWithMock(clientMessage.data, event)
++    }
++
++    case 'PASSTHROUGH': {
++      return passthrough(clientMessage.data)
++    }
++  }
++
++  return passthrough()
++}
++
++/**
++ * @param {unknown} error
++ * @returns {{ name: string, message: string }}
++ */
++function serializeError(error) {
++  if (error instanceof Error) {
++    return {
++      name: error.name,
++      message: error.message,
++    }
++  }
++
++  return {
++    name: 'Error',
++    message: String(error),
++  }
++}
++
++/**
++ * @param {Client} client
++ * @param {any} message
++ * @param {Array<Transferable>} transferrables
++ * @returns {Promise<any>}
++ */
++function sendToClient(client, message, transferrables = []) {
++  return new Promise((resolve, reject) => {
++    const channel = new MessageChannel()
++
++    channel.port1.onmessage = (event) => {
++      if (event.data && event.data.error) {
++        return reject(event.data.error)
++      }
++
++      resolve(event.data)
++    }
++
++    client.postMessage(message, [
++      channel.port2,
++      ...transferrables.filter(Boolean),
++    ])
++  })
++}
++
++/**
++ * Post a one-way message to the client.
++ * Unlike `sendToClient`, this does not open a MessageChannel or wait
++ * for a reply. The client never acknowledges these messages, so awaiting
++ * them keeps the extended event pending until the browser terminates
++ * the worker on its event timeout (5 minutes in Chromium), wiping its state.
++ * @param {Client} client
++ * @param {any} message
++ * @param {Array<Transferable>} transferrables
++ */
++function notifyClient(client, message, transferrables = []) {
++  try {
++    client.postMessage(message, transferrables.filter(Boolean))
++  } catch (error) {
++    // A one-way message must never fail its caller (e.g. a transferable
++    // that has already been detached must not reject a resolved request).
++    console.error('[MSW] Failed to notify the client:', error)
++  }
++}
++
++/**
++ * @param {Response} response
++ * @param {FetchEvent} event
++ * @returns {Promise<Response>}
++ */
++async function respondWithMock(response, event) {
++  // Setting response status code to 0 is a no-op.
++  // However, when responding with a "Response.error()", the produced Response
++  // instance will have status code set to 0. Since it's not possible to create
++  // a Response instance with status code 0, handle that use-case separately.
++  if (response.status === 0) {
++    return Response.error()
++  }
++
++  let body = response.body
++
++  // Buffer the streamed mocked response body for navigation requests.
++  // The stream is transferred from the client that is being navigated
++  // away from. Once the navigation commits, that client gets destroyed
++  // and the stream will never complete, resulting in an empty document.
++  // Buffering here keeps "event.respondWith()" pending (the navigation
++  // cannot commit) until the entire body arrives from the client.
++  if (event.request.mode === 'navigate' && body instanceof ReadableStream) {
++    body = await new Response(body).arrayBuffer()
++  }
++
++  const mockedResponse = new Response(body, response)
++
++  Reflect.defineProperty(mockedResponse, IS_MOCKED_RESPONSE, {
++    value: true,
++    enumerable: true,
++  })
++
++  return mockedResponse
++}
++
++/**
++ * @param {Request} request
++ */
++async function serializeRequest(request) {
++  return {
++    url: request.url,
++    mode: request.mode,
++    method: request.method,
++    headers: Object.fromEntries(request.headers.entries()),
++    cache: request.cache,
++    credentials: request.credentials,
++    destination: request.destination,
++    integrity: request.integrity,
++    redirect: request.redirect,
++    referrer: request.referrer,
++    referrerPolicy: request.referrerPolicy,
++    body: await request.arrayBuffer(),
++    keepalive: request.keepalive,
++  }
++}
+diff --git a/frontend/src/App.tsx b/frontend/src/App.tsx
+index d1b8982..eed7858 100644
+--- a/frontend/src/App.tsx
++++ b/frontend/src/App.tsx
+@@ -2,6 +2,7 @@ import { Footer } from './components/Footer'
+ import { Header } from './components/Header'
+ import { HealthNotice } from './components/HealthNotice'
+ import { Hero } from './components/Hero'
++import { MockBadge } from './components/MockBadge'
+ import { useHealth } from './hooks/useHealth'
+ import { useTheme } from './hooks/useTheme'
+ 
+@@ -15,6 +16,7 @@ export default function App() {
+         Lewati ke konten
+       </a>
+       <Header theme={theme} onToggleTheme={toggle} />
++      {import.meta.env.VITE_USE_MOCK === 'true' && <MockBadge />}
+       <HealthNotice state={health} />
+       <main id="konten">
+         <Hero />
+diff --git a/frontend/src/api/client.test.ts b/frontend/src/api/client.test.ts
+new file mode 100644
+index 0000000..252b6a0
+--- /dev/null
++++ b/frontend/src/api/client.test.ts
+@@ -0,0 +1,111 @@
++import { delay, http, HttpResponse } from 'msw'
++import { afterEach, describe, expect, it, vi } from 'vitest'
++
++import { setupMockServer } from '../test/mockServer'
++import { ApiError, fetchStations, searchRoutes, userMessage } from './client'
++import { API_ERROR_CODES, CHAT_ERROR_CODES, type RouteRequest } from './types'
++
++const server = setupMockServer()
++
++const req: RouteRequest = { origin_id: 'mock-alfa', destination_id: 'mock-beta', depart_at: '07:30', mode: 'all' }
++
++afterEach(() => vi.useRealTimers())
++
++describe('fetchStations', () => {
++  it('mengirim query ter-encode dan memvalidasi hasil', async () => {
++    let url = ''
++    server.use(
++      http.get('/api/stations', ({ request }) => {
++        url = request.url
++        return HttpResponse.json([])
++      }),
++    )
++    await expect(fetchStations('  Tanah Abang & Co ')).resolves.toEqual([])
++    expect(url).toContain('q=Tanah%20Abang%20%26%20Co')
++  })
++
++  it('INVALID_RESPONSE bila server mengirim bentuk yang salah', async () => {
++    server.use(http.get('/api/stations', () => HttpResponse.json({ oops: true })))
++    await expect(fetchStations('a')).rejects.toMatchObject({ code: 'INVALID_RESPONSE' })
++  })
++})
++
++describe('searchRoutes', () => {
++  it('berhasil dengan data mock', async () => {
++    const res = await searchRoutes(req)
++    expect(res.routes.length).toBeGreaterThan(0)
++  })
++
++  it('mengirim POST JSON sesuai kontrak', async () => {
++    let received: unknown
++    let contentType: string | null = null
++    server.use(
++      http.post('/api/routes', async ({ request }) => {
++        received = await request.json()
++        contentType = request.headers.get('content-type')
++        return HttpResponse.json({ routes: [] })
++      }),
++    )
++    await searchRoutes(req)
++    expect(received).toEqual(req)
++    expect(contentType).toBe('application/json')
++  })
++
++  it('error kontrak menjadi ApiError dengan kode dan status', async () => {
++    await expect(searchRoutes({ ...req, destination_id: 'mock-sepi' })).rejects.toMatchObject({
++      name: 'ApiError',
++      code: 'NO_ROUTE',
++      status: 404,
++    })
++  })
++
++  it('kegagalan jaringan menjadi NETWORK', async () => {
++    server.use(http.post('/api/routes', () => HttpResponse.error()))
++    await expect(searchRoutes(req)).rejects.toMatchObject({ code: 'NETWORK' })
++  })
++
++  it('respons sukses yang bukan JSON menjadi INVALID_RESPONSE', async () => {
++    server.use(http.post('/api/routes', () => new HttpResponse('<html>', { status: 200 })))
++    await expect(searchRoutes(req)).rejects.toMatchObject({ code: 'INVALID_RESPONSE' })
++  })
++
++  it('error HTTP tanpa body kontrak (mis. 502 dari proxy) menjadi INTERNAL', async () => {
++    server.use(http.post('/api/routes', () => new HttpResponse('Bad Gateway', { status: 502 })))
++    await expect(searchRoutes(req)).rejects.toMatchObject({ code: 'INTERNAL', status: 502 })
++  })
++
++  it('abort dari pemanggil dilempar sebagai AbortError, bukan ApiError', async () => {
++    server.use(http.post('/api/routes', async () => {
++      await delay('infinite')
++      return HttpResponse.json({ routes: [] })
++    }))
++    const controller = new AbortController()
++    const pending = searchRoutes(req, controller.signal)
++    controller.abort()
++    const err = await pending.catch((e: unknown) => e)
++    expect(err).not.toBeInstanceOf(ApiError)
++    expect((err as Error).name).toBe('AbortError')
++  })
++
++  it('timeout menjadi TIMEOUT setelah 10 detik', async () => {
++    vi.useFakeTimers()
++    // fetch yang tak pernah selesai kecuali dibatalkan
++    vi.stubGlobal('fetch', (_url: string, init: RequestInit) =>
++      new Promise((_resolve, reject) => {
++        init.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')))
++      }),
++    )
++    const pending = searchRoutes(req).catch((e: unknown) => e)
++    await vi.advanceTimersByTimeAsync(10_000)
++    expect(await pending).toMatchObject({ code: 'TIMEOUT' })
++    vi.unstubAllGlobals()
++  })
++})
++
++describe('userMessage', () => {
++  it('tersedia teks Indonesia untuk setiap kode error', () => {
++    for (const code of [...API_ERROR_CODES, ...CHAT_ERROR_CODES, 'NETWORK', 'TIMEOUT', 'INVALID_RESPONSE'] as const) {
++      expect(userMessage(code).length).toBeGreaterThan(10)
++    }
++  })
++})
+diff --git a/frontend/src/api/client.ts b/frontend/src/api/client.ts
+new file mode 100644
+index 0000000..5ea8f67
+--- /dev/null
++++ b/frontend/src/api/client.ts
+@@ -0,0 +1,22 @@
++import { parseRoutesResponse, parseStations } from './guards'
++import { request } from './request'
++import type { RoutesResponse, RouteRequest, Station } from './types'
++
++export { ApiError, userMessage } from './errors'
++export { fetchHealth } from './health'
++
++/** GET /api/stations?q= untuk autocomplete. */
++export function fetchStations(query: string, signal?: AbortSignal): Promise<Station[]> {
++  const q = encodeURIComponent(query.trim())
++  return request(`/api/stations?q=${q}`, parseStations, { signal })
++}
++
++/** POST /api/routes */
++export function searchRoutes(body: RouteRequest, signal?: AbortSignal): Promise<RoutesResponse> {
++  return request('/api/routes', parseRoutesResponse, {
++    method: 'POST',
++    headers: { 'Content-Type': 'application/json' },
++    body: JSON.stringify(body),
++    signal,
++  })
++}
+diff --git a/frontend/src/api/errors.ts b/frontend/src/api/errors.ts
+new file mode 100644
+index 0000000..a3c33ed
+--- /dev/null
++++ b/frontend/src/api/errors.ts
+@@ -0,0 +1,34 @@
++import type { ApiErrorCode, ChatErrorCode, ClientErrorCode } from './types'
++
++export type AnyErrorCode = ApiErrorCode | ChatErrorCode | ClientErrorCode
++
++/** Error dari API. `message` dari server TIDAK ditampilkan langsung; gunakan userMessage(code). */
++export class ApiError extends Error {
++  readonly code: AnyErrorCode
++  readonly status?: number
++
++  constructor(code: AnyErrorCode, message: string, status?: number) {
++    super(message)
++    this.name = 'ApiError'
++    this.code = code
++    this.status = status
++  }
++}
++
++/** Teks untuk pengguna per kode: menjelaskan apa yang terjadi dan apa yang bisa dilakukan. */
++const MESSAGES: Record<AnyErrorCode, string> = {
++  STATION_NOT_FOUND: 'Stasiun tidak ditemukan. Pilih salah satu dari daftar saran.',
++  NO_ROUTE: 'Tidak ada rute untuk pilihan ini. Coba ganti jam berangkat atau pilih moda lain.',
++  MODE_NOT_SUPPORTED: 'Moda ini belum didukung pencarian rute. Tanyakan ke chatbot.',
++  INPUT_INVALID: 'Data yang dimasukkan belum valid. Periksa stasiun asal, tujuan, dan jam berangkat.',
++  RATE_LIMITED: 'Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.',
++  INTERNAL: 'Terjadi masalah di server. Coba lagi beberapa saat lagi.',
++  LLM_NOT_CONFIGURED: 'Chatbot belum aktif karena kunci API belum diisi pada konfigurasi server.',
++  NETWORK: 'Tidak dapat terhubung ke server. Periksa koneksi internet lalu coba lagi.',
++  TIMEOUT: 'Server terlalu lama merespons. Coba lagi.',
++  INVALID_RESPONSE: 'Server mengirim data yang tidak dikenali. Coba lagi nanti.',
++}
++
++export function userMessage(code: AnyErrorCode): string {
++  return MESSAGES[code]
++}
+diff --git a/frontend/src/api/guards.test.ts b/frontend/src/api/guards.test.ts
+new file mode 100644
+index 0000000..d255383
+--- /dev/null
++++ b/frontend/src/api/guards.test.ts
+@@ -0,0 +1,90 @@
++import { describe, expect, it } from 'vitest'
++
++import { ApiError } from './errors'
++import { parseApiErrorBody, parseRoutesResponse, parseServerMessage, parseStations } from './guards'
++
++const step = { from: 'A', to: 'B', mode: 'krl', line: 'J1', duration_min: 10 }
++const route = {
++  labels: ['tercepat'],
++  modes: ['krl'],
++  depart_at: '07:30',
++  arrive_at: '07:40',
++  duration_min: 10,
++  transfers: 0,
++  fare_idr: 1000,
++  is_estimate: true,
++  steps: [step],
++}
++
++describe('parseStations', () => {
++  it('menerima daftar stasiun valid, termasuk daftar kosong', () => {
++    expect(parseStations([{ id: 'a', name: 'A', mode: 'krl', lines: ['J1'] }])).toHaveLength(1)
++    expect(parseStations([])).toEqual([])
++  })
++  it.each([[null], [{}], ['x'], [[{ id: 'a' }]], [[{ id: 1, name: 'A', mode: 'krl', lines: [] }]]])(
++    'menolak bentuk yang salah: %j',
++    (bad) => {
++      expect(() => parseStations(bad)).toThrow(ApiError)
++    },
++  )
++})
++
++describe('parseRoutesResponse', () => {
++  it('menerima rute valid', () => {
++    expect(parseRoutesResponse({ routes: [route] }).routes[0]?.steps).toHaveLength(1)
++  })
++  it('menerima label kosong', () => {
++    expect(parseRoutesResponse({ routes: [{ ...route, labels: [] }] }).routes[0]?.labels).toEqual([])
++  })
++  it('membuang label yang tidak dikenal tanpa menolak seluruh hasil', () => {
++    const r = parseRoutesResponse({ routes: [{ ...route, labels: ['tercepat', 'baru_dari_server'] }] })
++    expect(r.routes[0]?.labels).toEqual(['tercepat'])
++  })
++  it.each([
++    ['tanpa routes', {}],
++    ['field hilang', { routes: [{ ...route, fare_idr: undefined }] }],
++    ['angka berupa string', { routes: [{ ...route, duration_min: '10' }] }],
++    ['NaN/Infinity', { routes: [{ ...route, duration_min: Infinity }] }],
++    ['langkah rusak', { routes: [{ ...route, steps: [{ from: 'A' }] }] }],
++  ])('menolak: %s', (_name, bad) => {
++    expect(() => parseRoutesResponse(bad)).toThrow(ApiError)
++  })
++})
++
++describe('parseApiErrorBody', () => {
++  it('memetakan kode yang dikenal', () => {
++    const e = parseApiErrorBody({ error: { code: 'NO_ROUTE', message: 'x' } }, 404)
++    expect(e.code).toBe('NO_ROUTE')
++    expect(e.status).toBe(404)
++  })
++  it('kode tak dikenal menjadi INTERNAL', () => {
++    expect(parseApiErrorBody({ error: { code: 'ANEH', message: 'x' } }, 400).code).toBe('INTERNAL')
++  })
++  it('body bukan format kontrak menjadi INTERNAL', () => {
++    expect(parseApiErrorBody(null, 502).code).toBe('INTERNAL')
++    expect(parseApiErrorBody({ detail: 'x' }, 500).code).toBe('INTERNAL')
++  })
++})
++
++describe('parseServerMessage', () => {
++  const ok = (m: unknown) => parseServerMessage(JSON.stringify(m))
++
++  it('mengenali kelima tipe pesan', () => {
++    expect(ok({ type: 'status', stage: 'routing' })).toEqual({ type: 'status', stage: 'routing' })
++    expect(ok({ type: 'token', content: 'hai' })).toEqual({ type: 'token', content: 'hai' })
++    expect(ok({ type: 'done' })).toEqual({ type: 'done' })
++    expect(ok({ type: 'error', code: 'INTERNAL', message: 'x' })).toEqual({ type: 'error', code: 'INTERNAL', message: 'x' })
++    expect(ok({ type: 'sources', sources: [{ title: 't', url: 'https://a.id', snippet: 's', origin: 'web' }] })).not.toBeNull()
++  })
++  it('mengembalikan null untuk data tak valid, tanpa melempar error', () => {
++    expect(parseServerMessage('bukan json')).toBeNull()
++    expect(parseServerMessage('[1,2]')).toBeNull()
++    expect(parseServerMessage(new ArrayBuffer(2))).toBeNull()
++    expect(ok({ type: 'tidak_dikenal' })).toBeNull()
++    expect(ok({ type: 'status', stage: 'meretas' })).toBeNull()
++    expect(ok({ type: 'token', content: 5 })).toBeNull()
++    expect(ok({ type: 'error', code: 'ANEH', message: 'x' })).toBeNull()
++    expect(ok({ type: 'sources', sources: [{ title: 't' }] })).toBeNull()
++    expect(ok({ type: 'sources', sources: [{ title: 't', url: 'u', snippet: 's', origin: 'lain' }] })).toBeNull()
++  })
++})
+diff --git a/frontend/src/api/guards.ts b/frontend/src/api/guards.ts
+new file mode 100644
+index 0000000..af6bfc3
+--- /dev/null
++++ b/frontend/src/api/guards.ts
+@@ -0,0 +1,141 @@
++/**
++ * Validasi data dari server pada runtime. Data jaringan tidak boleh langsung dipercaya,
++ * walaupun tipenya sudah dideklarasikan di types.ts.
++ */
++import { ApiError } from './errors'
++import {
++  API_ERROR_CODES,
++  CHAT_ERROR_CODES,
++  CHAT_STAGES,
++  ROUTE_LABELS,
++  SOURCE_ORIGINS,
++  type ApiErrorCode,
++  type ChatServerMessage,
++  type ChatSource,
++  type Route,
++  type RouteLabel,
++  type RoutesResponse,
++  type RouteStep,
++  type Station,
++} from './types'
++
++type Rec = Record<string, unknown>
++
++const isRec = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !Array.isArray(v)
++const isStr = (v: unknown): v is string => typeof v === 'string'
++const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
++const isStrArray = (v: unknown): v is string[] => Array.isArray(v) && v.every(isStr)
++const oneOf = <T extends string>(list: readonly T[], v: unknown): v is T => isStr(v) && (list as readonly string[]).includes(v)
++
++const invalid = (what: string) => new ApiError('INVALID_RESPONSE', `Respons ${what} tidak sesuai kontrak`)
++
++function parseStation(v: unknown): Station | null {
++  if (!isRec(v) || !isStr(v.id) || !isStr(v.name) || !isStr(v.mode) || !isStrArray(v.lines)) return null
++  return { id: v.id, name: v.name, mode: v.mode, lines: v.lines }
++}
++
++/** GET /api/stations: harus berupa array stasiun valid. */
++export function parseStations(data: unknown): Station[] {
++  if (!Array.isArray(data)) throw invalid('stations')
++  const stations = data.map(parseStation)
++  if (stations.some((s) => s === null)) throw invalid('stations')
++  return stations as Station[]
++}
++
++function parseStep(v: unknown): RouteStep | null {
++  if (!isRec(v) || !isStr(v.from) || !isStr(v.to) || !isStr(v.mode) || !isStr(v.line) || !isNum(v.duration_min)) {
++    return null
++  }
++  return { from: v.from, to: v.to, mode: v.mode, line: v.line, duration_min: v.duration_min }
++}
++
++function parseRoute(v: unknown): Route | null {
++  if (
++    !isRec(v) ||
++    !Array.isArray(v.labels) ||
++    !isStrArray(v.modes) ||
++    !isStr(v.depart_at) ||
++    !isStr(v.arrive_at) ||
++    !isNum(v.duration_min) ||
++    !isNum(v.transfers) ||
++    !isNum(v.fare_idr) ||
++    typeof v.is_estimate !== 'boolean' ||
++    !Array.isArray(v.steps)
++  ) {
++    return null
++  }
++  const steps = v.steps.map(parseStep)
++  if (steps.some((s) => s === null)) return null
++  // Label baru dari server yang belum kita kenal dibuang, supaya satu label asing tidak merusak seluruh hasil
++  const labels = v.labels.filter((l): l is RouteLabel => oneOf(ROUTE_LABELS, l))
++  return {
++    labels,
++    modes: v.modes,
++    depart_at: v.depart_at,
++    arrive_at: v.arrive_at,
++    duration_min: v.duration_min,
++    transfers: v.transfers,
++    fare_idr: v.fare_idr,
++    is_estimate: v.is_estimate,
++    steps: steps as RouteStep[],
++  }
++}
++
++/** POST /api/routes */
++export function parseRoutesResponse(data: unknown): RoutesResponse {
++  if (!isRec(data) || !Array.isArray(data.routes)) throw invalid('routes')
++  const routes = data.routes.map(parseRoute)
++  if (routes.some((r) => r === null)) throw invalid('routes')
++  return { routes: routes as Route[] }
++}
++
++/** Body error REST `{error:{code,message}}`. Kode tak dikenal dianggap INTERNAL. */
++export function parseApiErrorBody(data: unknown, status: number): ApiError {
++  if (isRec(data) && isRec(data.error) && isStr(data.error.message)) {
++    const code: ApiErrorCode = oneOf(API_ERROR_CODES, data.error.code) ? data.error.code : 'INTERNAL'
++    return new ApiError(code, data.error.message, status)
++  }
++  return new ApiError('INTERNAL', `HTTP ${status}`, status)
++}
++
++function parseSource(v: unknown): ChatSource | null {
++  if (!isRec(v) || !isStr(v.title) || !isStr(v.url) || !isStr(v.snippet) || !oneOf(SOURCE_ORIGINS, v.origin)) {
++    return null
++  }
++  return { title: v.title, url: v.url, snippet: v.snippet, origin: v.origin }
++}
++
++/**
++ * Pesan WebSocket dari server. Mengembalikan null untuk JSON rusak atau tipe yang tidak dikenal,
++ * sehingga pemanggil dapat mengabaikannya tanpa crash.
++ */
++export function parseServerMessage(raw: unknown): ChatServerMessage | null {
++  if (!isStr(raw)) return null
++  let v: unknown
++  try {
++    v = JSON.parse(raw)
++  } catch {
++    return null
++  }
++  if (!isRec(v)) return null
++
++  switch (v.type) {
++    case 'status':
++      return oneOf(CHAT_STAGES, v.stage) ? { type: 'status', stage: v.stage } : null
++    case 'token':
++      return isStr(v.content) ? { type: 'token', content: v.content } : null
++    case 'sources': {
++      if (!Array.isArray(v.sources)) return null
++      const sources = v.sources.map(parseSource)
++      return sources.some((s) => s === null) ? null : { type: 'sources', sources: sources as ChatSource[] }
++    }
++    case 'done':
++      return { type: 'done' }
++    case 'error':
++      return oneOf(CHAT_ERROR_CODES, v.code) && isStr(v.message)
++        ? { type: 'error', code: v.code, message: v.message }
++        : null
++    default:
++      return null
++  }
++}
+diff --git a/frontend/src/api/health.ts b/frontend/src/api/health.ts
+index 89dbbeb..206cd94 100644
+--- a/frontend/src/api/health.ts
++++ b/frontend/src/api/health.ts
+@@ -1,7 +1,7 @@
++import { ApiError } from './errors'
++import { request } from './request'
+ import type { Health } from './types'
+ 
+-const TIMEOUT_MS = 5000
+-
+ /** Pastikan JSON dari server benar-benar sesuai kontrak, bukan sekadar dipercaya. */
+ export function isHealth(value: unknown): value is Health {
+   if (typeof value !== 'object' || value === null) return false
+@@ -14,19 +14,14 @@ export function isHealth(value: unknown): value is Health {
+   )
+ }
+ 
+-/** Ambil status server. URL relatif agar sama-origin lewat Nginx (atau proxy Vite saat dev). */
+-export async function fetchHealth(signal?: AbortSignal): Promise<Health> {
+-  // Timeout manual: AbortSignal.any/timeout tidak konsisten di semua lingkungan uji
+-  const controller = new AbortController()
+-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
+-  signal?.addEventListener('abort', () => controller.abort(), { once: true })
+-  try {
+-    const res = await fetch('/api/health', { signal: controller.signal })
+-    if (!res.ok) throw new Error(`Health check gagal: HTTP ${res.status}`)
+-    const data: unknown = await res.json()
+-    if (!isHealth(data)) throw new Error('Respons health tidak sesuai kontrak')
+-    return data
+-  } finally {
+-    clearTimeout(timer)
+-  }
++/** GET /api/health. URL relatif agar sama-origin lewat Nginx (atau proxy Vite saat dev). */
++export function fetchHealth(signal?: AbortSignal): Promise<Health> {
++  return request(
++    '/api/health',
++    (data) => {
++      if (!isHealth(data)) throw new ApiError('INVALID_RESPONSE', 'Respons health tidak sesuai kontrak')
++      return data
++    },
++    { signal },
++  )
+ }
+diff --git a/frontend/src/api/request.ts b/frontend/src/api/request.ts
+new file mode 100644
+index 0000000..920d656
+--- /dev/null
++++ b/frontend/src/api/request.ts
+@@ -0,0 +1,54 @@
++import { ApiError } from './errors'
++import { parseApiErrorBody } from './guards'
++
++const TIMEOUT_MS = 10_000
++
++/**
++ * Pembungkus fetch sama-origin (URL relatif, mis. "/api/...").
++ * - Timeout manual: AbortSignal.any/timeout tidak konsisten di semua lingkungan uji.
++ * - Abort dari pemanggil dilempar apa adanya (AbortError) agar bisa diabaikan oleh UI.
++ * - Selain itu semua kegagalan menjadi ApiError dengan kode yang dikenal UI.
++ */
++export async function request<T>(
++  path: string,
++  parse: (data: unknown) => T,
++  init: RequestInit & { signal?: AbortSignal } = {},
++): Promise<T> {
++  const controller = new AbortController()
++  let timedOut = false
++  const timer = setTimeout(() => {
++    timedOut = true
++    controller.abort()
++  }, TIMEOUT_MS)
++  const outer = init.signal
++  const onOuterAbort = () => controller.abort()
++  outer?.addEventListener('abort', onOuterAbort, { once: true })
++  if (outer?.aborted) controller.abort()
++
++  try {
++    let res: Response
++    try {
++      res = await fetch(path, { ...init, signal: controller.signal })
++    } catch (err) {
++      if (timedOut) throw new ApiError('TIMEOUT', 'Permintaan melewati batas waktu')
++      if (outer?.aborted) throw err
++      throw new ApiError('NETWORK', 'Gagal menghubungi server')
++    }
++
++    if (!res.ok) {
++      const body: unknown = await res.json().catch(() => null)
++      throw parseApiErrorBody(body, res.status)
++    }
++
++    let data: unknown
++    try {
++      data = await res.json()
++    } catch {
++      throw new ApiError('INVALID_RESPONSE', 'Respons bukan JSON yang valid')
++    }
++    return parse(data)
++  } finally {
++    clearTimeout(timer)
++    outer?.removeEventListener('abort', onOuterAbort)
++  }
++}
+diff --git a/frontend/src/api/types.ts b/frontend/src/api/types.ts
+index 58ce0d5..ba8fbbb 100644
+--- a/frontend/src/api/types.ts
++++ b/frontend/src/api/types.ts
+@@ -1,4 +1,6 @@
+-/** Tipe yang mengikuti docs/API_CONTRACT.md. Tipe rute dan chat ditambahkan pada M1. */
++/** Tipe yang mengikuti docs/API_CONTRACT.md (v1). Ubah kontrak lebih dulu, baru berkas ini. */
++
++// ───────── REST ─────────
+ 
+ /** Respons GET /api/health */
+ export interface Health {
+@@ -7,3 +9,101 @@ export interface Health {
+   exa_configured: boolean
+   index_ready: boolean
+ }
++
++/** Elemen respons GET /api/stations?q= */
++export interface Station {
++  id: string
++  name: string
++  /** Moda stasiun, mis. "krl", "mrt", "lrt". Kontrak hanya menyebut string, jadi UI harus tahan nilai baru. */
++  mode: string
++  lines: string[]
++}
++
++/** Moda yang dapat dipilih pada form (tab). TransJakarta tidak termasuk; ditangani chatbot. */
++export type RouteMode = 'all' | 'krl' | 'mrt_lrt'
++
++/** Body POST /api/routes */
++export interface RouteRequest {
++  origin_id: string
++  destination_id: string
++  /** Format "HH:MM", 24 jam */
++  depart_at: string
++  mode: RouteMode
++}
++
++export const ROUTE_LABELS = ['tercepat', 'termurah', 'transit_minimum'] as const
++export type RouteLabel = (typeof ROUTE_LABELS)[number]
++
++export interface RouteStep {
++  from: string
++  to: string
++  mode: string
++  line: string
++  duration_min: number
++}
++
++export interface Route {
++  labels: RouteLabel[]
++  modes: string[]
++  depart_at: string
++  arrive_at: string
++  duration_min: number
++  transfers: number
++  fare_idr: number
++  /** Kontrak: selalu true pada v1. UI tetap melabeli tarif sebagai estimasi. */
++  is_estimate: boolean
++  steps: RouteStep[]
++}
++
++export interface RoutesResponse {
++  routes: Route[]
++}
++
++/** Kode error REST menurut kontrak. */
++export const API_ERROR_CODES = [
++  'STATION_NOT_FOUND',
++  'NO_ROUTE',
++  'MODE_NOT_SUPPORTED',
++  'INPUT_INVALID',
++  'RATE_LIMITED',
++  'INTERNAL',
++] as const
++export type ApiErrorCode = (typeof API_ERROR_CODES)[number]
++
++/** Kode yang dibuat klien sendiri ketika respons server tidak tersedia atau tidak valid. */
++export type ClientErrorCode = 'NETWORK' | 'TIMEOUT' | 'INVALID_RESPONSE'
++
++// ───────── WebSocket /ws/chat ─────────
++
++/** Batas panjang pesan menurut kontrak. */
++export const CHAT_MAX_LENGTH = 1000
++
++export interface ChatClientMessage {
++  type: 'message'
++  session_id: string
++  content: string
++}
++
++export const CHAT_STAGES = ['thinking', 'searching', 'routing'] as const
++export type ChatStage = (typeof CHAT_STAGES)[number]
++
++export const SOURCE_ORIGINS = ['dokumen', 'web', 'graph'] as const
++export type SourceOrigin = (typeof SOURCE_ORIGINS)[number]
++
++/** Sumber jawaban. Seluruh isinya TIDAK tepercaya (bisa berasal dari web). */
++export interface ChatSource {
++  title: string
++  url: string
++  snippet: string
++  origin: SourceOrigin
++}
++
++export const CHAT_ERROR_CODES = ['LLM_NOT_CONFIGURED', 'RATE_LIMITED', 'INPUT_INVALID', 'INTERNAL'] as const
++export type ChatErrorCode = (typeof CHAT_ERROR_CODES)[number]
++
++export type ChatServerMessage =
++  | { type: 'status'; stage: ChatStage }
++  | { type: 'token'; content: string }
++  | { type: 'sources'; sources: ChatSource[] }
++  | { type: 'done' }
++  | { type: 'error'; code: ChatErrorCode; message: string }
+diff --git a/frontend/src/components/MockBadge.tsx b/frontend/src/components/MockBadge.tsx
+new file mode 100644
+index 0000000..45ceea1
+--- /dev/null
++++ b/frontend/src/components/MockBadge.tsx
+@@ -0,0 +1,8 @@
++/** Penanda terlihat bahwa aplikasi memakai data tiruan, agar tidak disangka data transportasi nyata. */
++export function MockBadge() {
++  return (
++    <div role="note" className="border-b border-warn-line bg-warn-bg text-center text-sm font-medium text-warn-ink">
++      <p className="mx-auto max-w-6xl px-4 py-2">Mode data tiruan: rute, tarif, dan jawaban chatbot di bawah ini fiktif.</p>
++    </div>
++  )
++}
+diff --git a/frontend/src/main.tsx b/frontend/src/main.tsx
+index 8f5be73..37fab37 100644
+--- a/frontend/src/main.tsx
++++ b/frontend/src/main.tsx
+@@ -6,8 +6,17 @@ import { createRoot } from 'react-dom/client'
+ 
+ import App from './App'
+ 
+-createRoot(document.getElementById('root')!).render(
+-  <StrictMode>
+-    <App />
+-  </StrictMode>,
+-)
++/** Mode tiruan (npm run dev): cegat /api dan /ws di browser. Tidak ikut ke build produksi. */
++async function enableMocking() {
++  if (import.meta.env.VITE_USE_MOCK !== 'true') return
++  const { worker } = await import('./mocks/browser')
++  await worker.start({ onUnhandledFrame: 'bypass' })
++}
++
++enableMocking().then(() => {
++  createRoot(document.getElementById('root')!).render(
++    <StrictMode>
++      <App />
++    </StrictMode>,
++  )
++})
+diff --git a/frontend/src/mocks/browser.ts b/frontend/src/mocks/browser.ts
+new file mode 100644
+index 0000000..d3824e6
+--- /dev/null
++++ b/frontend/src/mocks/browser.ts
+@@ -0,0 +1,5 @@
++import { setupWorker } from 'msw/browser'
++
++import { handlers } from './handlers'
++
++export const worker = setupWorker(...handlers)
+diff --git a/frontend/src/mocks/fixtures.ts b/frontend/src/mocks/fixtures.ts
+new file mode 100644
+index 0000000..73cb1e0
+--- /dev/null
++++ b/frontend/src/mocks/fixtures.ts
+@@ -0,0 +1,101 @@
++/**
++ * DATA TIRUAN untuk pengembangan UI. Seluruh nama stasiun, jalur, durasi, dan tarif di sini FIKTIF
++ * dan tidak boleh dianggap fakta. Data rute dan tarif asli hanya berasal dari backend.
++ *
++ * Skenario uji lewat pilihan stasiun:
++ *   mock-sepi   → NO_ROUTE (404)
++ *   mock-galat  → INTERNAL (500)
++ *   mock-batas  → RATE_LIMITED (429)
++ * Skenario uji chat lewat isi pesan: /error, /ratelimit, /internal.
++ */
++import type { Route, RouteMode, Station } from '../api/types'
++
++export const STATIONS: Station[] = [
++  { id: 'mock-alfa', name: 'Contoh Alfa', mode: 'krl', lines: ['Jalur Contoh 1'] },
++  { id: 'mock-beta', name: 'Contoh Beta', mode: 'krl', lines: ['Jalur Contoh 1', 'Jalur Contoh 2'] },
++  { id: 'mock-gamma', name: 'Contoh Gamma', mode: 'mrt', lines: ['Jalur Contoh 3'] },
++  { id: 'mock-delta', name: 'Contoh Delta', mode: 'lrt', lines: ['Jalur Contoh 4'] },
++  // Stasiun senama di moda berbeda, untuk menguji pembeda moda pada autocomplete
++  { id: 'mock-alfa-mrt', name: 'Contoh Alfa', mode: 'mrt', lines: ['Jalur Contoh 3'] },
++  { id: 'mock-sepi', name: 'Contoh Sepi', mode: 'krl', lines: ['Jalur Contoh 1'] },
++  { id: 'mock-galat', name: 'Contoh Galat', mode: 'krl', lines: ['Jalur Contoh 1'] },
++  { id: 'mock-batas', name: 'Contoh Dibatasi', mode: 'krl', lines: ['Jalur Contoh 1'] },
++]
++
++const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/
++
++export const isValidTime = (t: string) => HHMM.test(t)
++
++/** Tambah menit ke "HH:MM"; melewati tengah malam kembali ke 00:xx. */
++export function addMinutes(time: string, minutes: number): string {
++  const [h = 0, m = 0] = time.split(':').map(Number)
++  const total = (((h * 60 + m + minutes) % 1440) + 1440) % 1440
++  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`
++}
++
++const matchesMode = (modes: string[], filter: RouteMode) =>
++  filter === 'all' ||
++  (filter === 'krl' && modes.every((m) => m === 'krl')) ||
++  (filter === 'mrt_lrt' && modes.every((m) => m === 'mrt' || m === 'lrt'))
++
++/** Susun beberapa alternatif rute fiktif. Pola label sengaja bervariasi agar semua tampilan teruji. */
++export function buildRoutes(origin: Station, dest: Station, departAt: string, filter: RouteMode): Route[] {
++  const single = origin.mode === dest.mode
++  const make = (
++    labels: Route['labels'],
++    parts: Array<{ mode: string; line: string; min: number }>,
++    fare: number,
++  ): Route => {
++    const duration = parts.reduce((sum, p) => sum + p.min, 0)
++    const names = [origin.name, ...(parts.length > 1 ? ['Transit Contoh'] : []), dest.name]
++    return {
++      labels,
++      modes: [...new Set(parts.map((p) => p.mode))],
++      depart_at: departAt,
++      arrive_at: addMinutes(departAt, duration),
++      duration_min: duration,
++      transfers: parts.length - 1,
++      fare_idr: fare,
++      is_estimate: true,
++      steps: parts.map((p, i) => ({
++        from: names[i] ?? origin.name,
++        to: names[i + 1] ?? dest.name,
++        mode: p.mode,
++        line: p.line,
++        duration_min: p.min,
++      })),
++    }
++  }
++
++  const routes: Route[] = single
++    ? [
++        make(['tercepat', 'transit_minimum'], [{ mode: origin.mode, line: 'Jalur Contoh 1', min: 30 }], 3000),
++        make(['termurah'], [{ mode: origin.mode, line: 'Jalur Contoh 2', min: 45 }], 2000),
++      ]
++    : [
++        make(['tercepat'], [
++          { mode: origin.mode, line: 'Jalur Contoh 1', min: 18 },
++          { mode: dest.mode, line: 'Jalur Contoh 3', min: 17 },
++        ], 5000),
++        make(['termurah', 'transit_minimum'], [
++          { mode: origin.mode, line: 'Jalur Contoh 2', min: 25 },
++          { mode: dest.mode, line: 'Jalur Contoh 4', min: 30 },
++        ], 3000),
++        make([], [
++          { mode: origin.mode, line: 'Jalur Contoh 1', min: 20 },
++          { mode: 'krl', line: 'Jalur Contoh 2', min: 15 },
++          { mode: dest.mode, line: 'Jalur Contoh 3', min: 25 },
++        ], 4000),
++      ]
++
++  return routes.filter((r) => matchesMode(r.modes, filter))
++}
++
++/** Jawaban chat tiruan dalam markdown, dipecah menjadi potongan token. */
++export const CHAT_ANSWER_CHUNKS = [
++  'Ini jawaban **tiruan** dari server contoh. ',
++  'Data rute dan tarif di sini bukan data nyata.\n\n',
++  '- Poin pertama\n',
++  '- Poin kedua\n\n',
++  'Sumber: [Sumber contoh](https://example.com).',
++]
+diff --git a/frontend/src/mocks/handlers.ts b/frontend/src/mocks/handlers.ts
+new file mode 100644
+index 0000000..5364471
+--- /dev/null
++++ b/frontend/src/mocks/handlers.ts
+@@ -0,0 +1,106 @@
++import { delay, http, HttpResponse, ws } from 'msw'
++
++import { CHAT_MAX_LENGTH, type RouteMode } from '../api/types'
++import { buildRoutes, CHAT_ANSWER_CHUNKS, isValidTime, STATIONS } from './fixtures'
++
++/** Jeda buatan supaya state loading terlihat saat pengembangan; 0 saat test. */
++const latency = (ms: number) => delay(import.meta.env.MODE === 'test' ? 0 : ms)
++
++const errorBody = (code: string, message: string, status: number) =>
++  HttpResponse.json({ error: { code, message } }, { status })
++
++const MODES: RouteMode[] = ['all', 'krl', 'mrt_lrt']
++
++export const restHandlers = [
++  http.get('/api/health', async () => {
++    await latency(150)
++    return HttpResponse.json({ status: 'ok', llm_configured: true, exa_configured: true, index_ready: true })
++  }),
++
++  http.get('/api/stations', async ({ request }) => {
++    await latency(150)
++    const q = (new URL(request.url).searchParams.get('q') ?? '').trim().toLowerCase()
++    return HttpResponse.json(STATIONS.filter((s) => s.name.toLowerCase().includes(q)))
++  }),
++
++  http.post('/api/routes', async ({ request }) => {
++    await latency(500)
++    const body = (await request.json().catch(() => null)) as Record<string, unknown> | null
++    const { origin_id, destination_id, depart_at, mode } = body ?? {}
++
++    if (typeof origin_id !== 'string' || typeof destination_id !== 'string' || typeof depart_at !== 'string' || !isValidTime(depart_at)) {
++      return errorBody('INPUT_INVALID', 'Input tidak valid', 422)
++    }
++    if (typeof mode !== 'string' || !MODES.includes(mode as RouteMode)) {
++      return errorBody('MODE_NOT_SUPPORTED', 'Moda tidak didukung', 422)
++    }
++    const origin = STATIONS.find((s) => s.id === origin_id)
++    const dest = STATIONS.find((s) => s.id === destination_id)
++    if (!origin || !dest) return errorBody('STATION_NOT_FOUND', 'Stasiun tidak ditemukan', 404)
++    if (origin.id === dest.id) return errorBody('INPUT_INVALID', 'Asal dan tujuan sama', 422)
++
++    for (const s of [origin, dest]) {
++      if (s.id === 'mock-galat') return errorBody('INTERNAL', 'Kesalahan tiruan', 500)
++      if (s.id === 'mock-batas') return errorBody('RATE_LIMITED', 'Terlalu banyak permintaan', 429)
++      if (s.id === 'mock-sepi') return errorBody('NO_ROUTE', 'Tidak ada rute', 404)
++    }
++
++    const routes = buildRoutes(origin, dest, depart_at, mode as RouteMode)
++    return routes.length ? HttpResponse.json({ routes }) : errorBody('NO_ROUTE', 'Tidak ada rute', 404)
++  }),
++]
++
++// ───────── WebSocket /ws/chat ─────────
++const chat = ws.link('*/ws/chat')
++const pause = (ms: number) => new Promise((r) => setTimeout(r, import.meta.env.MODE === 'test' ? 0 : ms))
++const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
++
++export const wsHandlers = [
++  chat.addEventListener('connection', ({ client }) => {
++    const send = (msg: unknown) => client.send(JSON.stringify(msg))
++
++    client.addEventListener('message', async (event) => {
++      let msg: Record<string, unknown> | null = null
++      try {
++        msg = JSON.parse(String(event.data))
++      } catch {
++        /* ditangani di bawah sebagai INPUT_INVALID */
++      }
++      const content = msg?.content
++      if (
++        !msg ||
++        msg.type !== 'message' ||
++        typeof msg.session_id !== 'string' ||
++        !UUID.test(msg.session_id) ||
++        typeof content !== 'string' ||
++        content.trim() === '' ||
++        content.length > CHAT_MAX_LENGTH
++      ) {
++        return send({ type: 'error', code: 'INPUT_INVALID', message: 'Pesan tidak valid' })
++      }
++
++      // Perintah khusus hanya untuk menguji tampilan error
++      if (content === '/error') return send({ type: 'error', code: 'LLM_NOT_CONFIGURED', message: 'API key belum diisi.' })
++      if (content === '/ratelimit') return send({ type: 'error', code: 'RATE_LIMITED', message: 'Terlalu banyak pesan.' })
++      if (content === '/internal') return send({ type: 'error', code: 'INTERNAL', message: 'Kesalahan tiruan.' })
++
++      send({ type: 'status', stage: 'thinking' })
++      await pause(400)
++      if (/rute/i.test(content)) {
++        send({ type: 'status', stage: 'routing' })
++        await pause(400)
++      }
++      for (const chunk of CHAT_ANSWER_CHUNKS) {
++        send({ type: 'token', content: chunk })
++        await pause(60)
++      }
++      send({
++        type: 'sources',
++        sources: [{ title: 'Sumber contoh', url: 'https://example.com', snippet: 'Cuplikan tiruan.', origin: 'dokumen' }],
++      })
++      send({ type: 'done' })
++    })
++  }),
++]
++
++export const handlers = [...restHandlers, ...wsHandlers]
+diff --git a/frontend/src/mocks/mocks.test.ts b/frontend/src/mocks/mocks.test.ts
+new file mode 100644
+index 0000000..c437ce2
+--- /dev/null
++++ b/frontend/src/mocks/mocks.test.ts
+@@ -0,0 +1,123 @@
++/** Memastikan data tiruan benar-benar mematuhi kontrak API, agar UI yang dibangun di atasnya tidak menyesatkan. */
++import { describe, expect, it } from 'vitest'
++
++import { fetchStations, searchRoutes } from '../api/client'
++import { parseServerMessage } from '../api/guards'
++import { CHAT_MAX_LENGTH, type ChatServerMessage, type RouteMode, type RouteRequest } from '../api/types'
++import { setupMockServer } from '../test/mockServer'
++
++setupMockServer()
++
++const base: RouteRequest = { origin_id: 'mock-alfa', destination_id: 'mock-beta', depart_at: '07:30', mode: 'all' }
++const search = (over: Partial<RouteRequest>) => searchRoutes({ ...base, ...over })
++
++describe('mock REST', () => {
++  it('stasiun difilter berdasarkan nama, tanpa membedakan huruf besar/kecil', async () => {
++    const found = await fetchStations('ALFA')
++    expect(found.map((s) => s.mode).sort()).toEqual(['krl', 'mrt']) // dua stasiun senama, beda moda
++    expect(await fetchStations('tidak-ada')).toEqual([])
++  })
++
++  it('rute satu moda: label bervariasi dan tarif berlabel estimasi', async () => {
++    const { routes } = await search({})
++    expect(routes.flatMap((r) => r.labels)).toEqual(['tercepat', 'transit_minimum', 'termurah'])
++    expect(routes.every((r) => r.is_estimate && r.transfers === 0)).toBe(true)
++  })
++
++  it('rute lintas moda: ada transit, dan satu rute tanpa label', async () => {
++    const { routes } = await search({ destination_id: 'mock-gamma' })
++    expect(routes.some((r) => r.transfers >= 1)).toBe(true)
++    expect(routes.some((r) => r.labels.length === 0)).toBe(true)
++    for (const r of routes) {
++      expect(r.steps.reduce((n, s) => n + s.duration_min, 0)).toBe(r.duration_min)
++      expect(r.steps.length).toBe(r.transfers + 1)
++    }
++  })
++
++  it('jam tiba melewati tengah malam kembali ke 00:xx', async () => {
++    const { routes } = await search({ depart_at: '23:50' })
++    expect(routes[0]?.arrive_at).toBe('00:20')
++  })
++
++  it('filter moda: krl ke mrt tidak punya rute, mrt_lrt antar MRT/LRT punya', async () => {
++    await expect(search({ destination_id: 'mock-gamma', mode: 'krl' })).rejects.toMatchObject({ code: 'NO_ROUTE' })
++    const { routes } = await search({ origin_id: 'mock-gamma', destination_id: 'mock-delta', mode: 'mrt_lrt' })
++    expect(routes.length).toBeGreaterThan(0)
++  })
++
++  it.each([
++    ['STATION_NOT_FOUND', { origin_id: 'tidak-ada' }],
++    ['NO_ROUTE', { destination_id: 'mock-sepi' }],
++    ['RATE_LIMITED', { destination_id: 'mock-batas' }],
++    ['INTERNAL', { origin_id: 'mock-galat' }],
++    ['INPUT_INVALID', { destination_id: 'mock-alfa' }], // asal = tujuan
++    ['INPUT_INVALID', { depart_at: '25:99' }],
++    ['MODE_NOT_SUPPORTED', { mode: 'transjakarta' as RouteMode }],
++  ])('skenario error %s', async (code, over) => {
++    await expect(search(over)).rejects.toMatchObject({ code })
++  })
++})
++
++/** Kirim satu pesan ke /ws/chat tiruan lalu kumpulkan balasan sampai `done` atau `error`. */
++function chat(payload: unknown): Promise<ChatServerMessage[]> {
++  return new Promise((resolve, reject) => {
++    const sock = new WebSocket(`ws://${location.host}/ws/chat`)
++    const received: ChatServerMessage[] = []
++    const timer = setTimeout(() => reject(new Error('Timeout menunggu balasan chat')), 3000)
++    sock.onopen = () => sock.send(typeof payload === 'string' ? payload : JSON.stringify(payload))
++    sock.onmessage = (e) => {
++      const msg = parseServerMessage(e.data)
++      if (!msg) return reject(new Error(`Pesan server tidak sesuai kontrak: ${String(e.data)}`))
++      received.push(msg)
++      if (msg.type === 'done' || msg.type === 'error') {
++        clearTimeout(timer)
++        sock.close()
++        resolve(received)
++      }
++    }
++    sock.onerror = () => reject(new Error('WebSocket error'))
++  })
++}
++
++const SESSION = '3f2b8c1e-5a4d-4e6f-9b7a-1c2d3e4f5a6b'
++const msg = (content: string, session_id = SESSION) => ({ type: 'message', session_id, content })
++
++describe('mock WebSocket /ws/chat', () => {
++  it('mengikuti urutan kontrak: status*, token*, sources?, done', async () => {
++    const types = (await chat(msg('halo'))).map((m) => m.type)
++    expect(types[0]).toBe('status')
++    expect(types.at(-1)).toBe('done')
++    expect(types.filter((t) => t === 'token').length).toBeGreaterThan(1)
++    // sources muncul setelah semua token dan sebelum done
++    expect(types.lastIndexOf('token')).toBeLessThan(types.indexOf('sources'))
++    expect(types.indexOf('sources')).toBeLessThan(types.indexOf('done'))
++  })
++
++  it('pertanyaan tentang rute menampilkan tahap routing', async () => {
++    const stages = (await chat(msg('rute ke kota'))).filter((m) => m.type === 'status').map((m) => m.stage)
++    expect(stages).toEqual(['thinking', 'routing'])
++  })
++
++  it.each([
++    ['/error', 'LLM_NOT_CONFIGURED'],
++    ['/ratelimit', 'RATE_LIMITED'],
++    ['/internal', 'INTERNAL'],
++  ])('perintah %s menghasilkan error %s dan mengakhiri giliran', async (cmd, code) => {
++    expect(await chat(msg(cmd))).toEqual([expect.objectContaining({ type: 'error', code })])
++  })
++
++  it.each([
++    ['pesan kosong', msg('   ')],
++    ['pesan terlalu panjang', msg('x'.repeat(CHAT_MAX_LENGTH + 1))],
++    ['session_id bukan uuid', msg('halo', 'bukan-uuid')],
++    ['tipe salah', { type: 'ping' }],
++    ['bukan JSON', 'bukan json'],
++  ])('menolak %s dengan INPUT_INVALID', async (_n, payload) => {
++    expect(await chat(payload)).toEqual([expect.objectContaining({ type: 'error', code: 'INPUT_INVALID' })])
++  })
++
++  it('menerima pesan tepat 1000 karakter', async () => {
++    const out = await chat(msg('x'.repeat(CHAT_MAX_LENGTH)))
++    expect(out.at(-1)?.type).toBe('done')
++  })
++})
+diff --git a/frontend/src/mocks/node.ts b/frontend/src/mocks/node.ts
+new file mode 100644
+index 0000000..91531dc
+--- /dev/null
++++ b/frontend/src/mocks/node.ts
+@@ -0,0 +1,6 @@
++import { setupServer } from 'msw/node'
++
++import { handlers } from './handlers'
++
++/** Dipakai oleh test agar memakai handler yang sama dengan mode mock di browser. */
++export const server = setupServer(...handlers)
+diff --git a/frontend/src/test/mockServer.ts b/frontend/src/test/mockServer.ts
+new file mode 100644
+index 0000000..63eea15
+--- /dev/null
++++ b/frontend/src/test/mockServer.ts
+@@ -0,0 +1,23 @@
++import { afterAll, afterEach, beforeAll } from 'vitest'
++
++import { server } from '../mocks/node'
++
++/**
++ * Jalankan server tiruan MSW (REST + WebSocket) untuk satu berkas test.
++ * fetch bawaan Node menolak URL relatif, jadi diarahkan ke origin jsdom seperti di browser.
++ */
++export function setupMockServer() {
++  const nativeFetch = globalThis.fetch
++
++  beforeAll(() => {
++    globalThis.fetch = ((input: RequestInfo | URL, init?: RequestInit) =>
++      nativeFetch(typeof input === 'string' && input.startsWith('/') ? new URL(input, location.origin) : input, init)) as typeof fetch
++    server.listen({ onUnhandledFrame: 'error' })
++  })
++  afterEach(() => server.resetHandlers())
++  afterAll(() => {
++    server.close()
++    globalThis.fetch = nativeFetch
++  })
++  return server
++}
+diff --git a/frontend/src/vite-env.d.ts b/frontend/src/vite-env.d.ts
+new file mode 100644
+index 0000000..cf1308c
+--- /dev/null
++++ b/frontend/src/vite-env.d.ts
+@@ -0,0 +1,10 @@
++/// <reference types="vite/client" />
++
++interface ImportMetaEnv {
++  /** "true" = pakai server tiruan (MSW) di browser. Lihat .env.development */
++  readonly VITE_USE_MOCK?: string
++}
++
++interface ImportMeta {
++  readonly env: ImportMetaEnv
++}
+diff --git a/frontend/vite.config.ts b/frontend/vite.config.ts
+index 1e8f3d2..c9cb064 100644
+--- a/frontend/vite.config.ts
++++ b/frontend/vite.config.ts
+@@ -1,12 +1,23 @@
++import { rmSync } from 'node:fs'
++
+ import tailwindcss from '@tailwindcss/vite'
+ import react from '@vitejs/plugin-react'
+-import { defineConfig } from 'vitest/config'
++import { defineConfig, type Plugin } from 'vitest/config'
+ 
+ // Alamat backend saat pengembangan lokal. Di produksi, Nginx yang mem-proxy /api dan /ws.
+ const backend = process.env.BACKEND_URL ?? 'http://localhost:8000'
+ 
++/** Service worker MSW hanya dipakai saat pengembangan; jangan ikut dikirim ke produksi. */
++const dropMockWorker = (): Plugin => ({
++  name: 'drop-mock-worker',
++  apply: 'build',
++  closeBundle() {
++    rmSync('dist/mockServiceWorker.js', { force: true })
++  },
++})
++
+ export default defineConfig({
+-  plugins: [react(), tailwindcss()],
++  plugins: [react(), tailwindcss(), dropMockWorker()],
+   server: {
+     proxy: {
+       '/api': { target: backend, changeOrigin: true },
+-- 
+2.43.0
+

@@ -1,0 +1,744 @@
+From 5687c2b138992c25bfb045cdb4814e3135fcf7e1 Mon Sep 17 00:00:00 2001
+From: Darryl <darryl@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 03:19:51 +0000
+Subject: [PATCH] feat(frontend): rute komuter populer, kartu tarif & info
+ tanpa angka, dan alasan naik transportasi umum (M1c)
+
+---
+ frontend/src/App.test.tsx                     |   6 +-
+ frontend/src/App.tsx                          |  10 +-
+ frontend/src/components/FareInfo.tsx          |  44 +++++
+ .../src/components/PopularRoutes.test.tsx     | 154 ++++++++++++++++++
+ frontend/src/components/PopularRoutes.tsx     |  65 ++++++++
+ frontend/src/components/RouteSearch.test.tsx  |   2 +-
+ frontend/src/components/RouteSearch.tsx       |  31 +++-
+ frontend/src/components/SearchForm.tsx        |  14 +-
+ frontend/src/components/WhyRide.tsx           |  28 ++++
+ frontend/src/context/ChatActions.tsx          |  16 ++
+ frontend/src/hooks/usePopularRoutes.ts        |  77 +++++++++
+ frontend/src/lib/popularRoutes.test.ts        |  43 +++++
+ frontend/src/lib/popularRoutes.ts             |  54 ++++++
+ frontend/src/mocks/popularRoutes.ts           |  11 ++
+ 14 files changed, 539 insertions(+), 16 deletions(-)
+ create mode 100644 frontend/src/components/FareInfo.tsx
+ create mode 100644 frontend/src/components/PopularRoutes.test.tsx
+ create mode 100644 frontend/src/components/PopularRoutes.tsx
+ create mode 100644 frontend/src/components/WhyRide.tsx
+ create mode 100644 frontend/src/context/ChatActions.tsx
+ create mode 100644 frontend/src/hooks/usePopularRoutes.ts
+ create mode 100644 frontend/src/lib/popularRoutes.test.ts
+ create mode 100644 frontend/src/lib/popularRoutes.ts
+ create mode 100644 frontend/src/mocks/popularRoutes.ts
+
+diff --git a/frontend/src/App.test.tsx b/frontend/src/App.test.tsx
+index a74b2af..db96295 100644
+--- a/frontend/src/App.test.tsx
++++ b/frontend/src/App.test.tsx
+@@ -1,4 +1,4 @@
+-import { act, render, screen } from '@testing-library/react'
++import { act, render, screen, within } from '@testing-library/react'
+ import userEvent from '@testing-library/user-event'
+ import { describe, expect, it, vi } from 'vitest'
+ 
+@@ -17,14 +17,14 @@ describe('kerangka aplikasi', () => {
+     render(<App />)
+     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Keliling Jabodetabek')
+     expect(screen.getByRole('navigation', { name: 'Navigasi utama' })).toBeInTheDocument()
+-    expect(screen.getByText(/bukan jadwal real-time/i)).toBeInTheDocument()
++    expect(within(screen.getByRole('contentinfo')).getByText(/bukan jadwal real-time/i)).toBeInTheDocument()
+   })
+ 
+   it('tidak menampilkan notifikasi bila server sehat', async () => {
+     stubHealth(SEHAT)
+     render(<App />)
+     await act(async () => {}) // tunggu fetch health selesai diproses
+-    expect(fetch).toHaveBeenCalledTimes(1)
++    expect(fetch).toHaveBeenCalledWith('/api/health', expect.anything())
+     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+     expect(screen.queryByRole('status')).not.toBeInTheDocument()
+   })
+diff --git a/frontend/src/App.tsx b/frontend/src/App.tsx
+index 22d3dd9..3c92586 100644
+--- a/frontend/src/App.tsx
++++ b/frontend/src/App.tsx
+@@ -1,9 +1,11 @@
++import { FareInfo } from './components/FareInfo'
+ import { Footer } from './components/Footer'
+ import { Header } from './components/Header'
+ import { HealthNotice } from './components/HealthNotice'
+ import { Hero } from './components/Hero'
+ import { MockBadge } from './components/MockBadge'
+ import { RouteSearch } from './components/RouteSearch'
++import { WhyRide } from './components/WhyRide'
+ import { useHealth } from './hooks/useHealth'
+ import { useTheme } from './hooks/useTheme'
+ 
+@@ -22,15 +24,13 @@ export default function App() {
+       <main id="konten">
+         <Hero />
+         <RouteSearch />
+-        {/* Kerangka section; isinya diisi pada milestone berikutnya */}
++        <WhyRide />
++        {/* Peta Rute: kerangka, diisi pada M4 */}
+         <section id="peta-rute" className="mx-auto max-w-6xl px-4 py-12">
+           <h2 className="text-2xl font-bold">Peta Rute</h2>
+           <p className="mt-2 text-muted">Peta rute resmi akan ditampilkan di sini.</p>
+         </section>
+-        <section id="tarif-info" className="mx-auto max-w-6xl px-4 py-12">
+-          <h2 className="text-2xl font-bold">Tarif &amp; Info</h2>
+-          <p className="mt-2 text-muted">Informasi tarif akan ditampilkan dari data bersumber resmi.</p>
+-        </section>
++        <FareInfo />
+       </main>
+       <Footer />
+     </>
+diff --git a/frontend/src/components/FareInfo.tsx b/frontend/src/components/FareInfo.tsx
+new file mode 100644
+index 0000000..a3ddcf1
+--- /dev/null
++++ b/frontend/src/components/FareInfo.tsx
+@@ -0,0 +1,44 @@
++import { useChatActions } from '../context/ChatActions'
++
++/**
++ * Tarif & Info. TIDAK ada angka tarif atau jam operasional di sini: kontrak API belum punya
++ * endpoint tarif, dan angka dari mockup bukan data resmi. Pengguna diarahkan ke estimasi pada hasil
++ * pencarian atau ke chatbot yang menjawab dari dokumen bersumber.
++ */
++const OPERATORS = [
++  { name: 'KRL Commuter Line', question: 'Berapa tarif dan jam operasional KRL Commuter Line?' },
++  { name: 'TransJakarta', question: 'Berapa tarif dan jam operasional TransJakarta?' },
++  { name: 'MRT Jakarta', question: 'Berapa tarif dan jam operasional MRT Jakarta?' },
++  { name: 'LRT Jabodebek', question: 'Berapa tarif dan jam operasional LRT Jabodebek?' },
++]
++
++export function FareInfo() {
++  const chat = useChatActions()
++  return (
++    <section id="tarif-info" aria-labelledby="tarif-judul" className="mx-auto max-w-6xl px-4 py-10">
++      <h2 id="tarif-judul" className="text-2xl font-bold">
++        Tarif &amp; Info
++      </h2>
++      <p className="mt-2 max-w-2xl text-muted">
++        Estimasi tarif perjalananmu muncul pada hasil pencarian rute. Untuk tarif dan jam operasional tiap moda,
++        tanyakan ke chatbot, yang menjawab dari dokumen sumber beserta tautannya.
++      </p>
++      <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
++        {OPERATORS.map((op) => (
++          <li key={op.name} className="flex flex-col justify-between gap-4 rounded-2xl border border-line bg-surface p-5">
++            <h3 className="font-bold">{op.name}</h3>
++            <button
++              type="button"
++              disabled={!chat}
++              title={chat ? undefined : 'Segera hadir lewat chatbot'}
++              onClick={() => chat?.ask(op.question)}
++              className="rounded-lg border border-primary px-3 py-2 text-sm font-semibold text-link enabled:hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-60"
++            >
++              Tanya tarif &amp; jam operasional
++            </button>
++          </li>
++        ))}
++      </ul>
++    </section>
++  )
++}
+diff --git a/frontend/src/components/PopularRoutes.test.tsx b/frontend/src/components/PopularRoutes.test.tsx
+new file mode 100644
+index 0000000..4c6dfb7
+--- /dev/null
++++ b/frontend/src/components/PopularRoutes.test.tsx
+@@ -0,0 +1,154 @@
++import { render, screen, within } from '@testing-library/react'
++import userEvent from '@testing-library/user-event'
++import { http, HttpResponse } from 'msw'
++import { describe, expect, it, vi } from 'vitest'
++
++import { ChatActionsProvider } from '../context/ChatActions'
++import type { PopularRoute } from '../lib/popularRoutes'
++import { MOCK_POPULAR_ROUTES } from '../mocks/popularRoutes'
++import { setupMockServer } from '../test/mockServer'
++import { FareInfo } from './FareInfo'
++import { PopularRoutes } from './PopularRoutes'
++import { RouteSearch } from './RouteSearch'
++
++const server = setupMockServer()
++
++describe('PopularRoutes', () => {
++  it('menampilkan rute yang stasiunnya ditemukan dan menyembunyikan yang tidak', async () => {
++    render(<PopularRoutes onPick={() => {}} routes={MOCK_POPULAR_ROUTES} />)
++    expect(await screen.findByRole('heading', { name: 'Rute Komuter Populer' })).toBeInTheDocument()
++    expect(screen.getByRole('button', { name: /Contoh Alfa → Contoh Beta/ })).toBeInTheDocument()
++    expect(screen.queryByText(/Stasiun Hantu/)).not.toBeInTheDocument()
++  })
++
++  it('subjudul diturunkan dari moda stasiun asli', async () => {
++    render(<PopularRoutes onPick={() => {}} routes={MOCK_POPULAR_ROUTES} />)
++    expect(await screen.findByRole('button', { name: /Contoh Beta → Contoh Gamma.*KRL \+ MRT/ })).toBeInTheDocument()
++    expect(screen.getByRole('button', { name: /Contoh Alfa → Contoh Beta.*KRL/ })).toBeInTheDocument()
++  })
++
++  it('mengirim stasiun hasil pencocokan saat diklik', async () => {
++    const onPick = vi.fn()
++    const user = userEvent.setup()
++    render(<PopularRoutes onPick={onPick} routes={MOCK_POPULAR_ROUTES} />)
++    await user.click(await screen.findByRole('button', { name: /Contoh Alfa → Contoh Beta/ }))
++    expect(onPick).toHaveBeenCalledWith(
++      expect.objectContaining({ id: 'mock-alfa', mode: 'krl' }), // bukan "mock-alfa-mrt" yang senama
++      expect.objectContaining({ id: 'mock-beta' }),
++    )
++  })
++
++  it('tidak menampilkan apa pun bila semua stasiun tidak ditemukan', async () => {
++    const routes: PopularRoute[] = [
++      { kind: 'search', id: 'x', origin: { name: 'Tidak Ada' }, destination: { name: 'Juga Tidak Ada' } },
++      { kind: 'chat', id: 'c', title: 'A → B', caption: 'Bus', question: 'Tanya?' },
++    ]
++    const { container } = render(<PopularRoutes onPick={() => {}} routes={routes} />)
++    await new Promise((r) => setTimeout(r, 50))
++    expect(container).toBeEmptyDOMElement() // rute chat saja tidak cukup untuk menampilkan bagian ini
++  })
++
++  it('menyembunyikan bagian ini tanpa error bila server gagal', async () => {
++    server.use(http.get('/api/stations', () => HttpResponse.error()))
++    const { container } = render(<PopularRoutes onPick={() => {}} routes={MOCK_POPULAR_ROUTES} />)
++    await new Promise((r) => setTimeout(r, 50))
++    expect(container).toBeEmptyDOMElement()
++  })
++
++  it('tidak mencari nama yang sama dua kali', async () => {
++    const queries: string[] = []
++    server.use(
++      http.get('/api/stations', ({ request }) => {
++        queries.push(new URL(request.url).searchParams.get('q') ?? '')
++        return HttpResponse.json([])
++      }),
++    )
++    const routes: PopularRoute[] = [
++      { kind: 'search', id: 'a', origin: { name: 'Depok' }, destination: { name: 'Bogor' } },
++      { kind: 'search', id: 'b', origin: { name: 'Depok' }, destination: { name: 'Bekasi' } },
++    ]
++    render(<PopularRoutes onPick={() => {}} routes={routes} />)
++    await new Promise((r) => setTimeout(r, 50))
++    expect(queries.sort()).toEqual(['Bekasi', 'Bogor', 'Depok'])
++  })
++
++  it('tombol rute chat nonaktif tanpa chat, dan memanggil ask bila chat tersedia', async () => {
++    const user = userEvent.setup()
++    const { unmount } = render(<PopularRoutes onPick={() => {}} routes={MOCK_POPULAR_ROUTES} />)
++    expect(await screen.findByRole('button', { name: /Contoh Utara/ })).toBeDisabled()
++    unmount()
++
++    const ask = vi.fn()
++    render(
++      <ChatActionsProvider value={{ ask }}>
++        <PopularRoutes onPick={() => {}} routes={MOCK_POPULAR_ROUTES} />
++      </ChatActionsProvider>,
++    )
++    const btn = await screen.findByRole('button', { name: /Contoh Utara/ })
++    expect(btn).toBeEnabled()
++    await user.click(btn)
++    expect(ask).toHaveBeenCalledWith('Bagaimana naik bus contoh dari Utara ke Selatan?')
++  })
++})
++
++describe('klik rute populer pada RouteSearch', () => {
++  it('mengisi form dan langsung menampilkan hasil', async () => {
++    const user = userEvent.setup()
++    render(<RouteSearch popularRoutes={MOCK_POPULAR_ROUTES} />)
++    await user.click(await screen.findByRole('button', { name: /Contoh Beta → Contoh Gamma/ }))
++
++    expect(screen.getByRole('combobox', { name: 'Lokasi awal' })).toHaveValue('Contoh Beta')
++    expect(screen.getByRole('combobox', { name: 'Lokasi tujuan' })).toHaveValue('Contoh Gamma')
++    expect(await screen.findByRole('list', { name: 'Alternatif rute' })).toBeInTheDocument()
++  })
++
++  it('rute tanpa hasil menampilkan keadaan kosong', async () => {
++    const user = userEvent.setup()
++    render(<RouteSearch popularRoutes={MOCK_POPULAR_ROUTES} />)
++    await user.click(await screen.findByRole('button', { name: /Contoh Sepi → Contoh Alfa/ }))
++    expect(await screen.findByText('Rute tidak ditemukan')).toBeInTheDocument()
++  })
++
++  it('memilih rute populer lain menimpa pilihan sebelumnya, termasuk moda', async () => {
++    const user = userEvent.setup()
++    render(<RouteSearch popularRoutes={MOCK_POPULAR_ROUTES} />)
++    await user.click(await screen.findByRole('radio', { name: 'KRL' }))
++    await user.click(await screen.findByRole('button', { name: /Contoh Alfa → Contoh Beta/ }))
++    await screen.findByRole('list', { name: 'Alternatif rute' })
++    await user.click(screen.getByRole('button', { name: /Contoh Gamma → Contoh Delta/ }))
++    expect(screen.getByRole('combobox', { name: 'Lokasi awal' })).toHaveValue('Contoh Gamma')
++    expect(screen.getByRole('radio', { name: 'Semua Moda' })).toBeChecked()
++  })
++})
++
++describe('FareInfo', () => {
++  it('tidak memuat angka tarif atau jam operasional sama sekali', () => {
++    const { container } = render(<FareInfo />)
++    expect(container.textContent).not.toMatch(/Rp|\d/)
++  })
++
++  it('menampilkan empat moda dengan tombol nonaktif tanpa chat', () => {
++    render(<FareInfo />)
++    const items = screen.getAllByRole('listitem')
++    expect(items.map((li) => within(li).getByRole('heading').textContent)).toEqual([
++      'KRL Commuter Line',
++      'TransJakarta',
++      'MRT Jakarta',
++      'LRT Jabodebek',
++    ])
++    for (const b of screen.getAllByRole('button')) expect(b).toBeDisabled()
++  })
++
++  it('bertanya ke chatbot sesuai moda yang dipilih', async () => {
++    const ask = vi.fn()
++    const user = userEvent.setup()
++    render(
++      <ChatActionsProvider value={{ ask }}>
++        <FareInfo />
++      </ChatActionsProvider>,
++    )
++    const mrt = screen.getByRole('heading', { name: 'MRT Jakarta' }).closest('li')!
++    await user.click(within(mrt).getByRole('button'))
++    expect(ask).toHaveBeenCalledWith('Berapa tarif dan jam operasional MRT Jakarta?')
++  })
++})
+diff --git a/frontend/src/components/PopularRoutes.tsx b/frontend/src/components/PopularRoutes.tsx
+new file mode 100644
+index 0000000..9c81f50
+--- /dev/null
++++ b/frontend/src/components/PopularRoutes.tsx
+@@ -0,0 +1,65 @@
++import type { Station } from '../api/types'
++import { useChatActions } from '../context/ChatActions'
++import { usePopularRoutes } from '../hooks/usePopularRoutes'
++import { modeLabel } from '../lib/format'
++import type { PopularRoute } from '../lib/popularRoutes'
++
++interface Props {
++  onPick: (origin: Station, destination: Station) => void
++  /** Hanya untuk test: ganti daftar bawaan. Harus berupa array yang stabil (bukan dibuat ulang tiap render). */
++  routes?: PopularRoute[]
++}
++
++const card =
++  'flex w-full items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-3 text-left transition-colors'
++
++/** Subjudul diturunkan dari data stasiun asli, bukan ditulis tangan. */
++function modesOf(a: Station, b: Station): string {
++  return [...new Set([a.mode, b.mode])].map(modeLabel).join(' + ')
++}
++
++export function PopularRoutes({ onPick, routes }: Props) {
++  const items = usePopularRoutes(routes)
++  const chat = useChatActions()
++
++  if (items.length === 0) return null
++
++  return (
++    <section aria-labelledby="populer-judul" className="mx-auto max-w-6xl px-4 py-10">
++      <h2 id="populer-judul" className="mb-4 text-2xl font-bold">
++        Rute Komuter Populer
++      </h2>
++      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
++        {items.map((item) => (
++          <li key={item.id}>
++            {item.kind === 'search' ? (
++              <button type="button" onClick={() => onPick(item.origin, item.destination)} className={`${card} hover:border-primary`}>
++                <span>
++                  <span className="block font-bold">
++                    {item.origin.name} → {item.destination.name}
++                  </span>
++                  <span className="block text-sm text-muted">{modesOf(item.origin, item.destination)}</span>
++                </span>
++                <span aria-hidden="true" className="text-xl text-muted">›</span>
++              </button>
++            ) : (
++              <button
++                type="button"
++                disabled={!chat}
++                title={chat ? undefined : 'Segera hadir lewat chatbot'}
++                onClick={() => chat?.ask(item.question)}
++                className={`${card} ${chat ? 'hover:border-primary' : 'cursor-not-allowed opacity-70'}`}
++              >
++                <span>
++                  <span className="block font-bold">{item.title}</span>
++                  <span className="block text-sm text-muted">{item.caption}</span>
++                </span>
++                <span aria-hidden="true" className="text-xl text-muted">›</span>
++              </button>
++            )}
++          </li>
++        ))}
++      </ul>
++    </section>
++  )
++}
+diff --git a/frontend/src/components/RouteSearch.test.tsx b/frontend/src/components/RouteSearch.test.tsx
+index ed90b27..2c90bda 100644
+--- a/frontend/src/components/RouteSearch.test.tsx
++++ b/frontend/src/components/RouteSearch.test.tsx
+@@ -82,7 +82,7 @@ describe('autocomplete stasiun', () => {
+     let calls = 0
+     server.use(http.get('/api/stations', () => (calls++, HttpResponse.json([]))))
+     const user = userEvent.setup()
+-    render(<RouteSearch />)
++    render(<RouteSearch popularRoutes={[]} />)
+     await user.type(screen.getByRole('combobox', { name: 'Lokasi awal' }), 'a')
+     expect(screen.queryByRole('status')).not.toBeInTheDocument()
+     expect(calls).toBe(0)
+diff --git a/frontend/src/components/RouteSearch.tsx b/frontend/src/components/RouteSearch.tsx
+index 50de3f2..7a9fd8b 100644
+--- a/frontend/src/components/RouteSearch.tsx
++++ b/frontend/src/components/RouteSearch.tsx
+@@ -1,16 +1,41 @@
++import { useState } from 'react'
++
++import type { Station } from '../api/types'
+ import { useRouteSearch } from '../hooks/useRouteSearch'
++import { nowHHMM } from '../lib/format'
++import type { PopularRoute } from '../lib/popularRoutes'
++import { PopularRoutes } from './PopularRoutes'
+ import { RouteResults } from './RouteResults'
+ import { SearchForm } from './SearchForm'
+ 
+-/** Form pencarian (menumpuk di tepi bawah hero) beserta hasilnya. */
+-export function RouteSearch() {
++interface Props {
++  /** Hanya untuk test; lihat PopularRoutes. */
++  popularRoutes?: PopularRoute[]
++}
++
++/** Form pencarian (menumpuk di tepi bawah hero), hasilnya, dan rute populer. */
++export function RouteSearch({ popularRoutes }: Props) {
+   const { state, search, retry } = useRouteSearch()
++  // nonce mengganti key form agar terisi ulang dengan stasiun dari rute populer
++  const [preset, setPreset] = useState<{ origin: Station; destination: Station; nonce: number } | null>(null)
++
++  function pickPopular(origin: Station, destination: Station) {
++    setPreset((p) => ({ origin, destination, nonce: (p?.nonce ?? 0) + 1 }))
++    void search({ origin_id: origin.id, destination_id: destination.id, depart_at: nowHHMM(), mode: 'all' })
++  }
++
+   return (
+     <>
+       <div className="relative z-10 mx-auto -mt-16 max-w-6xl px-4">
+-        <SearchForm busy={state.status === 'loading'} onSubmit={search} />
++        <SearchForm
++          key={preset?.nonce ?? 0}
++          initial={preset ?? undefined}
++          busy={state.status === 'loading'}
++          onSubmit={search}
++        />
+       </div>
+       <RouteResults state={state} onRetry={retry} />
++      <PopularRoutes onPick={pickPopular} routes={popularRoutes} />
+     </>
+   )
+ }
+diff --git a/frontend/src/components/SearchForm.tsx b/frontend/src/components/SearchForm.tsx
+index f8918ab..6a2a4cf 100644
+--- a/frontend/src/components/SearchForm.tsx
++++ b/frontend/src/components/SearchForm.tsx
+@@ -1,6 +1,6 @@
+ import { useState } from 'react'
+ 
+-import type { RouteMode, RouteRequest } from '../api/types'
++import type { RouteMode, RouteRequest, Station } from '../api/types'
+ import { isValidHHMM, nowHHMM } from '../lib/format'
+ import { ModeTabs } from './ModeTabs'
+ import { StationCombobox, type StationFieldValue } from './StationCombobox'
+@@ -8,6 +8,8 @@ import { StationCombobox, type StationFieldValue } from './StationCombobox'
+ interface Props {
+   busy: boolean
+   onSubmit: (request: RouteRequest) => void
++  /** Stasiun awal, mis. dari rute populer. Ganti `key` komponen untuk menerapkan nilai baru. */
++  initial?: { origin: Station; destination: Station }
+ }
+ 
+ const EMPTY: StationFieldValue = { text: '', station: null }
+@@ -18,10 +20,14 @@ interface FieldErrors {
+   time?: string
+ }
+ 
+-export function SearchForm({ busy, onSubmit }: Props) {
++export function SearchForm({ busy, onSubmit, initial }: Props) {
+   const [mode, setMode] = useState<RouteMode>('all')
+-  const [origin, setOrigin] = useState<StationFieldValue>(EMPTY)
+-  const [destination, setDestination] = useState<StationFieldValue>(EMPTY)
++  const [origin, setOrigin] = useState<StationFieldValue>(() =>
++    initial ? { text: initial.origin.name, station: initial.origin } : EMPTY,
++  )
++  const [destination, setDestination] = useState<StationFieldValue>(() =>
++    initial ? { text: initial.destination.name, station: initial.destination } : EMPTY,
++  )
+   const [time, setTime] = useState(() => nowHHMM())
+   const [errors, setErrors] = useState<FieldErrors>({})
+ 
+diff --git a/frontend/src/components/WhyRide.tsx b/frontend/src/components/WhyRide.tsx
+new file mode 100644
+index 0000000..c5063c5
+--- /dev/null
++++ b/frontend/src/components/WhyRide.tsx
+@@ -0,0 +1,28 @@
++/**
++ * Alasan naik transportasi umum. Sengaja kualitatif tanpa angka: tidak ada klaim hemat/emisi
++ * yang bisa dibuktikan di sini, dan tidak ada janji jadwal real-time (PRD: non-goal).
++ */
++const REASONS = [
++  { title: 'Hemat Biaya', text: 'Tarif transportasi umum umumnya lebih terjangkau dibanding bensin, parkir, dan tol.' },
++  { title: 'Bebas Macet', text: 'KRL, MRT, dan LRT berjalan di jalurnya sendiri, jadi tidak ikut terjebak kemacetan jalan raya.' },
++  { title: 'Ramah Lingkungan', text: 'Emisi per penumpang umumnya lebih rendah dibanding kendaraan pribadi.' },
++  { title: 'Waktu Lebih Terduga', text: 'Jalur khusus membuat waktu tempuh lebih mudah diperkirakan. Hasil di sini berupa estimasi, bukan jadwal real-time.' },
++]
++
++export function WhyRide() {
++  return (
++    <section aria-labelledby="kenapa-judul" className="mx-auto max-w-6xl px-4 py-10">
++      <h2 id="kenapa-judul" className="mb-4 text-2xl font-bold">
++        Kenapa Naik Transportasi Umum?
++      </h2>
++      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
++        {REASONS.map((r) => (
++          <li key={r.title} className="rounded-2xl border border-line bg-surface p-5">
++            <h3 className="font-bold">{r.title}</h3>
++            <p className="mt-1 text-sm leading-relaxed text-muted">{r.text}</p>
++          </li>
++        ))}
++      </ul>
++    </section>
++  )
++}
+diff --git a/frontend/src/context/ChatActions.tsx b/frontend/src/context/ChatActions.tsx
+new file mode 100644
+index 0000000..a093bb1
+--- /dev/null
++++ b/frontend/src/context/ChatActions.tsx
+@@ -0,0 +1,16 @@
++import { createContext, useContext } from 'react'
++
++/** Aksi chat yang boleh dipicu komponen lain (mis. tombol "Tanya chatbot"). */
++export interface ChatActions {
++  /** Buka panel chat dan kirim pertanyaan ini. */
++  ask: (question: string) => void
++}
++
++const ChatActionsContext = createContext<ChatActions | null>(null)
++
++export const ChatActionsProvider = ChatActionsContext.Provider
++
++/** null bila chat belum tersedia; komponen harus menonaktifkan tombolnya, bukan membiarkannya mati diam-diam. */
++export function useChatActions(): ChatActions | null {
++  return useContext(ChatActionsContext)
++}
+diff --git a/frontend/src/hooks/usePopularRoutes.ts b/frontend/src/hooks/usePopularRoutes.ts
+new file mode 100644
+index 0000000..12a9e68
+--- /dev/null
++++ b/frontend/src/hooks/usePopularRoutes.ts
+@@ -0,0 +1,77 @@
++import { useEffect, useState } from 'react'
++
++import { fetchStations } from '../api/client'
++import type { Station } from '../api/types'
++import { pickStation, POPULAR_ROUTES, type PlaceRef, type PopularRoute } from '../lib/popularRoutes'
++
++export type ResolvedPopularRoute =
++  | { kind: 'search'; id: string; origin: Station; destination: Station }
++  | { kind: 'chat'; id: string; title: string; caption: string; question: string }
++
++const CONCURRENCY = 4
++
++async function loadDefaultList(): Promise<PopularRoute[]> {
++  // Cabang ini dibuang saat build produksi, sehingga data tiruan tidak ikut terkirim
++  if (import.meta.env.VITE_USE_MOCK === 'true') return (await import('../mocks/popularRoutes')).MOCK_POPULAR_ROUTES
++  return POPULAR_ROUTES
++}
++
++/**
++ * Cocokkan nama pada daftar rute populer dengan stasiun dari API. Rute yang stasiunnya tidak
++ * ditemukan (atau ambigu) disembunyikan. Rute chat hanya tampil bila ada minimal satu rute pencarian.
++ * Kegagalan jaringan menyembunyikan seluruh bagian ini tanpa error: ini fitur pelengkap.
++ */
++export function usePopularRoutes(routes?: PopularRoute[]): ResolvedPopularRoute[] {
++  const [resolved, setResolved] = useState<ResolvedPopularRoute[]>([])
++
++  useEffect(() => {
++    const controller = new AbortController()
++    const cache = new Map<string, Promise<Station | null>>()
++
++    const resolve = (ref: PlaceRef) => {
++      const key = `${ref.name.toLowerCase()}|${ref.mode ?? ''}`
++      let hit = cache.get(key)
++      if (!hit) {
++        hit = fetchStations(ref.name, controller.signal).then((list) => pickStation(list, ref))
++        cache.set(key, hit)
++      }
++      return hit
++    }
++
++    async function run() {
++      const list = routes ?? (await loadDefaultList())
++      const out: Array<ResolvedPopularRoute | null> = new Array(list.length).fill(null)
++      let next = 0
++      // Beberapa pekerja paralel (dibatasi) agar tidak membanjiri server saat halaman dibuka
++      const worker = async () => {
++        while (next < list.length) {
++          const i = next++
++          const item = list[i]
++          if (!item) continue
++          if (item.kind === 'chat') {
++            out[i] = item
++            continue
++          }
++          const [origin, destination] = await Promise.all([resolve(item.origin), resolve(item.destination)])
++          if (origin && destination && origin.id !== destination.id) {
++            out[i] = { kind: 'search', id: item.id, origin, destination }
++          }
++        }
++      }
++      await Promise.all(Array.from({ length: CONCURRENCY }, worker))
++      const items = out.filter((x): x is ResolvedPopularRoute => x !== null)
++      return items.some((x) => x.kind === 'search') ? items : []
++    }
++
++    run()
++      .then((items) => {
++        if (!controller.signal.aborted) setResolved(items)
++      })
++      .catch(() => {
++        // Gagal (jaringan, rate limit, data rusak): sembunyikan bagian ini saja
++      })
++    return () => controller.abort()
++  }, [routes])
++
++  return resolved
++}
+diff --git a/frontend/src/lib/popularRoutes.test.ts b/frontend/src/lib/popularRoutes.test.ts
+new file mode 100644
+index 0000000..e319257
+--- /dev/null
++++ b/frontend/src/lib/popularRoutes.test.ts
+@@ -0,0 +1,43 @@
++import { describe, expect, it } from 'vitest'
++
++import type { Station } from '../api/types'
++import { pickStation, POPULAR_ROUTES } from './popularRoutes'
++
++const st = (id: string, name: string, mode: string): Station => ({ id, name, mode, lines: [] })
++
++describe('pickStation', () => {
++  it('memilih kecocokan nama persis tanpa membedakan huruf besar/kecil', () => {
++    const list = [st('1', 'Depok', 'krl'), st('2', 'Depok Baru', 'krl')]
++    expect(pickStation(list, { name: 'depok' })?.id).toBe('1')
++  })
++  it('petunjuk moda membedakan stasiun senama', () => {
++    const list = [st('k', 'Cawang', 'krl'), st('l', 'Cawang', 'lrt')]
++    expect(pickStation(list, { name: 'Cawang', mode: 'lrt' })?.id).toBe('l')
++    expect(pickStation(list, { name: 'Cawang', mode: 'krl' })?.id).toBe('k')
++  })
++  it('stasiun senama tanpa petunjuk moda dianggap ambigu, bukan ditebak', () => {
++    const list = [st('k', 'Cawang', 'krl'), st('l', 'Cawang', 'lrt')]
++    expect(pickStation(list, { name: 'Cawang' })).toBeNull()
++  })
++  it('petunjuk moda hanya preferensi: bila tak ada yang cocok, tetap memakai satu-satunya kandidat', () => {
++    expect(pickStation([st('1', 'Bogor', 'commuter')], { name: 'Bogor', mode: 'krl' })?.id).toBe('1')
++  })
++  it('mencocokkan awalan nama bila unik (nama dengan nama sponsor)', () => {
++    expect(pickStation([st('1', 'Bundaran HI Bank Jakarta', 'mrt')], { name: 'Bundaran HI' })?.id).toBe('1')
++  })
++  it('awalan yang ambigu atau tidak ada menghasilkan null', () => {
++    expect(pickStation([st('1', 'Tanah Abang A', 'krl'), st('2', 'Tanah Abang B', 'krl')], { name: 'Tanah Abang' })).toBeNull()
++    expect(pickStation([], { name: 'Depok' })).toBeNull()
++    expect(pickStation([st('1', 'Bekasi Timur', 'krl')], { name: 'Timur' })).toBeNull() // bukan awalan
++  })
++})
++
++describe('POPULAR_ROUTES', () => {
++  it('hanya berisi nama dan pertanyaan: tanpa angka tarif/durasi/jam', () => {
++    expect(JSON.stringify(POPULAR_ROUTES)).not.toMatch(/Rp|\d/)
++  })
++  it('id unik', () => {
++    const ids = POPULAR_ROUTES.map((r) => r.id)
++    expect(new Set(ids).size).toBe(ids.length)
++  })
++})
+diff --git a/frontend/src/lib/popularRoutes.ts b/frontend/src/lib/popularRoutes.ts
+new file mode 100644
+index 0000000..3a1a5aa
+--- /dev/null
++++ b/frontend/src/lib/popularRoutes.ts
+@@ -0,0 +1,54 @@
++/**
++ * Saran rute komuter. Hanya PASANGAN NAMA yang disimpan di sini: id stasiun, moda, dan jalur
++ * diambil dari API saat halaman dibuka. Tidak ada tarif, durasi, atau klaim rute di berkas ini.
++ */
++import type { Station } from '../api/types'
++
++export interface PlaceRef {
++  /** Nama stasiun, dicocokkan dengan hasil /api/stations */
++  name: string
++  /** Petunjuk moda untuk membedakan stasiun senama (mis. "krl"). Hanya preferensi. */
++  mode?: string
++}
++
++export type PopularRoute =
++  | { kind: 'search'; id: string; origin: PlaceRef; destination: PlaceRef }
++  | { kind: 'chat'; id: string; title: string; caption: string; question: string }
++
++export const POPULAR_ROUTES: PopularRoute[] = [
++  { kind: 'search', id: 'depok-sudirman', origin: { name: 'Depok', mode: 'krl' }, destination: { name: 'Sudirman', mode: 'krl' } },
++  { kind: 'search', id: 'bogor-jakarta-kota', origin: { name: 'Bogor', mode: 'krl' }, destination: { name: 'Jakarta Kota', mode: 'krl' } },
++  { kind: 'search', id: 'bekasi-tanah-abang', origin: { name: 'Bekasi', mode: 'krl' }, destination: { name: 'Tanah Abang', mode: 'krl' } },
++  { kind: 'search', id: 'lebak-bulus-bundaran-hi', origin: { name: 'Lebak Bulus', mode: 'mrt' }, destination: { name: 'Bundaran HI', mode: 'mrt' } },
++  {
++    kind: 'chat',
++    id: 'blok-m-jakarta-kota',
++    title: 'Blok M → Jakarta Kota',
++    caption: 'TransJakarta · tanya chatbot',
++    question: 'Bagaimana naik TransJakarta dari Blok M ke Jakarta Kota?',
++  },
++  { kind: 'search', id: 'tangerang-tanah-abang', origin: { name: 'Tangerang', mode: 'krl' }, destination: { name: 'Tanah Abang', mode: 'krl' } },
++  { kind: 'search', id: 'harjamukti-cawang', origin: { name: 'Harjamukti', mode: 'lrt' }, destination: { name: 'Cawang', mode: 'lrt' } },
++  { kind: 'search', id: 'serpong-tanah-abang', origin: { name: 'Serpong', mode: 'krl' }, destination: { name: 'Tanah Abang', mode: 'krl' } },
++]
++
++const norm = (s: string) => s.trim().toLowerCase()
++
++/**
++ * Pilih satu stasiun untuk sebuah nama dari hasil pencarian API, atau null bila tidak yakin.
++ * Aturan: kecocokan nama persis diutamakan, lalu awalan nama (mis. "Bundaran HI" cocok dengan
++ * "Bundaran HI Bank Jakarta"). Petunjuk moda hanya menyaring bila ada kandidat bermoda itu.
++ * Bila masih ambigu, hasilnya null: lebih baik tidak menampilkan saran daripada menebak stasiun.
++ */
++export function pickStation(candidates: Station[], ref: PlaceRef): Station | null {
++  const want = norm(ref.name)
++  const byMode = (list: Station[]) => {
++    const preferred = ref.mode ? list.filter((s) => norm(s.mode) === norm(ref.mode!)) : []
++    return preferred.length > 0 ? preferred : list
++  }
++  const exact = byMode(candidates.filter((s) => norm(s.name) === want))
++  if (exact.length === 1) return exact[0] ?? null
++  if (exact.length > 1) return null
++  const prefix = byMode(candidates.filter((s) => norm(s.name).startsWith(want)))
++  return prefix.length === 1 ? (prefix[0] ?? null) : null
++}
+diff --git a/frontend/src/mocks/popularRoutes.ts b/frontend/src/mocks/popularRoutes.ts
+new file mode 100644
+index 0000000..b00bcd7
+--- /dev/null
++++ b/frontend/src/mocks/popularRoutes.ts
+@@ -0,0 +1,11 @@
++import type { PopularRoute } from '../lib/popularRoutes'
++
++/** Rute populer untuk mode data tiruan: memakai stasiun fiktif dari fixtures.ts. */
++export const MOCK_POPULAR_ROUTES: PopularRoute[] = [
++  { kind: 'search', id: 'm1', origin: { name: 'Contoh Alfa', mode: 'krl' }, destination: { name: 'Contoh Beta', mode: 'krl' } },
++  { kind: 'search', id: 'm2', origin: { name: 'Contoh Beta', mode: 'krl' }, destination: { name: 'Contoh Gamma', mode: 'mrt' } },
++  { kind: 'search', id: 'm3', origin: { name: 'Contoh Gamma', mode: 'mrt' }, destination: { name: 'Contoh Delta', mode: 'lrt' } },
++  { kind: 'search', id: 'm4', origin: { name: 'Contoh Sepi', mode: 'krl' }, destination: { name: 'Contoh Alfa', mode: 'krl' } }, // menghasilkan "rute tidak ditemukan"
++  { kind: 'search', id: 'm5', origin: { name: 'Stasiun Hantu' }, destination: { name: 'Contoh Alfa' } }, // tidak ada di data, harus tersembunyi
++  { kind: 'chat', id: 'm6', title: 'Contoh Utara → Contoh Selatan', caption: 'Bus contoh · tanya chatbot', question: 'Bagaimana naik bus contoh dari Utara ke Selatan?' },
++]
+-- 
+2.43.0
+
