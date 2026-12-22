@@ -14,6 +14,17 @@ Tarif MRT Jakarta ditetapkan dalam Peraturan Gubernur Provinsi DKI Jakarta Nomor
 
 Pada 22 Desember 2026, tarif di fitur Rencana Perjalanan situs resmi MRT Jakarta (https://jakartamrt.co.id/rencana-perjalanan) dicocokkan dengan tabel ini untuk rute Cipete Raya ke Haji Nawi. Hasilnya sama, yaitu Rp3.000.
 
+## Jadwal operasional MRT Jakarta
+
+Menurut fitur Rencana Perjalanan di situs resmi MRT Jakarta (https://jakartamrt.co.id/rencana-perjalanan, diakses 22 Desember 2026):
+
+| Arah MRT Jakarta | Kereta pertama | Kereta terakhir |
+| --- | --- | --- |
+| Lebak Bulus ke Bundaran HI | 05.12 | belum dicatat (setelah 23.12) |
+| Bundaran HI ke Lebak Bulus | 05.21 | 23.31 |
+
+Setelah kereta terakhir, fitur Rencana Perjalanan menampilkan kereta pertama hari berikutnya. Jadwal dapat berubah pada hari libur atau acara khusus.
+
 ## Cara tarif MRT Jakarta dihitung
 
 Tarif MRT Jakarta tidak datar. Besarnya bergantung pada stasiun asal dan stasiun tujuan, mulai dari Rp3.000 sampai Rp14.000 per perjalanan. Tarif MRT sama untuk kedua arah, misalnya Blok M ke Senayan sama dengan Senayan ke Blok M.
@@ -50,3 +61,9 @@ Di situs resmi MRT Jakarta, beberapa stasiun ditampilkan dengan nama tambahan sp
 - Cipete Raya ke Haji Nawi: Rp3.000
 
 Tabel lengkap 13 × 13 stasiun tersedia di data/fares.json (mode MRT).
+
+## Hal yang belum dipastikan tentang MRT Jakarta
+
+- Kereta terakhir dari Lebak Bulus ke Bundaran HI belum dicatat; yang sudah terlihat adalah keberangkatan pukul 23.12.
+- Jadwal dicatat pada hari Selasa. Belum dipastikan apakah jadwal akhir pekan dan hari libur sama.
+- Fitur Rencana Perjalanan selalu menampilkan estimasi waktu 10 menit untuk rute pendek maupun ujung ke ujung, sehingga angka itu tidak dipakai sebagai waktu tempuh.

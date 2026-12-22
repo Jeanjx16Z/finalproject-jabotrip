@@ -36,12 +36,23 @@ Sumber: https://lrtjakarta.co.id/faq (diakses 2026-12-22).
 
 Pada 22 Desember 2026, halaman Jadwal Kereta di situs resmi LRT Jakarta (https://lrtjakarta.co.id/schedule) menampilkan tarif Rp5.000 untuk perjalanan dari Kelapa Gading ke Manggarai.
 
-## Contoh jadwal LRT Jakarta
+## Jadwal operasional LRT Jakarta
 
-Pada 22 Desember 2026 siang, halaman Jadwal Kereta menampilkan keberangkatan LRT Jakarta dari Kelapa Gading menuju Manggarai pukul 13.42, 13.54, dan 14.06, atau sekitar setiap 12 menit. Ini contoh pada satu waktu, bukan jadwal tetap; jadwal terbaru dicek lewat fitur Cari Jadwal Keberangkatan.
+Menurut halaman Jadwal Kereta resmi LRT Jakarta (tampilan "1 Hari Ini", diakses 22 Desember 2026), jam keberangkatan pertama dan terakhir dari stasiun ujung adalah:
+
+| Arah LRT Jakarta | Kereta pertama | Kereta terakhir |
+| --- | --- | --- |
+| Kelapa Gading ke Manggarai | 05.30 | 22.30 |
+| Manggarai ke Kelapa Gading | 05.31 | 22.43 |
+
+## Frekuensi kereta LRT Jakarta
+
+Pada jadwal yang sama, kereta LRT Jakarta berangkat sekitar setiap 12 menit. Contoh keberangkatan dari Kelapa Gading ke Manggarai: 05.30, 05.42, 05.54, 06.06 pada pagi hari, dan 13.42, 13.54, 14.06 pada siang hari. Contoh dari Manggarai ke Kelapa Gading: 05.31, 05.43, 05.55 pada pagi hari.
+
+Jadwal dapat berubah, misalnya pada hari libur atau acara khusus. Jadwal terbaru dicek lewat fitur Cari Jadwal Keberangkatan di situs resmi.
 
 ## Hal yang belum dipastikan tentang LRT Jakarta
 
-- Jam operasional (kereta pertama dan terakhir) tidak tercantum sebagai teks di situs resmi. Jadwal hanya muncul lewat fitur "Cari Jadwal Perjalanan" setelah memilih stasiun asal dan tujuan.
+- Jadwal di atas dicatat pada hari Selasa. Belum dipastikan apakah jadwal akhir pekan dan hari libur sama.
 - Waktu tempuh dan jarak untuk ruas Velodrome sampai Manggarai belum ditemukan di sumber resmi.
 - Tarif Rp5.000 baru terlihat untuk rute Kelapa Gading ke Manggarai. Belum dipastikan apakah tarif yang sama berlaku untuk semua pasangan stasiun, dan tarif ini dapat berubah karena masih dievaluasi Pemprov DKI Jakarta.
