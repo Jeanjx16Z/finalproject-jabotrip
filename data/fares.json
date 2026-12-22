@@ -249,5 +249,16 @@
     },
     "source_url": "https://peraturan.go.id/files/bn463-2020.pdf",
     "retrieved_at": "2026-12-22"
+  },
+  {
+    "mode": "LRT Jakarta",
+    "rule": "flat",
+    "params": {
+      "currency": "IDR",
+      "fare": 5000,
+      "note": "Ditampilkan untuk rute Kelapa Gading ke Manggarai di halaman Jadwal Kereta resmi pada 2026-12-22. Belum dipastikan berlaku untuk semua pasangan stasiun; tarif masih dievaluasi Pemprov DKI Jakarta."
+    },
+    "source_url": "https://lrtjakarta.co.id/schedule",
+    "retrieved_at": "2026-12-22"
   }
 ]
