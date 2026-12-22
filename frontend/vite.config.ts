@@ -1,12 +1,23 @@
+import { rmSync } from 'node:fs'
+
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vitest/config'
+import { defineConfig, type Plugin } from 'vitest/config'
 
 // Alamat backend saat pengembangan lokal. Di produksi, Nginx yang mem-proxy /api dan /ws.
 const backend = process.env.BACKEND_URL ?? 'http://localhost:8000'
 
+/** Service worker MSW hanya dipakai saat pengembangan; jangan ikut dikirim ke produksi. */
+const dropMockWorker = (): Plugin => ({
+  name: 'drop-mock-worker',
+  apply: 'build',
+  closeBundle() {
+    rmSync('dist/mockServiceWorker.js', { force: true })
+  },
+})
+
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), dropMockWorker()],
   server: {
     proxy: {
       '/api': { target: backend, changeOrigin: true },

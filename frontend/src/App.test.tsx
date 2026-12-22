@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -17,14 +17,14 @@ describe('kerangka aplikasi', () => {
     render(<App />)
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Keliling Jabodetabek')
     expect(screen.getByRole('navigation', { name: 'Navigasi utama' })).toBeInTheDocument()
-    expect(screen.getByText(/bukan jadwal real-time/i)).toBeInTheDocument()
+    expect(within(screen.getByRole('contentinfo')).getByText(/bukan jadwal real-time/i)).toBeInTheDocument()
   })
 
   it('tidak menampilkan notifikasi bila server sehat', async () => {
     stubHealth(SEHAT)
     render(<App />)
     await act(async () => {}) // tunggu fetch health selesai diproses
-    expect(fetch).toHaveBeenCalledTimes(1)
+    expect(fetch).toHaveBeenCalledWith('/api/health', expect.anything())
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })

@@ -11,6 +11,7 @@
   --muted: #4c6a79;
   --line: #d6e4ea;
   --primary: #137a90;
+  --on-primary: #ffffff;
   --link: #0a6c7a;
   --accent-soft: #e3f3f6;
   --cta: #f97316;
@@ -29,6 +30,7 @@
   --muted: #9bb5c1;
   --line: #234350;
   --primary: #2fa8bd;
+  --on-primary: #05222a;
   --link: #6fd3e2;
   --accent-soft: #163640;
   --cta: #fb923c;
@@ -48,6 +50,7 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
   --color-link: var(--link);
   --color-accent-soft: var(--accent-soft);
   --color-cta: var(--cta);

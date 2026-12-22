@@ -1,0 +1,2317 @@
+From a7ae434e6cc07e5c34d0805225377f58cecd6046 Mon Sep 17 00:00:00 2001
+From: Darryl <darryl@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 04:19:48 +0000
+Subject: [PATCH] feat(frontend): chat mengambang dengan streaming, sumber, dan
+ state error (M1d)
+
+---
+ frontend/package-lock.json                    | 1311 +++++++++++++++--
+ frontend/package.json                         |    3 +-
+ frontend/src/App.tsx                          |    5 +-
+ frontend/src/components/Footer.tsx            |    2 +-
+ frontend/src/components/Header.tsx            |    9 +-
+ frontend/src/components/ModeTabs.tsx          |   12 +-
+ frontend/src/components/chat/Chat.test.tsx    |  124 ++
+ frontend/src/components/chat/ChatPanel.tsx    |  139 ++
+ frontend/src/components/chat/ChatProvider.tsx |   81 +
+ frontend/src/components/chat/Markdown.tsx     |   31 +
+ frontend/src/context/ChatActions.tsx          |    4 +
+ frontend/src/hooks/useChat.ts                 |  138 ++
+ 12 files changed, 1748 insertions(+), 111 deletions(-)
+ create mode 100644 frontend/src/components/chat/Chat.test.tsx
+ create mode 100644 frontend/src/components/chat/ChatPanel.tsx
+ create mode 100644 frontend/src/components/chat/ChatProvider.tsx
+ create mode 100644 frontend/src/components/chat/Markdown.tsx
+ create mode 100644 frontend/src/hooks/useChat.ts
+
+diff --git a/frontend/package-lock.json b/frontend/package-lock.json
+index 7cca87e..444432d 100644
+--- a/frontend/package-lock.json
++++ b/frontend/package-lock.json
+@@ -10,7 +10,8 @@
+       "dependencies": {
+         "@fontsource-variable/inter": "5.3.2",
+         "react": "19.3.1",
+-        "react-dom": "19.3.1"
++        "react-dom": "19.3.1",
++        "react-markdown": "10.1.0"
+       },
+       "devDependencies": {
+         "@eslint/js": "10.0.1",
+@@ -1512,7 +1513,6 @@
+       "version": "4.1.13",
+       "resolved": "https://registry.npmjs.org/@types/debug/-/debug-4.1.13.tgz",
+       "integrity": "sha512-KSVgmQmzMwPlmtljOomayoR89W4FynCAi3E8PPs7vmDVPe84hT+vGPKkJfThkmXs0x0jAaa9U8uW8bbfyS2fWw==",
+-      "dev": true,
+       "license": "MIT",
+       "dependencies": {
+         "@types/ms": "*"
+@@ -1529,9 +1529,26 @@
+       "version": "1.0.11",
+       "resolved": "https://registry.npmjs.org/@types/estree/-/estree-1.0.11.tgz",
+       "integrity": "sha512-YBdNe5JcjYR0sPhJW1QIeRCmI11YhYvaRuGCs9+WCeTTb+Yhb2BE2XMe5/wAqF10FK5g3+q1PDhQABfT7aX0gg==",
+-      "dev": true,
+       "license": "MIT"
+     },
++    "node_modules/@types/estree-jsx": {
++      "version": "1.0.5",
++      "resolved": "https://registry.npmjs.org/@types/estree-jsx/-/estree-jsx-1.0.5.tgz",
++      "integrity": "sha512-52CcUVNFyfb1A2ALocQw/Dd1BQFNmSdkuC3BkZ6iqhdMfQz7JWOFRuJFloOzjk+6WijU56m9oKXFAXc7o3Towg==",
++      "license": "MIT",
++      "dependencies": {
++        "@types/estree": "*"
++      }
++    },
++    "node_modules/@types/hast": {
++      "version": "3.0.5",
++      "resolved": "https://registry.npmjs.org/@types/hast/-/hast-3.0.5.tgz",
++      "integrity": "sha512-rp/ezSWaD1m44dPKICGhiskI13nVr7qTloFwDa/IYkhhf5nzwP+zIQcIJh3WIFSBOy/H1PzB40jPjMDksN4F+g==",
++      "license": "MIT",
++      "dependencies": {
++        "@types/unist": "*"
++      }
++    },
+     "node_modules/@types/json-schema": {
+       "version": "7.0.15",
+       "resolved": "https://registry.npmjs.org/@types/json-schema/-/json-schema-7.0.15.tgz",
+@@ -1539,11 +1556,19 @@
+       "dev": true,
+       "license": "MIT"
+     },
++    "node_modules/@types/mdast": {
++      "version": "4.0.4",
++      "resolved": "https://registry.npmjs.org/@types/mdast/-/mdast-4.0.4.tgz",
++      "integrity": "sha512-kGaNbPh1k7AFzgpud/gMdvIm5xuECykRR+JnWKQno9TAXVa6WIVCGTPvYGekIDL4uwCZQSYbUxNBSb1aUo79oA==",
++      "license": "MIT",
++      "dependencies": {
++        "@types/unist": "*"
++      }
++    },
+     "node_modules/@types/ms": {
+       "version": "2.1.0",
+       "resolved": "https://registry.npmjs.org/@types/ms/-/ms-2.1.0.tgz",
+       "integrity": "sha512-GsCCIZDE/p3i96vtEqx+7dBUGXrc7zeSK3wwPHIaRThS+9OhWIXRqzs4d6k1SVU8g91DrNRWxWUGhp5KXQb2VA==",
+-      "dev": true,
+       "license": "MIT"
+     },
+     "node_modules/@types/node": {
+@@ -1560,7 +1585,6 @@
+       "version": "19.3.4",
+       "resolved": "https://registry.npmjs.org/@types/react/-/react-19.3.4.tgz",
+       "integrity": "sha512-T+yZThgNTZ3fbdj82vUZZMO8JtHd6YiHXHhd65LkIyi8wrWmc3rMXgQsFM0M7AqNqkr+A0Yvvg9+Do6MlK5GbA==",
+-      "dev": true,
+       "license": "MIT",
+       "dependencies": {
+         "csstype": "^3.2.2"
+@@ -1586,6 +1610,12 @@
+         "@types/node": "*"
+       }
+     },
++    "node_modules/@types/unist": {
++      "version": "3.0.3",
++      "resolved": "https://registry.npmjs.org/@types/unist/-/unist-3.0.3.tgz",
++      "integrity": "sha512-ko/gIFJRv177XgZsZcBwnqJN5x/Gien8qNOn0D5bQU/zAzVf9Zt3BlcUiLqhV9y4ARk0GbT3tnUiPNgnTXzc/Q==",
++      "license": "MIT"
++    },
+     "node_modules/@typescript-eslint/eslint-plugin": {
+       "version": "8.76.0",
+       "resolved": "https://registry.npmjs.org/@typescript-eslint/eslint-plugin/-/eslint-plugin-8.76.0.tgz",
+@@ -1839,6 +1869,12 @@
+         "url": "https://opencollective.com/typescript-eslint"
+       }
+     },
++    "node_modules/@ungap/structured-clone": {
++      "version": "1.4.0",
++      "resolved": "https://registry.npmjs.org/@ungap/structured-clone/-/structured-clone-1.4.0.tgz",
++      "integrity": "sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ==",
++      "license": "ISC"
++    },
+     "node_modules/@vitejs/plugin-react": {
+       "version": "6.3.1",
+       "resolved": "https://registry.npmjs.org/@vitejs/plugin-react/-/plugin-react-6.3.1.tgz",
+@@ -1992,6 +2028,16 @@
+         "node": ">=12"
+       }
+     },
++    "node_modules/bail": {
++      "version": "2.0.2",
++      "resolved": "https://registry.npmjs.org/bail/-/bail-2.0.2.tgz",
++      "integrity": "sha512-0xO6mYd7JB2YesxDKplafRpsiOzPt9V02ddPCLbY1xYGPOX24NTyN50qnUxgCPcSoYMhKpAuBTjQoRZCAkUDRw==",
++      "license": "MIT",
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/wooorm"
++      }
++    },
+     "node_modules/balanced-match": {
+       "version": "4.0.4",
+       "resolved": "https://registry.npmjs.org/balanced-match/-/balanced-match-4.0.4.tgz",
+@@ -2124,6 +2170,16 @@
+       ],
+       "license": "CC-BY-4.0"
+     },
++    "node_modules/ccount": {
++      "version": "2.0.1",
++      "resolved": "https://registry.npmjs.org/ccount/-/ccount-2.0.1.tgz",
++      "integrity": "sha512-eyrF0jiFpY+3drT6383f1qhkbGsLSifNAjA61IUjZjmLCWjItY6LB9ft9YhoDgwfmclB2zhu51Lc7+95b8NRAg==",
++      "license": "MIT",
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/wooorm"
++      }
++    },
+     "node_modules/chai": {
+       "version": "6.3.0",
+       "resolved": "https://registry.npmjs.org/chai/-/chai-6.3.0.tgz",
+@@ -2138,7 +2194,36 @@
+       "version": "2.0.2",
+       "resolved": "https://registry.npmjs.org/character-entities/-/character-entities-2.0.2.tgz",
+       "integrity": "sha512-shx7oQ0Awen/BRIdkjkvz54PnEEI/EjwXDSIZp86/KKdbafHh1Df/RYGBhn4hbe2+uKC9FnT5UCEdyPz3ai9hQ==",
+-      "dev": true,
++      "license": "MIT",
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/wooorm"
++      }
++    },
++    "node_modules/character-entities-html4": {
++      "version": "2.1.0",
++      "resolved": "https://registry.npmjs.org/character-entities-html4/-/character-entities-html4-2.1.0.tgz",
++      "integrity": "sha512-1v7fgQRj6hnSwFpq1Eu0ynr/CDEw0rXo2B61qXrLNdHZmPKgb7fqS1a2JwF0rISo9q77jDI8VMEHoApn8qDoZA==",
++      "license": "MIT",
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/wooorm"
++      }
++    },
++    "node_modules/character-entities-legacy": {
++      "version": "3.0.0",
++      "resolved": "https://registry.npmjs.org/character-entities-legacy/-/character-entities-legacy-3.0.0.tgz",
++      "integrity": "sha512-RpPp0asT/6ufRm//AJVwpViZbGM/MkjQFxJccQRHmISF/22NBtsHqAWmL+/pmkPWoIUJdWyeVleTl1wydHATVQ==",
++      "license": "MIT",
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/wooorm"
++      }
++    },
++    "node_modules/character-reference-invalid": {
++      "version": "2.0.1",
++      "resolved": "https://registry.npmjs.org/character-reference-invalid/-/character-reference-invalid-2.0.1.tgz",
++      "integrity": "sha512-iBZ4F4wRbyORVsu0jPV7gXkOsGYjGHPmAyv+HiHG8gi5PtC9KI2j1+v8/tlibRvjoWX027ypmG/n0HtO5t7unw==",
+       "license": "MIT",
+       "funding": {
+         "type": "github",
+@@ -2188,6 +2273,16 @@
+         "url": "https://github.com/sponsors/sindresorhus"
+       }
+     },
++    "node_modules/comma-separated-tokens": {
++      "version": "2.0.3",
++      "resolved": "https://registry.npmjs.org/comma-separated-tokens/-/comma-separated-tokens-2.0.3.tgz",
++      "integrity": "sha512-Fu4hJdvzeylCfQPp9SGWidpzrMs7tTrlu6Vb8XGaRGck8QSNZJJp538Wrb60Lax4fPwR64ViY468OIUTbRlGZg==",
++      "license": "MIT",
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/wooorm"
++      }
++    },
+     "node_modules/convert-source-map": {
+       "version": "2.0.0",
+       "resolved": "https://registry.npmjs.org/convert-source-map/-/convert-source-map-2.0.0.tgz",
+@@ -2235,7 +2330,6 @@
+       "version": "3.2.4",
+       "resolved": "https://registry.npmjs.org/csstype/-/csstype-3.2.4.tgz",
+       "integrity": "sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==",
+-      "dev": true,
+       "license": "MIT"
+     },
+     "node_modules/data-urls": {
+@@ -2256,7 +2350,6 @@
+       "version": "4.4.3",
+       "resolved": "https://registry.npmjs.org/debug/-/debug-4.4.3.tgz",
+       "integrity": "sha512-RGwwWnwQvkVfavKVt22FGLw+xYSdzARwm0ru6DhTVA3umU5hZc28V3kO4stgYryrTlLpuvgI9GiijltAjNbcqA==",
+-      "dev": true,
+       "license": "MIT",
+       "dependencies": {
+         "ms": "^2.1.3"
+@@ -2277,6 +2370,19 @@
+       "dev": true,
+       "license": "MIT"
+     },
++    "node_modules/decode-named-character-reference": {
++      "version": "1.3.0",
++      "resolved": "https://registry.npmjs.org/decode-named-character-reference/-/decode-named-character-reference-1.3.0.tgz",
++      "integrity": "sha512-GtpQYB283KrPp6nRw50q3U9/VfOutZOe103qlN7BPP6Ad27xYnOIWv4lPzo8HCAL+mMZofJ9KEy30fq6MfaK6Q==",
++      "license": "MIT",
++      "dependencies": {
++        "character-entities": "^2.0.0"
++      },
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/wooorm"
++      }
++    },
+     "node_modules/deep-is": {
+       "version": "0.1.4",
+       "resolved": "https://registry.npmjs.org/deep-is/-/deep-is-0.1.4.tgz",
+@@ -2288,7 +2394,6 @@
+       "version": "2.0.3",
+       "resolved": "https://registry.npmjs.org/dequal/-/dequal-2.0.3.tgz",
+       "integrity": "sha512-0je+qPKHEMohvfRTCEo3CrPG6cAzAYgmzKyxRiYSSDkS6eGJdyVJm7WaYA5ECaAD9wLB2T4EEeymA5aFVcYXCA==",
+-      "dev": true,
+       "license": "MIT",
+       "engines": {
+         "node": ">=6"
+@@ -2304,6 +2409,19 @@
+         "node": ">=8"
+       }
+     },
++    "node_modules/devlop": {
++      "version": "1.1.0",
++      "resolved": "https://registry.npmjs.org/devlop/-/devlop-1.1.0.tgz",
++      "integrity": "sha512-RWmIqhcFf1lRYBvNmr7qTNuyCt/7/ns2jbpp1+PalgE/rDQcBT0fioSMUpJ93irlUhC5hrg4cYqe6U+0ImW0rA==",
++      "license": "MIT",
++      "dependencies": {
++        "dequal": "^2.0.0"
++      },
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/wooorm"
++      }
++    },
+     "node_modules/dom-accessibility-api": {
+       "version": "0.5.16",
+       "resolved": "https://registry.npmjs.org/dom-accessibility-api/-/dom-accessibility-api-0.5.16.tgz",
+@@ -2533,6 +2651,16 @@
+         "node": ">=4.0"
+       }
+     },
++    "node_modules/estree-util-is-identifier-name": {
++      "version": "3.0.0",
++      "resolved": "https://registry.npmjs.org/estree-util-is-identifier-name/-/estree-util-is-identifier-name-3.0.0.tgz",
++      "integrity": "sha512-hFtqIDZTIUZ9BXLb8y4pYGyk6+wekIivNVTcmvk8NoOh+VeRn5y6cEHzbURrWbfp1fIqdVipilzj+lfaadNZmg==",
++      "license": "MIT",
++      "funding": {
++        "type": "opencollective",
++        "url": "https://opencollective.com/unified"
++      }
++    },
+     "node_modules/estree-walker": {
+       "version": "3.0.3",
+       "resolved": "https://registry.npmjs.org/estree-walker/-/estree-walker-3.0.3.tgz",
+@@ -2563,6 +2691,12 @@
+         "node": ">=12.0.0"
+       }
+     },
++    "node_modules/extend": {
++      "version": "3.0.2",
++      "resolved": "https://registry.npmjs.org/extend/-/extend-3.0.2.tgz",
++      "integrity": "sha512-fjquC59cD7CyW6urNXK0FBufkZcoiGG80wTuPujX590cB5Ttln20E2UB4S/WARVqhXffZl2LNgS+gQdPIIim/g==",
++      "license": "MIT"
++    },
+     "node_modules/fast-deep-equal": {
+       "version": "3.1.3",
+       "resolved": "https://registry.npmjs.org/fast-deep-equal/-/fast-deep-equal-3.1.3.tgz",
+@@ -2769,6 +2903,46 @@
+         "node": ">=22.18"
+       }
+     },
++    "node_modules/hast-util-to-jsx-runtime": {
++      "version": "2.3.7",
++      "resolved": "https://registry.npmjs.org/hast-util-to-jsx-runtime/-/hast-util-to-jsx-runtime-2.3.7.tgz",
++      "integrity": "sha512-F7DNV2NMcTxA4GqPVHnXzX+mpoPHAIY9rJAVH3CZ1FdBZOcBUEjUuvMkMpHVs/sicEtznh9tMGj5WUR9S4E2rg==",
++      "license": "MIT",
++      "dependencies": {
++        "@types/estree": "^1.0.0",
++        "@types/hast": "^3.0.0",
++        "@types/unist": "^3.0.0",
++        "comma-separated-tokens": "^2.0.0",
++        "devlop": "^1.0.0",
++        "estree-util-is-identifier-name": "^3.0.0",
++        "hast-util-whitespace": "^3.0.0",
++        "mdast-util-mdx-expression": "^2.0.0",
++        "mdast-util-mdx-jsx": "^3.0.0",
++        "mdast-util-mdxjs-esm": "^2.0.0",
++        "property-information": "^7.0.0",
++        "space-separated-tokens": "^2.0.0",
++        "style-to-object": "^2.0.0",
++        "unist-util-position": "^5.0.0",
++        "vfile-message": "^4.0.0"
++      },
++      "funding": {
++        "type": "opencollective",
++        "url": "https://opencollective.com/unified"
++      }
++    },
++    "node_modules/hast-util-whitespace": {
++      "version": "3.0.0",
++      "resolved": "https://registry.npmjs.org/hast-util-whitespace/-/hast-util-whitespace-3.0.0.tgz",
++      "integrity": "sha512-88JUN06ipLwsnv+dVn+OIYOvAuvBMy/Qoi6O7mQHxdPXpjy+Cd6xRkWwux7DKO+4sYILtLBRIKgsdpS2gQc7qw==",
++      "license": "MIT",
++      "dependencies": {
++        "@types/hast": "^3.0.0"
++      },
++      "funding": {
++        "type": "opencollective",
++        "url": "https://opencollective.com/unified"
++      }
++    },
+     "node_modules/headers-polyfill": {
+       "version": "5.0.1",
+       "resolved": "https://registry.npmjs.org/headers-polyfill/-/headers-polyfill-5.0.1.tgz",
+@@ -2820,6 +2994,16 @@
+         "node": "^22.13.0 || >=24.0.0"
+       }
+     },
++    "node_modules/html-url-attributes": {
++      "version": "3.0.1",
++      "resolved": "https://registry.npmjs.org/html-url-attributes/-/html-url-attributes-3.0.1.tgz",
++      "integrity": "sha512-ol6UPyBWqsrO6EJySPz2O7ZSr856WDrEzM5zMqp+FJJLGMW35cLYmmZnl0vztAZxRUoNZJFTCohfjuIJ8I4QBQ==",
++      "license": "MIT",
++      "funding": {
++        "type": "opencollective",
++        "url": "https://opencollective.com/unified"
++      }
++    },
+     "node_modules/ignore": {
+       "version": "5.3.2",
+       "resolved": "https://registry.npmjs.org/ignore/-/ignore-5.3.2.tgz",
+@@ -2850,11 +3034,16 @@
+         "node": ">=8"
+       }
+     },
++    "node_modules/inline-style-parser": {
++      "version": "0.2.9",
++      "resolved": "https://registry.npmjs.org/inline-style-parser/-/inline-style-parser-0.2.9.tgz",
++      "integrity": "sha512-IttN8BqKLxzUrnTqHI+/hwAJQItBAUjdoHERCDv+oOuX48VP6bzW8+QjOXSfoevzq3YrYAwX1uLHp8TqO9yIeg==",
++      "license": "MIT"
++    },
+     "node_modules/is-alphabetical": {
+       "version": "2.0.1",
+       "resolved": "https://registry.npmjs.org/is-alphabetical/-/is-alphabetical-2.0.1.tgz",
+       "integrity": "sha512-FWyyY60MeTNyeSRpkM2Iry0G9hpr7/9kD40mD/cGQEuilcZYS4okz8SN2Q6rLCJ8gbCt6fN+rC+6tMGS99LaxQ==",
+-      "dev": true,
+       "license": "MIT",
+       "funding": {
+         "type": "github",
+@@ -2865,7 +3054,6 @@
+       "version": "2.0.1",
+       "resolved": "https://registry.npmjs.org/is-alphanumerical/-/is-alphanumerical-2.0.1.tgz",
+       "integrity": "sha512-hmbYhX/9MUMF5uh7tOXyK/n0ZvWpad5caBA17GsC6vyuCqaWliRG5K1qS9inmUhEMaOBIW7/whAnSwveW/LtZw==",
+-      "dev": true,
+       "license": "MIT",
+       "dependencies": {
+         "is-alphabetical": "^2.0.0",
+@@ -2880,7 +3068,6 @@
+       "version": "2.0.1",
+       "resolved": "https://registry.npmjs.org/is-decimal/-/is-decimal-2.0.1.tgz",
+       "integrity": "sha512-AAB9hiomQs5DXWcRB1rqsxGUstbRroFOPPVAomNk/3XHR5JyEZChOyTWe2oayKnsSsr/kcGqF+z6yuH6HHpN0A==",
+-      "dev": true,
+       "license": "MIT",
+       "funding": {
+         "type": "github",
+@@ -2910,6 +3097,16 @@
+         "node": ">=0.10.0"
+       }
+     },
++    "node_modules/is-hexadecimal": {
++      "version": "2.0.1",
++      "resolved": "https://registry.npmjs.org/is-hexadecimal/-/is-hexadecimal-2.0.1.tgz",
++      "integrity": "sha512-DgZQp241c8oO6cA1SbTEWiXeoxV42vlcJxgH+B3hi1AiqqKruZR3ZGF8In3fj4+/y/7rHvlOZLZtgJ/4ttYGZg==",
++      "license": "MIT",
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/wooorm"
++      }
++    },
+     "node_modules/is-node-process": {
+       "version": "1.2.0",
+       "resolved": "https://registry.npmjs.org/is-node-process/-/is-node-process-1.2.0.tgz",
+@@ -2917,6 +3114,18 @@
+       "dev": true,
+       "license": "MIT"
+     },
++    "node_modules/is-plain-obj": {
++      "version": "4.1.0",
++      "resolved": "https://registry.npmjs.org/is-plain-obj/-/is-plain-obj-4.1.0.tgz",
++      "integrity": "sha512-+Pgi+vMuUNkJyExiMBt5IlFoMyKnr5zhJ4Uspz58WOhBF5QoIZkFyNHIbBAtHwzVAgk5RtndVNsDRN61/mmDqg==",
++      "license": "MIT",
++      "engines": {
++        "node": ">=12"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/sindresorhus"
++      }
++    },
+     "node_modules/is-potential-custom-element-name": {
+       "version": "1.0.1",
+       "resolved": "https://registry.npmjs.org/is-potential-custom-element-name/-/is-potential-custom-element-name-1.0.1.tgz",
+@@ -3338,6 +3547,16 @@
+         "url": "https://github.com/sponsors/sindresorhus"
+       }
+     },
++    "node_modules/longest-streak": {
++      "version": "3.1.0",
++      "resolved": "https://registry.npmjs.org/longest-streak/-/longest-streak-3.1.0.tgz",
++      "integrity": "sha512-9Ri+o0JYgehTaVBBDoMqIl8GXtbWg711O3srftcHhZ0dqnETqLaoIK0x17fUw9rFSlK/0NlsKe0Ahhyl5pXE2g==",
++      "license": "MIT",
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/wooorm"
++      }
++    },
+     "node_modules/lru-cache": {
+       "version": "5.1.1",
+       "resolved": "https://registry.npmjs.org/lru-cache/-/lru-cache-5.1.1.tgz",
+@@ -3369,113 +3588,730 @@
+         "@jridgewell/sourcemap-codec": "^1.6.0"
+       }
+     },
+-    "node_modules/min-indent": {
+-      "version": "1.0.1",
+-      "resolved": "https://registry.npmjs.org/min-indent/-/min-indent-1.0.1.tgz",
+-      "integrity": "sha512-I9jwMn07Sy/IwOj3zVkVik2JTvgpaykDZEigL6Rx6N9LbMywwUSMtxET+7lVoDLLd3O3IXwJwvuuns8UB/HeAg==",
+-      "dev": true,
+-      "license": "MIT",
+-      "engines": {
+-        "node": ">=4"
++    "node_modules/mdast-util-from-markdown": {
++      "version": "2.1.0",
++      "resolved": "https://registry.npmjs.org/mdast-util-from-markdown/-/mdast-util-from-markdown-2.1.0.tgz",
++      "integrity": "sha512-KRLgmPaP2H1ul2bpoJkOS+9pAcDAAj9Nu1mqLnh8NLeJG5tlvj42TH80PIGBpROWlRXLk0lDrWNuZCFy/tsB4A==",
++      "license": "MIT",
++      "dependencies": {
++        "@types/mdast": "^4.0.0",
++        "@types/unist": "^3.0.0",
++        "decode-named-character-reference": "^1.0.0",
++        "devlop": "^1.0.0",
++        "mdast-util-to-string": "^4.0.0",
++        "micromark": "^4.0.0",
++        "micromark-util-decode-numeric-character-reference": "^2.0.0",
++        "micromark-util-decode-string": "^2.0.0",
++        "micromark-util-normalize-identifier": "^2.0.0",
++        "micromark-util-symbol": "^2.0.0",
++        "micromark-util-types": "^2.0.0",
++        "unist-util-stringify-position": "^4.0.0"
++      },
++      "funding": {
++        "type": "opencollective",
++        "url": "https://opencollective.com/unified"
+       }
+     },
+-    "node_modules/minimatch": {
+-      "version": "11.0.20",
+-      "resolved": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.20.tgz",
+-      "integrity": "sha512-X7fy4MvfXcAfczUoo+PJm3HGgJQW6AeDXTjrfTSj3CQe7kWrSP34FataWix0jI5+nyhWFoLtnP9nuyKWjpOqhw==",
+-      "dev": true,
+-      "license": "BlueOak-1.0.0",
++    "node_modules/mdast-util-mdx-expression": {
++      "version": "2.0.1",
++      "resolved": "https://registry.npmjs.org/mdast-util-mdx-expression/-/mdast-util-mdx-expression-2.0.1.tgz",
++      "integrity": "sha512-J6f+9hUp+ldTZqKRSg7Vw5V6MqjATc+3E4gf3CFNcuZNWD8XdyI6zQ8GqH7f8169MM6P7hMBRDVGnn7oHB9kXQ==",
++      "license": "MIT",
+       "dependencies": {
+-        "@isaacs/nonrecursive-glob-match": "^1.1.8",
+-        "brace-expansion": "^5.0.12"
+-      },
+-      "engines": {
+-        "node": "20 || >=22"
++        "@types/estree-jsx": "^1.0.0",
++        "@types/hast": "^3.0.0",
++        "@types/mdast": "^4.0.0",
++        "devlop": "^1.0.0",
++        "mdast-util-from-markdown": "^2.0.0",
++        "mdast-util-to-markdown": "^2.0.0"
+       },
+       "funding": {
+-        "url": "https://github.com/sponsors/isaacs"
++        "type": "opencollective",
++        "url": "https://opencollective.com/unified"
+       }
+     },
+-    "node_modules/ms": {
+-      "version": "2.1.3",
+-      "resolved": "https://registry.npmjs.org/ms/-/ms-2.1.3.tgz",
+-      "integrity": "sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==",
+-      "dev": true,
+-      "license": "MIT"
+-    },
+-    "node_modules/msw": {
+-      "version": "3.0.13",
+-      "resolved": "https://registry.npmjs.org/msw/-/msw-3.0.13.tgz",
+-      "integrity": "sha512-rMARzZsQELLtLgNggSVNUsxDoqnjtyU+1pLqPUwSEIzbFhOsNYexXggQIAaT1Syro9RkBW3he9XJSooQAMC3zA==",
+-      "dev": true,
++    "node_modules/mdast-util-mdx-jsx": {
++      "version": "3.2.2",
++      "resolved": "https://registry.npmjs.org/mdast-util-mdx-jsx/-/mdast-util-mdx-jsx-3.2.2.tgz",
++      "integrity": "sha512-/0FHaZMv2fSjIL3z/NYmXnQTSdzYyamPpI1BXpSCngTUqpSvMNIlERa26ABz+Z6UFQbrh3I5Yhzp448WZsPfMA==",
+       "license": "MIT",
+       "dependencies": {
+-        "@inquirer/confirm": "^6.4.1",
+-        "@msw/url": "^0.1.3",
+-        "@mswjs/interceptors": "^0.45.15",
+-        "cookie": "^2.0.2",
+-        "headers-polyfill": "^5.0.1",
+-        "is-node-process": "^1.2.0",
+-        "outvariant": "^1.4.3",
+-        "rettime": "^0.11.13",
+-        "tough-cookie": "^6.1.0",
+-        "type-fest": "^5.5.0",
+-        "until-async": "^3.0.3",
+-        "yargs": "^18.2.0"
+-      },
+-      "bin": {
+-        "msw": "cli/index.js"
+-      },
+-      "engines": {
+-        "node": ">=22.12.0"
++        "@types/estree-jsx": "^1.0.0",
++        "@types/hast": "^3.0.0",
++        "@types/mdast": "^4.0.0",
++        "@types/unist": "^3.0.0",
++        "ccount": "^2.0.0",
++        "devlop": "^1.1.0",
++        "mdast-util-from-markdown": "^2.0.0",
++        "mdast-util-to-markdown": "^2.0.0",
++        "parse-entities": "^4.0.0",
++        "stringify-entities": "^4.0.0",
++        "unist-util-stringify-position": "^4.0.0",
++        "vfile-message": "^4.0.0"
+       },
+       "funding": {
+-        "url": "https://github.com/sponsors/mswjs"
+-      },
+-      "peerDependencies": {
+-        "graphql": ">=16",
+-        "typescript": ">=5.9.x",
+-        "vite": ">=6"
++        "type": "opencollective",
++        "url": "https://opencollective.com/unified"
++      }
++    },
++    "node_modules/mdast-util-mdxjs-esm": {
++      "version": "2.0.1",
++      "resolved": "https://registry.npmjs.org/mdast-util-mdxjs-esm/-/mdast-util-mdxjs-esm-2.0.1.tgz",
++      "integrity": "sha512-EcmOpxsZ96CvlP03NghtH1EsLtr0n9Tm4lPUJUBccV9RwUOneqSycg19n5HGzCf+10LozMRSObtVr3ee1WoHtg==",
++      "license": "MIT",
++      "dependencies": {
++        "@types/estree-jsx": "^1.0.0",
++        "@types/hast": "^3.0.0",
++        "@types/mdast": "^4.0.0",
++        "devlop": "^1.0.0",
++        "mdast-util-from-markdown": "^2.0.0",
++        "mdast-util-to-markdown": "^2.0.0"
+       },
+-      "peerDependenciesMeta": {
+-        "graphql": {
+-          "optional": true
+-        },
+-        "typescript": {
+-          "optional": true
+-        },
+-        "vite": {
+-          "optional": true
+-        }
++      "funding": {
++        "type": "opencollective",
++        "url": "https://opencollective.com/unified"
+       }
+     },
+-    "node_modules/mute-stream": {
+-      "version": "3.0.0",
+-      "resolved": "https://registry.npmjs.org/mute-stream/-/mute-stream-3.0.0.tgz",
+-      "integrity": "sha512-dkEJPVvun4FryqBmZ5KhDo0K9iDXAwn08tMLDinNdRBNPcYEDiWYysLcc6k3mjTMlbP9KyylvRpd4wFtwrT9rw==",
+-      "dev": true,
+-      "license": "ISC",
+-      "engines": {
+-        "node": "^20.17.0 || >=22.9.0"
++    "node_modules/mdast-util-phrasing": {
++      "version": "4.1.0",
++      "resolved": "https://registry.npmjs.org/mdast-util-phrasing/-/mdast-util-phrasing-4.1.0.tgz",
++      "integrity": "sha512-TqICwyvJJpBwvGAMZjj4J2n0X8QWp21b9l0o7eXyVJ25YNWYbJDVIyD1bZXE6WtV6RmKJVYmQAKWa0zWOABz2w==",
++      "license": "MIT",
++      "dependencies": {
++        "@types/mdast": "^4.0.0",
++        "unist-util-is": "^6.0.0"
++      },
++      "funding": {
++        "type": "opencollective",
++        "url": "https://opencollective.com/unified"
+       }
+     },
+-    "node_modules/nanoid": {
+-      "version": "3.3.20",
+-      "resolved": "https://registry.npmjs.org/nanoid/-/nanoid-3.3.20.tgz",
+-      "integrity": "sha512-uKdg2G3GNCKQn9byYOpxbGqrT2fGO5KRt5J/8b3pok8rT6qxGWF6hxMyJiEYtAf+FVyYuD9hRaDqX5uPFYJ4ZQ==",
+-      "dev": true,
+-      "funding": [
+-        {
+-          "type": "github",
+-          "url": "https://github.com/sponsors/ai"
+-        }
+-      ],
++    "node_modules/mdast-util-to-hast": {
++      "version": "13.2.2",
++      "resolved": "https://registry.npmjs.org/mdast-util-to-hast/-/mdast-util-to-hast-13.2.2.tgz",
++      "integrity": "sha512-l2pnmOuqs+SGLVpTVXnRLQu5v1AzvDe181404fbXzzqObVxrAnnVxapAP27pUwzLBL/ABIkgUhGlPVU7QSvIFg==",
+       "license": "MIT",
+-      "bin": {
+-        "nanoid": "bin/nanoid.cjs"
++      "dependencies": {
++        "@types/hast": "^3.0.0",
++        "@types/mdast": "^4.0.0",
++        "@ungap/structured-clone": "^1.0.0",
++        "devlop": "^1.0.0",
++        "micromark-util-sanitize-uri": "^2.0.0",
++        "trim-lines": "^3.0.0",
++        "unist-util-position": "^5.0.0",
++        "unist-util-visit": "^5.0.0",
++        "vfile": "^6.0.0"
+       },
+-      "engines": {
+-        "node": "^10 || ^12 || ^13.7 || ^14 || >=15.0.1"
++      "funding": {
++        "type": "opencollective",
++        "url": "https://opencollective.com/unified"
++      }
++    },
++    "node_modules/mdast-util-to-markdown": {
++      "version": "2.2.6",
++      "resolved": "https://registry.npmjs.org/mdast-util-to-markdown/-/mdast-util-to-markdown-2.2.6.tgz",
++      "integrity": "sha512-GDbyC4afP2aT/HEji0xCZw2EC3rx38tYMXPPM9nMPEVd9VF1876GjqxxIgne6IwrmywDRbMv4p1+uBNrmmAROA==",
++      "license": "MIT",
++      "dependencies": {
++        "@types/mdast": "^4.0.0",
++        "@types/unist": "^3.0.0",
++        "longest-streak": "^3.0.0",
++        "mdast-util-phrasing": "^4.0.0",
++        "mdast-util-to-string": "^4.0.0",
++        "micromark-util-character": "^2.0.0",
++        "micromark-util-classify-character": "^2.0.0",
++        "micromark-util-decode-string": "^2.0.0",
++        "micromark-util-html-tag-name": "^2.0.0",
++        "unist-util-visit": "^5.0.0",
++        "zwitch": "^2.0.0"
++      },
++      "funding": {
++        "type": "opencollective",
++        "url": "https://opencollective.com/unified"
++      }
++    },
++    "node_modules/mdast-util-to-string": {
++      "version": "4.0.0",
++      "resolved": "https://registry.npmjs.org/mdast-util-to-string/-/mdast-util-to-string-4.0.0.tgz",
++      "integrity": "sha512-0H44vDimn51F0YwvxSJSm0eCDOJTRlmN0R1yBh4HLj9wiV1Dn0QoXGbvFAWj2hSItVTlCmBF1hqKlIyUBVFLPg==",
++      "license": "MIT",
++      "dependencies": {
++        "@types/mdast": "^4.0.0"
++      },
++      "funding": {
++        "type": "opencollective",
++        "url": "https://opencollective.com/unified"
++      }
++    },
++    "node_modules/micromark": {
++      "version": "4.0.3",
++      "resolved": "https://registry.npmjs.org/micromark/-/micromark-4.0.3.tgz",
++      "integrity": "sha512-oGYfQzHSG5dOMovQcJ3fyTmZlWAWpi0XA0sJwJs+i6OT88o1+Jtw/8z0CmdowSLxGhhFK89rQ/oXph/wN02PNw==",
++      "funding": [
++        {
++          "type": "GitHub Sponsors",
++          "url": "https://github.com/sponsors/unifiedjs"
++        },
++        {
++          "type": "OpenCollective",
++          "url": "https://opencollective.com/unified"
++        }
++      ],
++      "license": "MIT",
++      "dependencies": {
++        "@types/debug": "^4.0.0",
++        "debug": "^4.0.0",
++        "decode-named-character-reference": "^1.0.0",
++        "devlop": "^1.0.0",
++        "micromark-core-commonmark": "^2.0.0",
++        "micromark-factory-space": "^2.0.0",
++        "micromark-util-character": "^2.0.0",
++        "micromark-util-chunked": "^2.0.0",
++        "micromark-util-combine-extensions": "^2.0.0",
++        "micromark-util-decode-numeric-character-reference": "^2.0.0",
++        "micromark-util-edit-map": "^1.0.0",
++        "micromark-util-encode": "^2.0.0",
++        "micromark-util-normalize-identifier": "^2.0.0",
++        "micromark-util-resolve-all": "^2.0.0",
++        "micromark-util-sanitize-uri": "^2.0.0",
++        "micromark-util-subtokenize": "^2.0.0",
++        "micromark-util-symbol": "^2.0.0",
++        "micromark-util-types": "^2.0.0"
++      }
++    },
++    "node_modules/micromark-core-commonmark": {
++      "version": "2.0.4",
++      "resolved": "https://registry.npmjs.org/micromark-core-commonmark/-/micromark-core-commonmark-2.0.4.tgz",
++      "integrity": "sha512-wxEeE8v8XVvOrxn1TZj74qYhAtTQsSqufHVS3uNVyT1MupXxhyaHk8/9xDNPh9BmL77QNDgWTkZ3RsYHB2ry7w==",
++      "funding": [
++        {
++          "type": "GitHub Sponsors",
++          "url": "https://github.com/sponsors/unifiedjs"
++        },
++        {
++          "type": "OpenCollective",
++          "url": "https://opencollective.com/unified"
++        }
++      ],
++      "license": "MIT",
++      "dependencies": {
++        "decode-named-character-reference": "^1.0.0",
++        "devlop": "^1.0.0",
++        "micromark-factory-destination": "^2.0.0",
++        "micromark-factory-label": "^2.0.0",
++        "micromark-factory-space": "^2.1.0",
++        "micromark-factory-title": "^2.0.0",
++        "micromark-factory-whitespace": "^2.0.0",
++        "micromark-util-character": "^2.0.0",
++        "micromark-util-chunked": "^2.0.0",
++        "micromark-util-classify-character": "^2.0.0",
++        "micromark-util-edit-map": "^1.0.0",
++        "micromark-util-html-tag-name": "^2.0.0",
++        "micromark-util-normalize-identifier": "^2.0.0",
++        "micromark-util-resolve-all": "^2.0.0",
++        "micromark-util-subtokenize": "^2.0.0",
++        "micromark-util-symbol": "^2.0.0",
++        "micromark-util-types": "^2.0.3"
++      }
++    },
++    "node_modules/micromark-factory-destination": {
++      "version": "2.0.1",
++      "resolved": "https://registry.npmjs.org/micromark-factory-destination/-/micromark-factory-destination-2.0.1.tgz",
++      "integrity": "sha512-Xe6rDdJlkmbFRExpTOmRj9N3MaWmbAgdpSrBQvCFqhezUn4AHqJHbaEnfbVYYiexVSs//tqOdY/DxhjdCiJnIA==",
++      "funding": [
++        {
++          "type": "GitHub Sponsors",
++          "url": "https://github.com/sponsors/unifiedjs"
++        },
++        {
++          "type": "OpenCollective",
++          "url": "https://opencollective.com/unified"
++        }
++      ],
++      "license": "MIT",
++      "dependencies": {
++        "micromark-util-character": "^2.0.0",
++        "micromark-util-symbol": "^2.0.0",
++        "micromark-util-types": "^2.0.0"
++      }
++    },
++    "node_modules/micromark-factory-label": {
++      "version": "2.0.1",
++      "resolved": "https://registry.npmjs.org/micromark-factory-label/-/micromark-factory-label-2.0.1.tgz",
++      "integrity": "sha512-VFMekyQExqIW7xIChcXn4ok29YE3rnuyveW3wZQWWqF4Nv9Wk5rgJ99KzPvHjkmPXF93FXIbBp6YdW3t71/7Vg==",
++      "funding": [
++        {
++          "type": "GitHub Sponsors",
++          "url": "https://github.com/sponsors/unifiedjs"
++        },
++        {
++          "type": "OpenCollective",
++          "url": "https://opencollective.com/unified"
++        }
++      ],
++      "license": "MIT",
++      "dependencies": {
++        "devlop": "^1.0.0",
++        "micromark-util-character": "^2.0.0",
++        "micromark-util-symbol": "^2.0.0",
++        "micromark-util-types": "^2.0.0"
++      }
++    },
++    "node_modules/micromark-factory-space": {
++      "version": "2.1.0",
++      "resolved": "https://registry.npmjs.org/micromark-factory-space/-/micromark-factory-space-2.1.0.tgz",
++      "integrity": "sha512-fS8hnLIjnjvdQIj39Geug8wWsR0HrYZ43KShKxNfwT7t2LOHo/LbWZEzEaSOjwtjdCsjoE6syHhonEzW0zv0+Q==",
++      "funding": [
++        {
++          "type": "GitHub Sponsors",
++          "url": "https://github.com/sponsors/unifiedjs"
++        },
++        {
++          "type": "OpenCollective",
++          "url": "https://opencollective.com/unified"
++        }
++      ],
++      "license": "MIT",
++      "dependencies": {
++        "micromark-util-character": "^2.0.0",
++        "micromark-util-types": "^2.0.0"
++      }
++    },
++    "node_modules/micromark-factory-title": {
++      "version": "2.0.1",
++      "resolved": "https://registry.npmjs.org/micromark-factory-title/-/micromark-factory-title-2.0.1.tgz",
++      "integrity": "sha512-5bZ+3CjhAd9eChYTHsjy6TGxpOFSKgKKJPJxr293jTbfry2KDoWkhBb6TcPVB4NmzaPhMs1Frm9AZH7OD4Cjzw==",
++      "funding": [
++        {
++          "type": "GitHub Sponsors",
++          "url": "https://github.com/sponsors/unifiedjs"
++        },
++        {
++          "type": "OpenCollective",
++          "url": "https://opencollective.com/unified"
++        }
++      ],
++      "license": "MIT",
++      "dependencies": {
++        "micromark-factory-space": "^2.0.0",
++        "micromark-util-character": "^2.0.0",
++        "micromark-util-symbol": "^2.0.0",
++        "micromark-util-types": "^2.0.0"
++      }
++    },
++    "node_modules/micromark-factory-whitespace": {
++      "version": "2.0.1",
++      "resolved": "https://registry.npmjs.org/micromark-factory-whitespace/-/micromark-factory-whitespace-2.0.1.tgz",
++      "integrity": "sha512-Ob0nuZ3PKt/n0hORHyvoD9uZhr+Za8sFoP+OnMcnWK5lngSzALgQYKMr9RJVOWLqQYuyn6ulqGWSXdwf6F80lQ==",
++      "funding": [
++        {
++          "type": "GitHub Sponsors",
++          "url": "https://github.com/sponsors/unifiedjs"
++        },
++        {
++          "type": "OpenCollective",
++          "url": "https://opencollective.com/unified"
++        }
++      ],
++      "license": "MIT",
++      "dependencies": {
++        "micromark-factory-space": "^2.0.0",
++        "micromark-util-character": "^2.0.0",
++        "micromark-util-symbol": "^2.0.0",
++        "micromark-util-types": "^2.0.0"
++      }
++    },
++    "node_modules/micromark-util-character": {
++      "version": "2.1.1",
++      "resolved": "https://registry.npmjs.org/micromark-util-character/-/micromark-util-character-2.1.1.tgz",
++      "integrity": "sha512-wv8tdUTJ3thSFFFJKtpYKOYiGP2+v96Hvk4Tu8KpCAsTMs6yi+nVmGh1syvSCsaxz45J6Jbw+9DD6g97+NV67Q==",
++      "funding": [
++        {
++          "type": "GitHub Sponsors",
++          "url": "https://github.com/sponsors/unifiedjs"
++        },
++        {
++          "type": "OpenCollective",
++          "url": "https://opencollective.com/unified"
++        }
++      ],
++      "license": "MIT",
++      "dependencies": {
++        "micromark-util-symbol": "^2.0.0",
++        "micromark-util-types": "^2.0.0"
++      }
++    },
++    "node_modules/micromark-util-chunked": {
++      "version": "2.0.1",
++      "resolved": "https://registry.npmjs.org/micromark-util-chunked/-/micromark-util-chunked-2.0.1.tgz",
++      "integrity": "sha512-QUNFEOPELfmvv+4xiNg2sRYeS/P84pTW0TCgP5zc9FpXetHY0ab7SxKyAQCNCc1eK0459uoLI1y5oO5Vc1dbhA==",
++      "funding": [
++        {
++          "type": "GitHub Sponsors",
++          "url": "https://github.com/sponsors/unifiedjs"
++        },
++        {
++          "type": "OpenCollective",
++          "url": "https://opencollective.com/unified"
++        }
++      ],
++      "license": "MIT",
++      "dependencies": {
++        "micromark-util-symbol": "^2.0.0"
++      }
++    },
++    "node_modules/micromark-util-classify-character": {
++      "version": "2.0.1",
++      "resolved": "https://registry.npmjs.org/micromark-util-classify-character/-/micromark-util-classify-character-2.0.1.tgz",
++      "integrity": "sha512-K0kHzM6afW/MbeWYWLjoHQv1sgg2Q9EccHEDzSkxiP/EaagNzCm7T/WMKZ3rjMbvIpvBiZgwR3dKMygtA4mG1Q==",
++      "funding": [
++        {
++          "type": "GitHub Sponsors",
++          "url": "https://github.com/sponsors/unifiedjs"
++        },
++        {
++          "type": "OpenCollective",
++          "url": "https://opencollective.com/unified"
++        }
++      ],
++      "license": "MIT",
++      "dependencies": {
++        "micromark-util-character": "^2.0.0",
++        "micromark-util-symbol": "^2.0.0",
++        "micromark-util-types": "^2.0.0"
++      }
++    },
++    "node_modules/micromark-util-combine-extensions": {
++      "version": "2.0.1",
++      "resolved": "https://registry.npmjs.org/micromark-util-combine-extensions/-/micromark-util-combine-extensions-2.0.1.tgz",
++      "integrity": "sha512-OnAnH8Ujmy59JcyZw8JSbK9cGpdVY44NKgSM7E9Eh7DiLS2E9RNQf0dONaGDzEG9yjEl5hcqeIsj4hfRkLH/Bg==",
++      "funding": [
++        {
++          "type": "GitHub Sponsors",
++          "url": "https://github.com/sponsors/unifiedjs"
++        },
++        {
++          "type": "OpenCollective",
++          "url": "https://opencollective.com/unified"
++        }
++      ],
++      "license": "MIT",
++      "dependencies": {
++        "micromark-util-chunked": "^2.0.0",
++        "micromark-util-types": "^2.0.0"
++      }
++    },
++    "node_modules/micromark-util-decode-numeric-character-reference": {
++      "version": "2.0.2",
++      "resolved": "https://registry.npmjs.org/micromark-util-decode-numeric-character-reference/-/micromark-util-decode-numeric-character-reference-2.0.2.tgz",
++      "integrity": "sha512-ccUbYk6CwVdkmCQMyr64dXz42EfHGkPQlBj5p7YVGzq8I7CtjXZJrubAYezf7Rp+bjPseiROqe7G6foFd+lEuw==",
++      "funding": [
++        {
++          "type": "GitHub Sponsors",
++          "url": "https://github.com/sponsors/unifiedjs"
++        },
++        {
++          "type": "OpenCollective",
++          "url": "https://opencollective.com/unified"
++        }
++      ],
++      "license": "MIT",
++      "dependencies": {
++        "micromark-util-symbol": "^2.0.0"
++      }
++    },
++    "node_modules/micromark-util-decode-string": {
++      "version": "2.0.1",
++      "resolved": "https://registry.npmjs.org/micromark-util-decode-string/-/micromark-util-decode-string-2.0.1.tgz",
++      "integrity": "sha512-nDV/77Fj6eH1ynwscYTOsbK7rR//Uj0bZXBwJZRfaLEJ1iGBR6kIfNmlNqaqJf649EP0F3NWNdeJi03elllNUQ==",
++      "funding": [
++        {
++          "type": "GitHub Sponsors",
++          "url": "https://github.com/sponsors/unifiedjs"
++        },
++        {
++          "type": "OpenCollective",
++          "url": "https://opencollective.com/unified"
++        }
++      ],
++      "license": "MIT",
++      "dependencies": {
++        "decode-named-character-reference": "^1.0.0",
++        "micromark-util-character": "^2.0.0",
++        "micromark-util-decode-numeric-character-reference": "^2.0.0",
++        "micromark-util-symbol": "^2.0.0"
++      }
++    },
++    "node_modules/micromark-util-edit-map": {
++      "version": "1.0.0",
++      "resolved": "https://registry.npmjs.org/micromark-util-edit-map/-/micromark-util-edit-map-1.0.0.tgz",
++      "integrity": "sha512-Pa2ljlsEL6sVwFaYeyrOLSYbQt73JvGbPOYFq+9AElXiSnfI5Q4465RRZ1sHv7lDjDOnGRDDaqPXqClqWK/q1Q==",
++      "funding": [
++        {
++          "type": "GitHub Sponsors",
++          "url": "https://github.com/sponsors/unifiedjs"
++        },
++        {
++          "type": "OpenCollective",
++          "url": "https://opencollective.com/unified"
++        }
++      ],
++      "license": "MIT",
++      "dependencies": {
++        "micromark-util-types": "^2.0.0"
++      }
++    },
++    "node_modules/micromark-util-encode": {
++      "version": "2.0.1",
++      "resolved": "https://registry.npmjs.org/micromark-util-encode/-/micromark-util-encode-2.0.1.tgz",
++      "integrity": "sha512-c3cVx2y4KqUnwopcO9b/SCdo2O67LwJJ/UyqGfbigahfegL9myoEFoDYZgkT7f36T0bLrM9hZTAaAyH+PCAXjw==",
++      "funding": [
++        {
++          "type": "GitHub Sponsors",
++          "url": "https://github.com/sponsors/unifiedjs"
++        },
++        {
++          "type": "OpenCollective",
++          "url": "https://opencollective.com/unified"
++        }
++      ],
++      "license": "MIT"
++    },
++    "node_modules/micromark-util-html-tag-name": {
++      "version": "2.0.1",
++      "resolved": "https://registry.npmjs.org/micromark-util-html-tag-name/-/micromark-util-html-tag-name-2.0.1.tgz",
++      "integrity": "sha512-2cNEiYDhCWKI+Gs9T0Tiysk136SnR13hhO8yW6BGNyhOC4qYFnwF1nKfD3HFAIXA5c45RrIG1ub11GiXeYd1xA==",
++      "funding": [
++        {
++          "type": "GitHub Sponsors",
++          "url": "https://github.com/sponsors/unifiedjs"
++        },
++        {
++          "type": "OpenCollective",
++          "url": "https://opencollective.com/unified"
++        }
++      ],
++      "license": "MIT"
++    },
++    "node_modules/micromark-util-normalize-identifier": {
++      "version": "2.0.1",
++      "resolved": "https://registry.npmjs.org/micromark-util-normalize-identifier/-/micromark-util-normalize-identifier-2.0.1.tgz",
++      "integrity": "sha512-sxPqmo70LyARJs0w2UclACPUUEqltCkJ6PhKdMIDuJ3gSf/Q+/GIe3WKl0Ijb/GyH9lOpUkRAO2wp0GVkLvS9Q==",
++      "funding": [
++        {
++          "type": "GitHub Sponsors",
++          "url": "https://github.com/sponsors/unifiedjs"
++        },
++        {
++          "type": "OpenCollective",
++          "url": "https://opencollective.com/unified"
++        }
++      ],
++      "license": "MIT",
++      "dependencies": {
++        "micromark-util-symbol": "^2.0.0"
++      }
++    },
++    "node_modules/micromark-util-resolve-all": {
++      "version": "2.0.1",
++      "resolved": "https://registry.npmjs.org/micromark-util-resolve-all/-/micromark-util-resolve-all-2.0.1.tgz",
++      "integrity": "sha512-VdQyxFWFT2/FGJgwQnJYbe1jjQoNTS4RjglmSjTUlpUMa95Htx9NHeYW4rGDJzbjvCsl9eLjMQwGeElsqmzcHg==",
++      "funding": [
++        {
++          "type": "GitHub Sponsors",
++          "url": "https://github.com/sponsors/unifiedjs"
++        },
++        {
++          "type": "OpenCollective",
++          "url": "https://opencollective.com/unified"
++        }
++      ],
++      "license": "MIT",
++      "dependencies": {
++        "micromark-util-types": "^2.0.0"
++      }
++    },
++    "node_modules/micromark-util-sanitize-uri": {
++      "version": "2.0.1",
++      "resolved": "https://registry.npmjs.org/micromark-util-sanitize-uri/-/micromark-util-sanitize-uri-2.0.1.tgz",
++      "integrity": "sha512-9N9IomZ/YuGGZZmQec1MbgxtlgougxTodVwDzzEouPKo3qFWvymFHWcnDi2vzV1ff6kas9ucW+o3yzJK9YB1AQ==",
++      "funding": [
++        {
++          "type": "GitHub Sponsors",
++          "url": "https://github.com/sponsors/unifiedjs"
++        },
++        {
++          "type": "OpenCollective",
++          "url": "https://opencollective.com/unified"
++        }
++      ],
++      "license": "MIT",
++      "dependencies": {
++        "micromark-util-character": "^2.0.0",
++        "micromark-util-encode": "^2.0.0",
++        "micromark-util-symbol": "^2.0.0"
++      }
++    },
++    "node_modules/micromark-util-subtokenize": {
++      "version": "2.1.0",
++      "resolved": "https://registry.npmjs.org/micromark-util-subtokenize/-/micromark-util-subtokenize-2.1.0.tgz",
++      "integrity": "sha512-XQLu552iSctvnEcgXw6+Sx75GflAPNED1qx7eBJ+wydBb2KCbRZe+NwvIEEMM83uml1+2WSXpBAcp9IUCgCYWA==",
++      "funding": [
++        {
++          "type": "GitHub Sponsors",
++          "url": "https://github.com/sponsors/unifiedjs"
++        },
++        {
++          "type": "OpenCollective",
++          "url": "https://opencollective.com/unified"
++        }
++      ],
++      "license": "MIT",
++      "dependencies": {
++        "devlop": "^1.0.0",
++        "micromark-util-chunked": "^2.0.0",
++        "micromark-util-symbol": "^2.0.0",
++        "micromark-util-types": "^2.0.0"
++      }
++    },
++    "node_modules/micromark-util-symbol": {
++      "version": "2.0.1",
++      "resolved": "https://registry.npmjs.org/micromark-util-symbol/-/micromark-util-symbol-2.0.1.tgz",
++      "integrity": "sha512-vs5t8Apaud9N28kgCrRUdEed4UJ+wWNvicHLPxCa9ENlYuAY31M0ETy5y1vA33YoNPDFTghEbnh6efaE8h4x0Q==",
++      "funding": [
++        {
++          "type": "GitHub Sponsors",
++          "url": "https://github.com/sponsors/unifiedjs"
++        },
++        {
++          "type": "OpenCollective",
++          "url": "https://opencollective.com/unified"
++        }
++      ],
++      "license": "MIT"
++    },
++    "node_modules/micromark-util-types": {
++      "version": "2.0.3",
++      "resolved": "https://registry.npmjs.org/micromark-util-types/-/micromark-util-types-2.0.3.tgz",
++      "integrity": "sha512-oxB2Ik03hI0gv+VNn9tnh1t1YEe9MDPptViAEgfdf3YQHsn0pzGTgCdlSCJXcwhqm8phaEuM7zeEu3QQzVBrPg==",
++      "funding": [
++        {
++          "type": "GitHub Sponsors",
++          "url": "https://github.com/sponsors/unifiedjs"
++        },
++        {
++          "type": "OpenCollective",
++          "url": "https://opencollective.com/unified"
++        }
++      ],
++      "license": "MIT"
++    },
++    "node_modules/min-indent": {
++      "version": "1.0.1",
++      "resolved": "https://registry.npmjs.org/min-indent/-/min-indent-1.0.1.tgz",
++      "integrity": "sha512-I9jwMn07Sy/IwOj3zVkVik2JTvgpaykDZEigL6Rx6N9LbMywwUSMtxET+7lVoDLLd3O3IXwJwvuuns8UB/HeAg==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=4"
++      }
++    },
++    "node_modules/minimatch": {
++      "version": "11.0.20",
++      "resolved": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.20.tgz",
++      "integrity": "sha512-X7fy4MvfXcAfczUoo+PJm3HGgJQW6AeDXTjrfTSj3CQe7kWrSP34FataWix0jI5+nyhWFoLtnP9nuyKWjpOqhw==",
++      "dev": true,
++      "license": "BlueOak-1.0.0",
++      "dependencies": {
++        "@isaacs/nonrecursive-glob-match": "^1.1.8",
++        "brace-expansion": "^5.0.12"
++      },
++      "engines": {
++        "node": "20 || >=22"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/isaacs"
++      }
++    },
++    "node_modules/ms": {
++      "version": "2.1.3",
++      "resolved": "https://registry.npmjs.org/ms/-/ms-2.1.3.tgz",
++      "integrity": "sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==",
++      "license": "MIT"
++    },
++    "node_modules/msw": {
++      "version": "3.0.13",
++      "resolved": "https://registry.npmjs.org/msw/-/msw-3.0.13.tgz",
++      "integrity": "sha512-rMARzZsQELLtLgNggSVNUsxDoqnjtyU+1pLqPUwSEIzbFhOsNYexXggQIAaT1Syro9RkBW3he9XJSooQAMC3zA==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "@inquirer/confirm": "^6.4.1",
++        "@msw/url": "^0.1.3",
++        "@mswjs/interceptors": "^0.45.15",
++        "cookie": "^2.0.2",
++        "headers-polyfill": "^5.0.1",
++        "is-node-process": "^1.2.0",
++        "outvariant": "^1.4.3",
++        "rettime": "^0.11.13",
++        "tough-cookie": "^6.1.0",
++        "type-fest": "^5.5.0",
++        "until-async": "^3.0.3",
++        "yargs": "^18.2.0"
++      },
++      "bin": {
++        "msw": "cli/index.js"
++      },
++      "engines": {
++        "node": ">=22.12.0"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/mswjs"
++      },
++      "peerDependencies": {
++        "graphql": ">=16",
++        "typescript": ">=5.9.x",
++        "vite": ">=6"
++      },
++      "peerDependenciesMeta": {
++        "graphql": {
++          "optional": true
++        },
++        "typescript": {
++          "optional": true
++        },
++        "vite": {
++          "optional": true
++        }
++      }
++    },
++    "node_modules/mute-stream": {
++      "version": "3.0.0",
++      "resolved": "https://registry.npmjs.org/mute-stream/-/mute-stream-3.0.0.tgz",
++      "integrity": "sha512-dkEJPVvun4FryqBmZ5KhDo0K9iDXAwn08tMLDinNdRBNPcYEDiWYysLcc6k3mjTMlbP9KyylvRpd4wFtwrT9rw==",
++      "dev": true,
++      "license": "ISC",
++      "engines": {
++        "node": "^20.17.0 || >=22.9.0"
++      }
++    },
++    "node_modules/nanoid": {
++      "version": "3.3.20",
++      "resolved": "https://registry.npmjs.org/nanoid/-/nanoid-3.3.20.tgz",
++      "integrity": "sha512-uKdg2G3GNCKQn9byYOpxbGqrT2fGO5KRt5J/8b3pok8rT6qxGWF6hxMyJiEYtAf+FVyYuD9hRaDqX5uPFYJ4ZQ==",
++      "dev": true,
++      "funding": [
++        {
++          "type": "github",
++          "url": "https://github.com/sponsors/ai"
++        }
++      ],
++      "license": "MIT",
++      "bin": {
++        "nanoid": "bin/nanoid.cjs"
++      },
++      "engines": {
++        "node": "^10 || ^12 || ^13.7 || ^14 || >=15.0.1"
+       }
+     },
+     "node_modules/napi-windows-process-start-time": {
+@@ -3584,6 +4420,31 @@
+         "url": "https://github.com/sponsors/sindresorhus"
+       }
+     },
++    "node_modules/parse-entities": {
++      "version": "4.0.2",
++      "resolved": "https://registry.npmjs.org/parse-entities/-/parse-entities-4.0.2.tgz",
++      "integrity": "sha512-GG2AQYWoLgL877gQIKeRPGO1xF9+eG1ujIb5soS5gPvLQ1y2o8FL90w2QWNdf9I361Mpp7726c+lj3U0qK1uGw==",
++      "license": "MIT",
++      "dependencies": {
++        "@types/unist": "^2.0.0",
++        "character-entities-legacy": "^3.0.0",
++        "character-reference-invalid": "^2.0.0",
++        "decode-named-character-reference": "^1.0.0",
++        "is-alphanumerical": "^2.0.0",
++        "is-decimal": "^2.0.0",
++        "is-hexadecimal": "^2.0.0"
++      },
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/wooorm"
++      }
++    },
++    "node_modules/parse-entities/node_modules/@types/unist": {
++      "version": "2.0.11",
++      "resolved": "https://registry.npmjs.org/@types/unist/-/unist-2.0.11.tgz",
++      "integrity": "sha512-CmBKiL6NNo/OqgmMn95Fk9Whlp2mtvIv+KNpQKN2F4SjvrEesubTRWGYSg+BnWZOnlCaSTU1sMpsBOzgbYhnsA==",
++      "license": "MIT"
++    },
+     "node_modules/parse5": {
+       "version": "8.1.1",
+       "resolved": "https://registry.npmjs.org/parse5/-/parse5-8.1.1.tgz",
+@@ -3705,6 +4566,16 @@
+         "node": "^10.13.0 || ^12.13.0 || ^14.15.0 || >=15.0.0"
+       }
+     },
++    "node_modules/property-information": {
++      "version": "7.2.0",
++      "resolved": "https://registry.npmjs.org/property-information/-/property-information-7.2.0.tgz",
++      "integrity": "sha512-IAtzIB6sUiWaJYrX9smp3V46pBGbBeLFRGdh25kg1334VcBlD8HzhPeNIWQH9zhGmo2itIe25EHt9dQP7G5hmg==",
++      "license": "MIT",
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/wooorm"
++      }
++    },
+     "node_modules/punycode": {
+       "version": "2.3.1",
+       "resolved": "https://registry.npmjs.org/punycode/-/punycode-2.3.1.tgz",
+@@ -3757,6 +4628,33 @@
+       "license": "MIT",
+       "peer": true
+     },
++    "node_modules/react-markdown": {
++      "version": "10.1.0",
++      "resolved": "https://registry.npmjs.org/react-markdown/-/react-markdown-10.1.0.tgz",
++      "integrity": "sha512-qKxVopLT/TyA6BX3Ue5NwabOsAzm0Q7kAPwq6L+wWDwisYs7R8vZ0nRXqq6rkueboxpkjvLGU9fWifiX/ZZFxQ==",
++      "license": "MIT",
++      "dependencies": {
++        "@types/hast": "^3.0.0",
++        "@types/mdast": "^4.0.0",
++        "devlop": "^1.0.0",
++        "hast-util-to-jsx-runtime": "^2.0.0",
++        "html-url-attributes": "^3.0.0",
++        "mdast-util-to-hast": "^13.0.0",
++        "remark-parse": "^11.0.0",
++        "remark-rehype": "^11.0.0",
++        "unified": "^11.0.0",
++        "unist-util-visit": "^5.0.0",
++        "vfile": "^6.0.0"
++      },
++      "funding": {
++        "type": "opencollective",
++        "url": "https://opencollective.com/unified"
++      },
++      "peerDependencies": {
++        "@types/react": ">=18",
++        "react": ">=18"
++      }
++    },
+     "node_modules/redent": {
+       "version": "3.0.0",
+       "resolved": "https://registry.npmjs.org/redent/-/redent-3.0.0.tgz",
+@@ -3771,6 +4669,39 @@
+         "node": ">=8"
+       }
+     },
++    "node_modules/remark-parse": {
++      "version": "11.0.0",
++      "resolved": "https://registry.npmjs.org/remark-parse/-/remark-parse-11.0.0.tgz",
++      "integrity": "sha512-FCxlKLNGknS5ba/1lmpYijMUzX2esxW5xQqjWxw2eHFfS2MSdaHVINFmhjo+qN1WhZhNimq0dZATN9pH0IDrpA==",
++      "license": "MIT",
++      "dependencies": {
++        "@types/mdast": "^4.0.0",
++        "mdast-util-from-markdown": "^2.0.0",
++        "micromark-util-types": "^2.0.0",
++        "unified": "^11.0.0"
++      },
++      "funding": {
++        "type": "opencollective",
++        "url": "https://opencollective.com/unified"
++      }
++    },
++    "node_modules/remark-rehype": {
++      "version": "11.1.2",
++      "resolved": "https://registry.npmjs.org/remark-rehype/-/remark-rehype-11.1.2.tgz",
++      "integrity": "sha512-Dh7l57ianaEoIpzbp0PC9UKAdCSVklD8E5Rpw7ETfbTl3FqcOOgq5q2LVDhgGCkaBv7p24JXikPdvhhmHvKMsw==",
++      "license": "MIT",
++      "dependencies": {
++        "@types/hast": "^3.0.0",
++        "@types/mdast": "^4.0.0",
++        "mdast-util-to-hast": "^13.0.0",
++        "unified": "^11.0.0",
++        "vfile": "^6.0.0"
++      },
++      "funding": {
++        "type": "opencollective",
++        "url": "https://opencollective.com/unified"
++      }
++    },
+     "node_modules/rettime": {
+       "version": "0.11.13",
+       "resolved": "https://registry.npmjs.org/rettime/-/rettime-0.11.13.tgz",
+@@ -3895,6 +4826,16 @@
+         "node": ">=6.0.0"
+       }
+     },
++    "node_modules/space-separated-tokens": {
++      "version": "2.0.2",
++      "resolved": "https://registry.npmjs.org/space-separated-tokens/-/space-separated-tokens-2.0.2.tgz",
++      "integrity": "sha512-PEGlAwrG8yXGXRjW32fGbg66JAlOAwbObuqVoJpv/mRgoWDQfgH1wDPvtzWyUSNAXBGSk8h755YDbbcEy3SH2Q==",
++      "license": "MIT",
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/wooorm"
++      }
++    },
+     "node_modules/std-env": {
+       "version": "4.3.0",
+       "resolved": "https://registry.npmjs.org/std-env/-/std-env-4.3.0.tgz",
+@@ -3919,6 +4860,20 @@
+         "url": "https://github.com/sponsors/sindresorhus"
+       }
+     },
++    "node_modules/stringify-entities": {
++      "version": "4.0.5",
++      "resolved": "https://registry.npmjs.org/stringify-entities/-/stringify-entities-4.0.5.tgz",
++      "integrity": "sha512-jNuI2fNNw5ecxrWmgm90R3iH0Kc/94AQwoQWoSUYphWzvmUA2pjFG34H56Z7Z3FkvH3FpYwwewKAa97oQnPFhw==",
++      "license": "MIT",
++      "dependencies": {
++        "character-entities-html4": "^2.0.0",
++        "character-entities-legacy": "^3.0.0"
++      },
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/wooorm"
++      }
++    },
+     "node_modules/strip-ansi": {
+       "version": "7.2.0",
+       "resolved": "https://registry.npmjs.org/strip-ansi/-/strip-ansi-7.2.0.tgz",
+@@ -3961,6 +4916,15 @@
+         "node": ">=8"
+       }
+     },
++    "node_modules/style-to-object": {
++      "version": "2.0.2",
++      "resolved": "https://registry.npmjs.org/style-to-object/-/style-to-object-2.0.2.tgz",
++      "integrity": "sha512-QmbXPUylqU80HAgTOJeEOdbA40W9KtxmjMhQy+tq+b8F2aoh3aQLuy82hh2jm2qsC9hR9eI0+eQidTMydKcqRA==",
++      "license": "MIT",
++      "dependencies": {
++        "inline-style-parser": "0.2.9"
++      }
++    },
+     "node_modules/tagged-tag": {
+       "version": "1.0.0",
+       "resolved": "https://registry.npmjs.org/tagged-tag/-/tagged-tag-1.0.0.tgz",
+@@ -4078,6 +5042,26 @@
+         "node": "^22.14.0 || >=24.0.0"
+       }
+     },
++    "node_modules/trim-lines": {
++      "version": "3.0.1",
++      "resolved": "https://registry.npmjs.org/trim-lines/-/trim-lines-3.0.1.tgz",
++      "integrity": "sha512-kRj8B+YHZCc9kQYdWfJB2/oUl9rA99qbowYYBtr4ui4mZyAQ2JpvVBd/6U2YloATfqBhBTSMhTpgBHtU0Mf3Rg==",
++      "license": "MIT",
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/wooorm"
++      }
++    },
++    "node_modules/trough": {
++      "version": "2.2.0",
++      "resolved": "https://registry.npmjs.org/trough/-/trough-2.2.0.tgz",
++      "integrity": "sha512-tmMpK00BjZiUyVyvrBK7knerNgmgvcV/KLVyuma/SC+TQN167GrMRciANTz09+k3zW8L8t60jWO1GpfkZdjTaw==",
++      "license": "MIT",
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/wooorm"
++      }
++    },
+     "node_modules/ts-api-utils": {
+       "version": "2.5.0",
+       "resolved": "https://registry.npmjs.org/ts-api-utils/-/ts-api-utils-2.5.0.tgz",
+@@ -4175,6 +5159,93 @@
+       "dev": true,
+       "license": "MIT"
+     },
++    "node_modules/unified": {
++      "version": "11.0.5",
++      "resolved": "https://registry.npmjs.org/unified/-/unified-11.0.5.tgz",
++      "integrity": "sha512-xKvGhPWw3k84Qjh8bI3ZeJjqnyadK+GEFtazSfZv/rKeTkTjOJho6mFqh2SM96iIcZokxiOpg78GazTSg8+KHA==",
++      "license": "MIT",
++      "dependencies": {
++        "@types/unist": "^3.0.0",
++        "bail": "^2.0.0",
++        "devlop": "^1.0.0",
++        "extend": "^3.0.0",
++        "is-plain-obj": "^4.0.0",
++        "trough": "^2.0.0",
++        "vfile": "^6.0.0"
++      },
++      "funding": {
++        "type": "opencollective",
++        "url": "https://opencollective.com/unified"
++      }
++    },
++    "node_modules/unist-util-is": {
++      "version": "6.0.1",
++      "resolved": "https://registry.npmjs.org/unist-util-is/-/unist-util-is-6.0.1.tgz",
++      "integrity": "sha512-LsiILbtBETkDz8I9p1dQ0uyRUWuaQzd/cuEeS1hoRSyW5E5XGmTzlwY1OrNzzakGowI9Dr/I8HVaw4hTtnxy8g==",
++      "license": "MIT",
++      "dependencies": {
++        "@types/unist": "^3.0.0"
++      },
++      "funding": {
++        "type": "opencollective",
++        "url": "https://opencollective.com/unified"
++      }
++    },
++    "node_modules/unist-util-position": {
++      "version": "5.0.0",
++      "resolved": "https://registry.npmjs.org/unist-util-position/-/unist-util-position-5.0.0.tgz",
++      "integrity": "sha512-fucsC7HjXvkB5R3kTCO7kUjRdrS0BJt3M/FPxmHMBOm8JQi2BsHAHFsy27E0EolP8rp0NzXsJ+jNPyDWvOJZPA==",
++      "license": "MIT",
++      "dependencies": {
++        "@types/unist": "^3.0.0"
++      },
++      "funding": {
++        "type": "opencollective",
++        "url": "https://opencollective.com/unified"
++      }
++    },
++    "node_modules/unist-util-stringify-position": {
++      "version": "4.0.0",
++      "resolved": "https://registry.npmjs.org/unist-util-stringify-position/-/unist-util-stringify-position-4.0.0.tgz",
++      "integrity": "sha512-0ASV06AAoKCDkS2+xw5RXJywruurpbC4JZSm7nr7MOt1ojAzvyyaO+UxZf18j8FCF6kmzCZKcAgN/yu2gm2XgQ==",
++      "license": "MIT",
++      "dependencies": {
++        "@types/unist": "^3.0.0"
++      },
++      "funding": {
++        "type": "opencollective",
++        "url": "https://opencollective.com/unified"
++      }
++    },
++    "node_modules/unist-util-visit": {
++      "version": "5.2.0",
++      "resolved": "https://registry.npmjs.org/unist-util-visit/-/unist-util-visit-5.2.0.tgz",
++      "integrity": "sha512-fpsYs/VVoZxfGY9/j3FQpZmN8wdLJaV1Pt38AaJNZu9uKIHcFU3halCdBveEq1HGKO1OEfJY65w1zvoFV1b3qQ==",
++      "license": "MIT",
++      "dependencies": {
++        "@types/unist": "^3.0.0",
++        "unist-util-is": "^6.0.0",
++        "unist-util-visit-parents": "^6.1.0"
++      },
++      "funding": {
++        "type": "opencollective",
++        "url": "https://opencollective.com/unified"
++      }
++    },
++    "node_modules/unist-util-visit-parents": {
++      "version": "6.1.0",
++      "resolved": "https://registry.npmjs.org/unist-util-visit-parents/-/unist-util-visit-parents-6.1.0.tgz",
++      "integrity": "sha512-vKXxz6O38sKDj1mtx/k2cWvkkFBuYGx6uGrlzBkVeWCRF/F8sdI0j3Wbkz/5rVNRRuVc8UrgRdbCxNhmYXgP3w==",
++      "license": "MIT",
++      "dependencies": {
++        "@types/unist": "^3.0.0",
++        "unist-util-is": "^6.0.0"
++      },
++      "funding": {
++        "type": "opencollective",
++        "url": "https://opencollective.com/unified"
++      }
++    },
+     "node_modules/until-async": {
+       "version": "3.0.3",
+       "resolved": "https://registry.npmjs.org/until-async/-/until-async-3.0.3.tgz",
+@@ -4226,6 +5297,34 @@
+         "punycode": "^2.1.0"
+       }
+     },
++    "node_modules/vfile": {
++      "version": "6.0.3",
++      "resolved": "https://registry.npmjs.org/vfile/-/vfile-6.0.3.tgz",
++      "integrity": "sha512-KzIbH/9tXat2u30jf+smMwFCsno4wHVdNmzFyL+T/L3UGqqk6JKfVqOFOZEpZSHADH1k40ab6NUIXZq422ov3Q==",
++      "license": "MIT",
++      "dependencies": {
++        "@types/unist": "^3.0.0",
++        "vfile-message": "^4.0.0"
++      },
++      "funding": {
++        "type": "opencollective",
++        "url": "https://opencollective.com/unified"
++      }
++    },
++    "node_modules/vfile-message": {
++      "version": "4.0.4",
++      "resolved": "https://registry.npmjs.org/vfile-message/-/vfile-message-4.0.4.tgz",
++      "integrity": "sha512-66ycRswIkNmHH9PHku7ADtv5RVwgIrOcuv3J8Svz6h4qgGRrKVa+9/neuKyJZUXyOpYwLTvS+whZ4R2urHHgQg==",
++      "license": "MIT",
++      "dependencies": {
++        "@types/unist": "^3.0.0",
++        "unist-util-stringify-position": "^4.0.0"
++      },
++      "funding": {
++        "type": "opencollective",
++        "url": "https://opencollective.com/unified"
++      }
++    },
+     "node_modules/vite": {
+       "version": "8.4.5",
+       "resolved": "https://registry.npmjs.org/vite/-/vite-8.4.5.tgz",
+@@ -4621,6 +5720,16 @@
+       "peerDependencies": {
+         "zod": "^3.25.0 || ^4.0.0"
+       }
++    },
++    "node_modules/zwitch": {
++      "version": "2.0.4",
++      "resolved": "https://registry.npmjs.org/zwitch/-/zwitch-2.0.4.tgz",
++      "integrity": "sha512-bXE4cR/kVZhKZX/RjPEflHaKVhUVl85noU3v6b8apfQEc1x4A+zBxjZ4lN8LqGd6WZ3dl98pY4o717VFmoPp+A==",
++      "license": "MIT",
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/wooorm"
++      }
+     }
+   }
+ }
+diff --git a/frontend/package.json b/frontend/package.json
+index b716676..5f38586 100644
+--- a/frontend/package.json
++++ b/frontend/package.json
+@@ -18,7 +18,8 @@
+   "dependencies": {
+     "@fontsource-variable/inter": "5.3.2",
+     "react": "19.3.1",
+-    "react-dom": "19.3.1"
++    "react-dom": "19.3.1",
++    "react-markdown": "10.1.0"
+   },
+   "devDependencies": {
+     "@eslint/js": "10.0.1",
+diff --git a/frontend/src/App.tsx b/frontend/src/App.tsx
+index 3c92586..6189f10 100644
+--- a/frontend/src/App.tsx
++++ b/frontend/src/App.tsx
+@@ -1,3 +1,4 @@
++import { ChatProvider } from './components/chat/ChatProvider'
+ import { FareInfo } from './components/FareInfo'
+ import { Footer } from './components/Footer'
+ import { Header } from './components/Header'
+@@ -14,7 +15,7 @@ export default function App() {
+   const health = useHealth()
+ 
+   return (
+-    <>
++    <ChatProvider>
+       <a href="#konten" className="sr-only focus:not-sr-only focus:absolute focus:z-30 focus:m-2 focus:rounded focus:bg-surface focus:p-2">
+         Lewati ke konten
+       </a>
+@@ -33,6 +34,6 @@ export default function App() {
+         <FareInfo />
+       </main>
+       <Footer />
+-    </>
++    </ChatProvider>
+   )
+ }
+diff --git a/frontend/src/components/Footer.tsx b/frontend/src/components/Footer.tsx
+index 7e59ff7..7051421 100644
+--- a/frontend/src/components/Footer.tsx
++++ b/frontend/src/components/Footer.tsx
+@@ -1,7 +1,7 @@
+ export function Footer() {
+   return (
+     <footer className="border-t border-line">
+-      <p className="mx-auto max-w-6xl px-4 py-8 text-sm text-muted">
++      <p className="mx-auto max-w-6xl px-4 pt-8 pb-24 text-sm text-muted">
+         © Jabotrip. Tarif dan durasi adalah estimasi dari data statis, bukan jadwal real-time.
+         Periksa informasi resmi operator sebelum bepergian.
+       </p>
+diff --git a/frontend/src/components/Header.tsx b/frontend/src/components/Header.tsx
+index cb0d3f3..6f76fb5 100644
+--- a/frontend/src/components/Header.tsx
++++ b/frontend/src/components/Header.tsx
+@@ -1,3 +1,4 @@
++import { useChatActions } from '../context/ChatActions'
+ import type { Theme } from '../hooks/useTheme'
+ import { ThemeToggle } from './ThemeToggle'
+ 
+@@ -13,6 +14,7 @@ const NAV = [
+ ]
+ 
+ export function Header({ theme, onToggleTheme }: Props) {
++  const chat = useChatActions()
+   return (
+     <header className="sticky top-0 z-20 border-b border-line bg-surface/95 backdrop-blur">
+       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-3">
+@@ -29,12 +31,11 @@ export function Header({ theme, onToggleTheme }: Props) {
+               {item.label}
+             </a>
+           ))}
+-          {/* Chat aktif pada M1; sementara dinonaktifkan agar tidak menipu pengguna */}
+           <button
+             type="button"
+-            disabled
+-            title="Segera hadir"
+-            className="rounded-md px-3 py-2 text-sm font-semibold whitespace-nowrap text-muted opacity-70"
++            disabled={!chat?.open}
++            onClick={() => chat?.open?.()}
++            className="rounded-md px-3 py-2 text-sm font-semibold whitespace-nowrap enabled:hover:bg-accent-soft disabled:text-muted disabled:opacity-70"
+           >
+             Bantuan Chatbot
+           </button>
+diff --git a/frontend/src/components/ModeTabs.tsx b/frontend/src/components/ModeTabs.tsx
+index 3f77d28..34685ad 100644
+--- a/frontend/src/components/ModeTabs.tsx
++++ b/frontend/src/components/ModeTabs.tsx
+@@ -1,4 +1,5 @@
+ import type { RouteMode } from '../api/types'
++import { useChatActions } from '../context/ChatActions'
+ 
+ interface Props {
+   value: RouteMode
+@@ -15,6 +16,7 @@ const pill = 'rounded-full border px-4 py-1.5 text-sm font-semibold transition-c
+ 
+ /** Filter moda (radio group). TransJakarta tidak punya mesin rute, jadi dilayani chatbot. */
+ export function ModeTabs({ value, onChange }: Props) {
++  const chat = useChatActions()
+   return (
+     <div role="radiogroup" aria-label="Moda transportasi" className="flex flex-wrap gap-2">
+       {OPTIONS.map((o) => {
+@@ -32,8 +34,14 @@ export function ModeTabs({ value, onChange }: Props) {
+           </button>
+         )
+       })}
+-      {/* Aktif bersama chatbot pada langkah (d); sementara dinonaktifkan */}
+-      <button type="button" disabled title="Segera hadir lewat chatbot" className={`${pill} border-line bg-surface text-muted opacity-70`}>
++      {/* Bukan pilihan radio: tombol ini membuka chat dengan awal pertanyaan */}
++      <button
++        type="button"
++        disabled={!chat?.compose}
++        title="Tanyakan lewat chatbot"
++        onClick={() => chat?.compose?.('Bagaimana naik TransJakarta dari ')}
++        className={`${pill} border-line bg-surface enabled:hover:border-primary disabled:text-muted disabled:opacity-70`}
++      >
+         TransJakarta
+       </button>
+     </div>
+diff --git a/frontend/src/components/chat/Chat.test.tsx b/frontend/src/components/chat/Chat.test.tsx
+new file mode 100644
+index 0000000..91c8c41
+--- /dev/null
++++ b/frontend/src/components/chat/Chat.test.tsx
+@@ -0,0 +1,124 @@
++import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
++import userEvent from '@testing-library/user-event'
++import { ws } from 'msw'
++import { describe, expect, it } from 'vitest'
++
++import App from '../../App'
++import { setupMockServer } from '../../test/mockServer'
++import { safeUrl } from './Markdown'
++
++const server = setupMockServer()
++const link = ws.link('*/ws/chat')
++
++/** Ganti server chat: setiap pesan masuk dibalas dengan daftar event ini. */
++function reply(...events: unknown[]) {
++  server.use(
++    link.addEventListener('connection', ({ client }) => {
++      client.addEventListener('message', () => events.forEach((e) => client.send(JSON.stringify(e))))
++    }),
++  )
++}
++
++async function setup() {
++  const user = userEvent.setup()
++  render(<App />)
++  await user.click(screen.getByRole('button', { name: 'Buka chatbot' }))
++  const dialog = within(screen.getByRole('dialog'))
++  const ask = (text: string) => user.type(dialog.getByLabelText('Pesan'), `${text}{Enter}`)
++  return { user, dialog, ask }
++}
++
++describe('chat mengambang', () => {
++  it('mengalirkan jawaban dan menampilkan sumber', async () => {
++    const { dialog, ask } = await setup()
++    await ask('halo')
++    expect(await dialog.findByText('Poin kedua')).toBeInTheDocument()
++    expect(await dialog.findByRole('heading', { name: 'Sumber' })).toBeInTheDocument()
++    expect(dialog.getByLabelText('Pesan')).toHaveValue('')
++  })
++
++  it.each([
++    ['/error', /kunci API belum diisi/, false],
++    ['/ratelimit', /Terlalu banyak permintaan/, true],
++    ['/internal', /masalah di server/, true],
++  ])('menampilkan error %s', async (command, text, retryable) => {
++    const { dialog, ask } = await setup()
++    await ask(command)
++    expect(await dialog.findByRole('alert')).toHaveTextContent(text)
++    expect(dialog.queryByRole('button', { name: 'Coba lagi' }) !== null).toBe(retryable)
++  })
++
++  it('coba lagi tidak menggandakan pertanyaan', async () => {
++    const { user, dialog, ask } = await setup()
++    await ask('/internal')
++    await user.click(await dialog.findByRole('button', { name: 'Coba lagi' }))
++    await dialog.findByRole('alert')
++    expect(dialog.getAllByText('/internal')).toHaveLength(1)
++  })
++
++  it('koneksi putus di tengah jawaban menjadi error jaringan', async () => {
++    server.use(
++      link.addEventListener('connection', ({ client }) => {
++        client.addEventListener('message', () => client.close())
++      }),
++    )
++    const { dialog, ask } = await setup()
++    await ask('halo')
++    expect(await dialog.findByRole('alert')).toHaveTextContent('Tidak dapat terhubung')
++  })
++
++  it('tidak mengeksekusi HTML, memuat gambar, atau menautkan URL berbahaya', async () => {
++    reply(
++      {
++        type: 'token',
++        content:
++          '<img src=x onerror=alert(1)><script>alert(1)</script>\n\n![a](https://jahat.example/p.png) [klik](javascript:alert(1)) [http](http://a.example) aman',
++      },
++      { type: 'sources', sources: [{ title: 'Sumber jahat', url: 'javascript:alert(1)', snippet: '<b>x</b>', origin: 'web' }] },
++      { type: 'done' },
++    )
++    const { dialog, ask } = await setup()
++    await ask('uji')
++    await dialog.findByText('Sumber jahat')
++    const root = screen.getByRole('dialog')
++    expect(root.querySelector('img, script, a, b')).toBeNull()
++    expect(dialog.getByText('<b>x</b>')).toBeInTheDocument()
++  })
++
++  it('membatasi input 1000 karakter dan tidak mengirim pesan kosong', async () => {
++    const { dialog } = await setup()
++    expect(dialog.getByLabelText('Pesan')).toHaveAttribute('maxlength', '1000')
++    fireEvent.change(dialog.getByLabelText('Pesan'), { target: { value: '   ' } })
++    expect(dialog.getByRole('button', { name: 'Kirim' })).toBeDisabled()
++  })
++
++  it('TransJakarta mengisi input tanpa mengirim; tombol tarif langsung mengirim', async () => {
++    const user = userEvent.setup()
++    render(<App />)
++    await user.click(screen.getByRole('button', { name: 'TransJakarta' }))
++    expect(screen.getByLabelText('Pesan')).toHaveValue('Bagaimana naik TransJakarta dari ')
++    expect(screen.getByRole('log')).not.toHaveTextContent('TransJakarta')
++
++    await user.click(screen.getAllByRole('button', { name: 'Tanya tarif & jam operasional' })[0]!)
++    expect(screen.getByRole('log')).toHaveTextContent('Berapa tarif dan jam operasional KRL')
++  })
++
++  it('Escape menutup panel dan mengembalikan fokus ke pemicu', async () => {
++    const user = userEvent.setup()
++    render(<App />)
++    const trigger = screen.getByRole('button', { name: 'Bantuan Chatbot' })
++    await user.click(trigger)
++    await user.keyboard('{Escape}')
++    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
++    await waitFor(() => expect(trigger).toHaveFocus())
++  })
++})
++
++describe('safeUrl', () => {
++  it('hanya meloloskan https absolut', () => {
++    expect(safeUrl('https://a.example')).toBe('https://a.example')
++    for (const bad of ['http://a.example', 'javascript:alert(1)', '//a.example', '/x', 'data:text/html,x', undefined]) {
++      expect(safeUrl(bad)).toBeNull()
++    }
++  })
++})
+diff --git a/frontend/src/components/chat/ChatPanel.tsx b/frontend/src/components/chat/ChatPanel.tsx
+new file mode 100644
+index 0000000..b0fa743
+--- /dev/null
++++ b/frontend/src/components/chat/ChatPanel.tsx
+@@ -0,0 +1,139 @@
++import { useEffect, useRef } from 'react'
++
++import { userMessage, type AnyErrorCode } from '../../api/errors'
++import { CHAT_MAX_LENGTH, type ChatStage, type SourceOrigin } from '../../api/types'
++import type { ChatItem } from '../../hooks/useChat'
++import { Markdown, SafeLink } from './Markdown'
++
++const STAGE_TEXT: Record<ChatStage, string> = {
++  thinking: 'Sedang berpikir…',
++  searching: 'Mencari informasi…',
++  routing: 'Menghitung rute…',
++}
++const ORIGIN_TEXT: Record<SourceOrigin, string> = { dokumen: 'Dokumen', web: 'Web', graph: 'Data rute' }
++const NOT_RETRYABLE: AnyErrorCode[] = ['LLM_NOT_CONFIGURED', 'INPUT_INVALID']
++
++/** Teks INPUT_INVALID bawaan berbicara soal form rute, jadi chat punya teks sendiri. */
++const errorText = (code: AnyErrorCode) =>
++  code === 'INPUT_INVALID' ? 'Pesan tidak dapat diproses. Tulis ulang atau persingkat pesanmu.' : userMessage(code)
++
++interface Props {
++  items: ChatItem[]
++  stage: ChatStage | null
++  busy: boolean
++  draft: string
++  onDraft: (text: string) => void
++  onSubmit: () => void
++  onRetry: (id: number) => void
++  onClose: () => void
++}
++
++export function ChatPanel({ items, stage, busy, draft, onDraft, onSubmit, onRetry, onClose }: Props) {
++  const inputRef = useRef<HTMLTextAreaElement>(null)
++  const logRef = useRef<HTMLDivElement>(null)
++
++  useEffect(() => inputRef.current?.focus(), [])
++
++  useEffect(() => {
++    const log = logRef.current
++    if (log) log.scrollTop = log.scrollHeight
++  }, [items, stage])
++
++  return (
++    <div
++      role="dialog"
++      aria-labelledby="chat-judul"
++      onKeyDown={(e) => e.key === 'Escape' && onClose()}
++      className="fixed inset-0 z-40 flex flex-col bg-surface sm:inset-auto sm:right-4 sm:bottom-4 sm:h-[min(36rem,calc(100dvh-2rem))] sm:w-96 sm:overflow-hidden sm:rounded-2xl sm:border sm:border-line sm:shadow-2xl"
++    >
++      <div className="flex items-center justify-between gap-3 bg-linear-to-br from-hero-from to-hero-to px-4 py-3 text-white">
++        <h2 id="chat-judul" className="font-bold">
++          Bantuan Chatbot
++        </h2>
++        <button type="button" onClick={onClose} aria-label="Tutup chat" className="grid size-9 place-items-center rounded-full text-2xl leading-none hover:bg-white/15">
++          ×
++        </button>
++      </div>
++
++      <div ref={logRef} role="log" aria-busy={busy} className="flex-1 space-y-3 overflow-y-auto bg-bg p-4 text-sm">
++        {items.length === 0 && (
++          <p className="text-muted">Tanyakan rute, tarif, atau jam operasional transportasi umum di Jabodetabek.</p>
++        )}
++        {items.map((m) =>
++          m.role === 'user' ? (
++            <p key={m.id} className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-primary px-3 py-2 break-words whitespace-pre-wrap text-on-primary">
++              {m.text}
++            </p>
++          ) : (
++            <div key={m.id} className="w-fit max-w-[90%] space-y-2 rounded-2xl rounded-bl-sm border border-line bg-surface px-3 py-2 break-words">
++              {m.text && <Markdown text={m.text} />}
++              {m.pending && !m.text && (
++                <p role="status" className="text-muted">
++                  {STAGE_TEXT[stage ?? 'thinking']}
++                </p>
++              )}
++              {m.sources.length > 0 && (
++                <div className="border-t border-line pt-2">
++                  <h3 className="font-semibold">Sumber</h3>
++                  <ul className="mt-1 space-y-2">
++                    {m.sources.map((s, i) => (
++                      <li key={i}>
++                        <SafeLink url={s.url}>{s.title}</SafeLink>
++                        <span className="ml-2 text-xs text-muted">{ORIGIN_TEXT[s.origin]}</span>
++                        <p className="text-xs text-muted">{s.snippet}</p>
++                      </li>
++                    ))}
++                  </ul>
++                </div>
++              )}
++              {m.error && (
++                <div role="alert" className="rounded-lg border border-warn-line bg-warn-bg px-3 py-2 text-warn-ink">
++                  <p>{errorText(m.error)}</p>
++                  {!NOT_RETRYABLE.includes(m.error) && (
++                    <button type="button" disabled={busy} onClick={() => onRetry(m.id)} className="mt-1 font-semibold underline disabled:opacity-60">
++                      Coba lagi
++                    </button>
++                  )}
++                </div>
++              )}
++            </div>
++          ),
++        )}
++      </div>
++
++      <form
++        onSubmit={(e) => {
++          e.preventDefault()
++          onSubmit()
++        }}
++        className="border-t border-line p-3"
++      >
++        <div className="flex items-end gap-2">
++          <textarea
++            ref={inputRef}
++            rows={2}
++            maxLength={CHAT_MAX_LENGTH}
++            aria-label="Pesan"
++            placeholder="Tulis pertanyaanmu"
++            value={draft}
++            onChange={(e) => onDraft(e.target.value)}
++            onKeyDown={(e) => {
++              // Enter mengirim; Shift+Enter baris baru. Abaikan saat IME sedang menyusun huruf
++              if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
++                e.preventDefault()
++                onSubmit()
++              }
++            }}
++            className="min-w-0 flex-1 resize-none rounded-xl border border-line bg-bg px-3 py-2 text-base text-ink"
++          />
++          <button type="submit" disabled={busy || !draft.trim()} className="rounded-xl bg-cta px-4 py-3 text-sm font-bold text-on-cta disabled:opacity-60">
++            Kirim
++          </button>
++        </div>
++        <p className="mt-1 text-right text-xs text-muted">
++          {draft.length}/{CHAT_MAX_LENGTH}
++        </p>
++      </form>
++    </div>
++  )
++}
+diff --git a/frontend/src/components/chat/ChatProvider.tsx b/frontend/src/components/chat/ChatProvider.tsx
+new file mode 100644
+index 0000000..c820d88
+--- /dev/null
++++ b/frontend/src/components/chat/ChatProvider.tsx
+@@ -0,0 +1,81 @@
++import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
++
++import { ChatActionsProvider } from '../../context/ChatActions'
++import { useChat } from '../../hooks/useChat'
++import { ChatPanel } from './ChatPanel'
++
++/** Tombol chat mengambang + panel, sekaligus menyediakan aksi chat untuk seluruh halaman. */
++export function ChatProvider({ children }: { children: React.ReactNode }) {
++  const { items, stage, busy, send, retry } = useChat()
++  const [isOpen, setOpen] = useState(false)
++  const [draft, setDraft] = useState('')
++  const opener = useRef<HTMLElement | null>(null)
++  const fab = useRef<HTMLButtonElement>(null)
++  const wasOpen = useRef(false)
++
++  const open = useCallback(() => {
++    if (document.activeElement instanceof HTMLElement) opener.current = document.activeElement
++    setOpen(true)
++  }, [])
++
++  const compose = useCallback(
++    (text: string) => {
++      setDraft(text)
++      open()
++    },
++    [open],
++  )
++
++  // Bila masih menunggu jawaban, pertanyaan disimpan di kolom input, bukan dibuang
++  const ask = useCallback(
++    (question: string) => {
++      open()
++      if (!send(question)) setDraft(question)
++    },
++    [open, send],
++  )
++
++  const actions = useMemo(() => ({ ask, open, compose }), [ask, open, compose])
++
++  // Kembalikan fokus ke pemicu setelah panel ditutup
++  useEffect(() => {
++    if (wasOpen.current && !isOpen) {
++      const target = opener.current
++      if (target?.isConnected && target !== document.body) target.focus()
++      else fab.current?.focus()
++    }
++    wasOpen.current = isOpen
++  }, [isOpen])
++
++  return (
++    <ChatActionsProvider value={actions}>
++      {children}
++      {isOpen ? (
++        <ChatPanel
++          items={items}
++          stage={stage}
++          busy={busy}
++          draft={draft}
++          onDraft={setDraft}
++          onSubmit={() => {
++            if (send(draft)) setDraft('')
++          }}
++          onRetry={retry}
++          onClose={() => setOpen(false)}
++        />
++      ) : (
++        <button
++          ref={fab}
++          type="button"
++          onClick={open}
++          aria-label="Buka chatbot"
++          className="fixed right-4 bottom-4 z-40 grid size-14 place-items-center rounded-full bg-linear-to-br from-hero-from to-hero-to text-white shadow-xl ring-4 ring-primary/25"
++        >
++          <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
++            <path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5zM9 12h.01M13 12h.01M17 12h.01" />
++          </svg>
++        </button>
++      )}
++    </ChatActionsProvider>
++  )
++}
+diff --git a/frontend/src/components/chat/Markdown.tsx b/frontend/src/components/chat/Markdown.tsx
+new file mode 100644
+index 0000000..a878363
+--- /dev/null
++++ b/frontend/src/components/chat/Markdown.tsx
+@@ -0,0 +1,31 @@
++import ReactMarkdown from 'react-markdown'
++
++/** Hanya URL https absolut yang boleh jadi tautan. Isi jawaban dan sumber TIDAK tepercaya. */
++export function safeUrl(url: string | undefined): string | null {
++  return url && /^https:\/\//i.test(url) ? url : null
++}
++
++export function SafeLink({ url, children }: { url: string | undefined; children: React.ReactNode }) {
++  const href = safeUrl(url)
++  if (!href) return <span>{children}</span>
++  return (
++    <a href={href} target="_blank" rel="noopener noreferrer" className="font-medium text-link underline">
++      {children}
++    </a>
++  )
++}
++
++/** Markdown tanpa raw HTML. Gambar dibuang agar browser tidak diam-diam memanggil server lain. */
++export function Markdown({ text }: { text: string }) {
++  return (
++    <div className="space-y-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_pre]:overflow-x-auto [&_ul]:list-disc [&_ul]:pl-5">
++      <ReactMarkdown
++        skipHtml
++        disallowedElements={['img']}
++        components={{ a: ({ href, children }) => <SafeLink url={href}>{children}</SafeLink> }}
++      >
++        {text}
++      </ReactMarkdown>
++    </div>
++  )
++}
+diff --git a/frontend/src/context/ChatActions.tsx b/frontend/src/context/ChatActions.tsx
+index a093bb1..bd4db5e 100644
+--- a/frontend/src/context/ChatActions.tsx
++++ b/frontend/src/context/ChatActions.tsx
+@@ -4,6 +4,10 @@ import { createContext, useContext } from 'react'
+ export interface ChatActions {
+   /** Buka panel chat dan kirim pertanyaan ini. */
+   ask: (question: string) => void
++  /** Buka panel chat saja. */
++  open?: () => void
++  /** Buka panel chat dan isi kolom input tanpa mengirim. */
++  compose?: (text: string) => void
+ }
+ 
+ const ChatActionsContext = createContext<ChatActions | null>(null)
+diff --git a/frontend/src/hooks/useChat.ts b/frontend/src/hooks/useChat.ts
+new file mode 100644
+index 0000000..b19c4ba
+--- /dev/null
++++ b/frontend/src/hooks/useChat.ts
+@@ -0,0 +1,138 @@
++import { useCallback, useEffect, useRef, useState } from 'react'
++
++import type { AnyErrorCode } from '../api/errors'
++import { parseServerMessage } from '../api/guards'
++import { CHAT_MAX_LENGTH, type ChatSource, type ChatStage } from '../api/types'
++
++/** Batas diam: diulang setiap ada event, jadi jawaban panjang yang terus mengalir tidak terpotong. */
++const IDLE_TIMEOUT_MS = 30_000
++
++export type ChatItem =
++  | { id: number; role: 'user'; text: string }
++  | { id: number; role: 'bot'; text: string; sources: ChatSource[]; pending: boolean; error?: AnyErrorCode }
++
++type BotItem = Extract<ChatItem, { role: 'bot' }>
++
++/** UUID v4. crypto.randomUUID tidak tersedia di http selain localhost (mis. uji dari HP lewat LAN). */
++function uuid(): string {
++  const b = crypto.getRandomValues(new Uint8Array(16))
++  b[6] = (b[6]! & 0x0f) | 0x40
++  b[8] = (b[8]! & 0x3f) | 0x80
++  const h = Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('')
++  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`
++}
++
++/** Percakapan lewat WebSocket /ws/chat. Riwayat hanya di memori. Satu giliran dalam satu waktu. */
++export function useChat() {
++  const [items, setItems] = useState<ChatItem[]>([])
++  const [stage, setStage] = useState<ChatStage | null>(null)
++  const [busy, setBusy] = useState(false)
++  const [sessionId] = useState(uuid)
++  const socket = useRef<WebSocket | null>(null)
++  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
++  const turn = useRef<number | null>(null) // id balon jawaban yang sedang berjalan
++  const nextId = useRef(0)
++
++  const update = useCallback((change: (item: BotItem) => BotItem) => {
++    const id = turn.current
++    setItems((list) => list.map((m) => (m.id === id && m.role === 'bot' ? change(m) : m)))
++  }, [])
++
++  const finish = useCallback(
++    (error?: AnyErrorCode) => {
++      if (turn.current === null) return
++      update((m) => ({ ...m, pending: false, error }))
++      turn.current = null
++      clearTimeout(timer.current)
++      setStage(null)
++      setBusy(false)
++    },
++    [update],
++  )
++
++  /** Lepas socket lama agar event yang terlambat tidak masuk ke giliran berikutnya. */
++  const drop = useCallback(() => {
++    const ws = socket.current
++    socket.current = null
++    ws?.close()
++  }, [])
++
++  const arm = useCallback(() => {
++    clearTimeout(timer.current)
++    timer.current = setTimeout(() => {
++      drop()
++      finish('TIMEOUT')
++    }, IDLE_TIMEOUT_MS)
++  }, [drop, finish])
++
++  /** Kirim satu pertanyaan. false bila ditolak (kosong, terlalu panjang, atau masih menunggu). */
++  const send = useCallback(
++    (raw: string): boolean => {
++      const content = raw.trim()
++      if (!content || content.length > CHAT_MAX_LENGTH || turn.current !== null) return false
++
++      const userId = nextId.current++
++      const botId = nextId.current++
++      turn.current = botId
++      setBusy(true)
++      setItems((list) => [
++        ...list,
++        { id: userId, role: 'user', text: content },
++        { id: botId, role: 'bot', text: '', sources: [], pending: true },
++      ])
++      arm()
++
++      const payload = JSON.stringify({ type: 'message', session_id: sessionId, content })
++      if (socket.current?.readyState === WebSocket.OPEN) {
++        socket.current.send(payload)
++        return true
++      }
++
++      drop()
++      const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws/chat`)
++      socket.current = ws
++      ws.onopen = () => ws.send(payload)
++      ws.onmessage = (event: MessageEvent) => {
++        if (socket.current !== ws || turn.current === null) return
++        const msg = parseServerMessage(event.data)
++        if (!msg) return
++        arm()
++        if (msg.type === 'status') setStage(msg.stage)
++        else if (msg.type === 'token') update((m) => ({ ...m, text: m.text + msg.content }))
++        else if (msg.type === 'sources') update((m) => ({ ...m, sources: msg.sources }))
++        else if (msg.type === 'done') finish()
++        else finish(msg.code)
++      }
++      ws.onclose = () => {
++        if (socket.current !== ws) return
++        socket.current = null
++        finish('NETWORK')
++      }
++      return true
++    },
++    [arm, drop, finish, sessionId, update],
++  )
++
++  /** Ulangi pertanyaan yang gagal: buang pasangan lama, lalu kirim lagi. */
++  const retry = useCallback(
++    (botId: number) => {
++      if (turn.current !== null) return
++      const at = items.findIndex((m) => m.id === botId)
++      const question = items[at - 1]
++      if (question?.role !== 'user') return
++      setItems((list) => list.filter((m) => m.id !== botId && m.id !== question.id))
++      send(question.text)
++    },
++    [items, send],
++  )
++
++  useEffect(
++    () => () => {
++      clearTimeout(timer.current)
++      drop()
++    },
++    [drop],
++  )
++
++  return { items, stage, busy, send, retry }
++}
+-- 
+2.43.0
+

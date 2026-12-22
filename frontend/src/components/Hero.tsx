@@ -1,8 +1,8 @@
-/** Bagian pembuka. Form pencarian rute ditambahkan pada M1. */
+/** Bagian pembuka. Form pencarian menumpuk di tepi bawahnya (lihat RouteSearch). */
 export function Hero() {
   return (
     <section id="beranda" className="bg-linear-to-br from-hero-from to-hero-to text-white">
-      <div className="mx-auto max-w-6xl px-4 py-14 md:py-20">
+      <div className="mx-auto max-w-6xl px-4 pt-14 pb-24 md:pt-20 md:pb-28">
         <h1 className="max-w-2xl text-3xl leading-tight font-bold md:text-5xl">
           Keliling Jabodetabek Tanpa Macet, Lebih Hemat &amp; Mudah
         </h1>
