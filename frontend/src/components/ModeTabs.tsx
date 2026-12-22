@@ -1,4 +1,5 @@
 import type { RouteMode } from '../api/types'
+import { useChatActions } from '../context/ChatActions'
 
 interface Props {
   value: RouteMode
@@ -15,6 +16,7 @@ const pill = 'rounded-full border px-4 py-1.5 text-sm font-semibold transition-c
 
 /** Filter moda (radio group). TransJakarta tidak punya mesin rute, jadi dilayani chatbot. */
 export function ModeTabs({ value, onChange }: Props) {
+  const chat = useChatActions()
   return (
     <div role="radiogroup" aria-label="Moda transportasi" className="flex flex-wrap gap-2">
       {OPTIONS.map((o) => {
@@ -32,8 +34,14 @@ export function ModeTabs({ value, onChange }: Props) {
           </button>
         )
       })}
-      {/* Aktif bersama chatbot pada langkah (d); sementara dinonaktifkan */}
-      <button type="button" disabled title="Segera hadir lewat chatbot" className={`${pill} border-line bg-surface text-muted opacity-70`}>
+      {/* Bukan pilihan radio: tombol ini membuka chat dengan awal pertanyaan */}
+      <button
+        type="button"
+        disabled={!chat?.compose}
+        title="Tanyakan lewat chatbot"
+        onClick={() => chat?.compose?.('Bagaimana naik TransJakarta dari ')}
+        className={`${pill} border-line bg-surface enabled:hover:border-primary disabled:text-muted disabled:opacity-70`}
+      >
         TransJakarta
       </button>
     </div>

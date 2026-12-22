@@ -1,3 +1,4 @@
+import { ChatProvider } from './components/chat/ChatProvider'
 import { FareInfo } from './components/FareInfo'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
@@ -14,7 +15,7 @@ export default function App() {
   const health = useHealth()
 
   return (
-    <>
+    <ChatProvider>
       <a href="#konten" className="sr-only focus:not-sr-only focus:absolute focus:z-30 focus:m-2 focus:rounded focus:bg-surface focus:p-2">
         Lewati ke konten
       </a>
@@ -33,6 +34,6 @@ export default function App() {
         <FareInfo />
       </main>
       <Footer />
-    </>
+    </ChatProvider>
   )
 }

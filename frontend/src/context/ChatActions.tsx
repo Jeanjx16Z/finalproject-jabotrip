@@ -4,6 +4,10 @@ import { createContext, useContext } from 'react'
 export interface ChatActions {
   /** Buka panel chat dan kirim pertanyaan ini. */
   ask: (question: string) => void
+  /** Buka panel chat saja. */
+  open?: () => void
+  /** Buka panel chat dan isi kolom input tanpa mengirim. */
+  compose?: (text: string) => void
 }
 
 const ChatActionsContext = createContext<ChatActions | null>(null)

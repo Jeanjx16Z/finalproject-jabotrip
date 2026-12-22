@@ -1,3 +1,4 @@
+import { useChatActions } from '../context/ChatActions'
 import type { Theme } from '../hooks/useTheme'
 import { ThemeToggle } from './ThemeToggle'
 
@@ -13,6 +14,7 @@ const NAV = [
 ]
 
 export function Header({ theme, onToggleTheme }: Props) {
+  const chat = useChatActions()
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-surface/95 backdrop-blur">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-3">
@@ -29,12 +31,11 @@ export function Header({ theme, onToggleTheme }: Props) {
               {item.label}
             </a>
           ))}
-          {/* Chat aktif pada M1; sementara dinonaktifkan agar tidak menipu pengguna */}
           <button
             type="button"
-            disabled
-            title="Segera hadir"
-            className="rounded-md px-3 py-2 text-sm font-semibold whitespace-nowrap text-muted opacity-70"
+            disabled={!chat?.open}
+            onClick={() => chat?.open?.()}
+            className="rounded-md px-3 py-2 text-sm font-semibold whitespace-nowrap enabled:hover:bg-accent-soft disabled:text-muted disabled:opacity-70"
           >
             Bantuan Chatbot
           </button>
