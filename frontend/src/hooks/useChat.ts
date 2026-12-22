@@ -3,9 +3,15 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { AnyErrorCode } from '../api/errors'
 import { parseServerMessage } from '../api/guards'
 import { CHAT_MAX_LENGTH, type ChatSource, type ChatStage } from '../api/types'
+import { COOLDOWN_SECONDS, useCooldown } from './useCooldown'
 
-/** Batas diam: diulang setiap ada event, jadi jawaban panjang yang terus mengalir tidak terpotong. */
-const IDLE_TIMEOUT_MS = 30_000
+/**
+ * Batas diam: diulang setiap ada event, jadi jawaban panjang yang terus mengalir tidak terpotong.
+ * Harus lebih besar dari TIMEOUT_S (60 s) di backend/app/agent.py, supaya error dari server sempat tiba.
+ */
+const IDLE_TIMEOUT_MS = 70_000
+/** Jeda sambung ulang bila koneksi gagal terbuka. Habis daftar ini, giliran dianggap gagal. */
+const RECONNECT_DELAYS_MS = [1000, 2000, 4000]
 
 export type ChatItem =
   | { id: number; role: 'user'; text: string }
@@ -32,6 +38,10 @@ export function useChat() {
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const turn = useRef<number | null>(null) // id balon jawaban yang sedang berjalan
   const nextId = useRef(0)
+  const backoff = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const [reconnecting, setReconnecting] = useState(false)
+  const [cooldown, startCooldown] = useCooldown()
+  const blockedUntil = useRef(0)
 
   const update = useCallback((change: (item: BotItem) => BotItem) => {
     const id = turn.current
@@ -44,10 +54,16 @@ export function useChat() {
       update((m) => ({ ...m, pending: false, error }))
       turn.current = null
       clearTimeout(timer.current)
+      clearTimeout(backoff.current)
+      setReconnecting(false)
+      if (error === 'RATE_LIMITED') {
+        blockedUntil.current = Date.now() + COOLDOWN_SECONDS * 1000
+        startCooldown()
+      }
       setStage(null)
       setBusy(false)
     },
-    [update],
+    [startCooldown, update],
   )
 
   /** Lepas socket lama agar event yang terlambat tidak masuk ke giliran berikutnya. */
@@ -65,11 +81,12 @@ export function useChat() {
     }, IDLE_TIMEOUT_MS)
   }, [drop, finish])
 
-  /** Kirim satu pertanyaan. false bila ditolak (kosong, terlalu panjang, atau masih menunggu). */
+  /** Kirim satu pertanyaan. false bila ditolak (kosong, terlalu panjang, masih menunggu, atau sedang jeda). */
   const send = useCallback(
     (raw: string): boolean => {
       const content = raw.trim()
       if (!content || content.length > CHAT_MAX_LENGTH || turn.current !== null) return false
+      if (Date.now() < blockedUntil.current) return false
 
       const userId = nextId.current++
       const botId = nextId.current++
@@ -89,25 +106,40 @@ export function useChat() {
       }
 
       drop()
-      const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws/chat`)
-      socket.current = ws
-      ws.onopen = () => ws.send(payload)
-      ws.onmessage = (event: MessageEvent) => {
-        if (socket.current !== ws || turn.current === null) return
-        const msg = parseServerMessage(event.data)
-        if (!msg) return
-        arm()
-        if (msg.type === 'status') setStage(msg.stage)
-        else if (msg.type === 'token') update((m) => ({ ...m, text: m.text + msg.content }))
-        else if (msg.type === 'sources') update((m) => ({ ...m, sources: msg.sources }))
-        else if (msg.type === 'done') finish()
-        else finish(msg.code)
+      const url = `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws/chat`
+      const connect = (attempt: number) => {
+        const ws = new WebSocket(url)
+        socket.current = ws
+        let sent = false
+        ws.onopen = () => {
+          if (socket.current !== ws) return
+          sent = true
+          setReconnecting(false)
+          ws.send(payload)
+        }
+        ws.onmessage = (event: MessageEvent) => {
+          if (socket.current !== ws || turn.current === null) return
+          const msg = parseServerMessage(event.data)
+          if (!msg) return
+          arm()
+          if (msg.type === 'status') setStage(msg.stage)
+          else if (msg.type === 'token') update((m) => ({ ...m, text: m.text + msg.content }))
+          else if (msg.type === 'sources') update((m) => ({ ...m, sources: msg.sources }))
+          else if (msg.type === 'done') finish()
+          else finish(msg.code)
+        }
+        ws.onclose = () => {
+          if (socket.current !== ws) return
+          socket.current = null
+          if (turn.current === null) return // putus saat diam: disambung lagi pada pesan berikutnya
+          const delay = RECONNECT_DELAYS_MS[attempt]
+          // Sambung ulang hanya bila pesan BELUM terkirim, agar pertanyaan tidak diproses dua kali
+          if (sent || delay === undefined) return finish('NETWORK')
+          setReconnecting(true)
+          backoff.current = setTimeout(() => connect(attempt + 1), delay)
+        }
       }
-      ws.onclose = () => {
-        if (socket.current !== ws) return
-        socket.current = null
-        finish('NETWORK')
-      }
+      connect(0)
       return true
     },
     [arm, drop, finish, sessionId, update],
@@ -129,10 +161,11 @@ export function useChat() {
   useEffect(
     () => () => {
       clearTimeout(timer.current)
+      clearTimeout(backoff.current)
       drop()
     },
     [drop],
   )
 
-  return { items, stage, busy, send, retry }
+  return { items, stage, busy, reconnecting, cooldown, send, retry }
 }

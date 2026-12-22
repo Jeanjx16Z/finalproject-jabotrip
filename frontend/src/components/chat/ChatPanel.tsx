@@ -21,6 +21,8 @@ interface Props {
   items: ChatItem[]
   stage: ChatStage | null
   busy: boolean
+  reconnecting: boolean
+  cooldown: number
   draft: string
   onDraft: (text: string) => void
   onSubmit: () => void
@@ -28,7 +30,7 @@ interface Props {
   onClose: () => void
 }
 
-export function ChatPanel({ items, stage, busy, draft, onDraft, onSubmit, onRetry, onClose }: Props) {
+export function ChatPanel({ items, stage, busy, reconnecting, cooldown, draft, onDraft, onSubmit, onRetry, onClose }: Props) {
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const logRef = useRef<HTMLDivElement>(null)
 
@@ -69,7 +71,7 @@ export function ChatPanel({ items, stage, busy, draft, onDraft, onSubmit, onRetr
               {m.text && <Markdown text={m.text} />}
               {m.pending && !m.text && (
                 <p role="status" className="text-muted">
-                  {STAGE_TEXT[stage ?? 'thinking']}
+                  {reconnecting ? 'Menghubungkan ulang…' : STAGE_TEXT[stage ?? 'thinking']}
                 </p>
               )}
               {m.sources.length > 0 && (
@@ -90,7 +92,7 @@ export function ChatPanel({ items, stage, busy, draft, onDraft, onSubmit, onRetr
                 <div role="alert" className="rounded-lg border border-warn-line bg-warn-bg px-3 py-2 text-warn-ink">
                   <p>{errorText(m.error)}</p>
                   {!NOT_RETRYABLE.includes(m.error) && (
-                    <button type="button" disabled={busy} onClick={() => onRetry(m.id)} className="mt-1 font-semibold underline disabled:opacity-60">
+                    <button type="button" disabled={busy || cooldown > 0} onClick={() => onRetry(m.id)} className="mt-1 font-semibold underline disabled:opacity-60">
                       Coba lagi
                     </button>
                   )}
@@ -126,12 +128,15 @@ export function ChatPanel({ items, stage, busy, draft, onDraft, onSubmit, onRetr
             }}
             className="min-w-0 flex-1 resize-none rounded-xl border border-line bg-bg px-3 py-2 text-base text-ink"
           />
-          <button type="submit" disabled={busy || !draft.trim()} className="rounded-xl bg-cta px-4 py-3 text-sm font-bold text-on-cta disabled:opacity-60">
+          <button type="submit" disabled={busy || cooldown > 0 || !draft.trim()} className="rounded-xl bg-cta px-4 py-3 text-sm font-bold text-on-cta disabled:opacity-60">
             Kirim
           </button>
         </div>
-        <p className="mt-1 text-right text-xs text-muted">
-          {draft.length}/{CHAT_MAX_LENGTH}
+        <p className="mt-1 flex justify-between gap-2 text-xs text-muted">
+          <span>{cooldown > 0 && `Bisa mengirim lagi dalam ${cooldown} detik.`}</span>
+          <span>
+            {draft.length}/{CHAT_MAX_LENGTH}
+          </span>
         </p>
       </form>
     </div>

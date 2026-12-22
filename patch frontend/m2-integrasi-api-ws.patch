@@ -1,0 +1,518 @@
+From c15023568f3c9f0ad1749e2416591fc3a39906d7 Mon Sep 17 00:00:00 2001
+From: Darryl <darryl@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 06:56:07 +0000
+Subject: [PATCH] feat(frontend): integrasi backend asli, reconnect WebSocket,
+ jeda RATE_LIMITED, contract test (M2)
+
+---
+ frontend/.env.backend                         |  1 -
+ frontend/{.env.development => .env.mock}      |  0
+ frontend/README.md                            | 22 +++++
+ frontend/package.json                         |  2 +-
+ frontend/src/api/contract.test.ts             | 46 ++++++++++
+ frontend/src/components/HealthNotice.tsx      |  2 +-
+ frontend/src/components/RouteResults.tsx      |  9 +-
+ frontend/src/components/chat/ChatPanel.tsx    | 17 ++--
+ frontend/src/components/chat/ChatProvider.tsx |  4 +-
+ frontend/src/hooks/useChat.test.ts            | 91 +++++++++++++++++++
+ frontend/src/hooks/useChat.ts                 | 72 ++++++++++-----
+ frontend/src/hooks/useCooldown.ts             | 18 ++++
+ 12 files changed, 252 insertions(+), 32 deletions(-)
+ delete mode 100644 frontend/.env.backend
+ rename frontend/{.env.development => .env.mock} (100%)
+ create mode 100644 frontend/README.md
+ create mode 100644 frontend/src/api/contract.test.ts
+ create mode 100644 frontend/src/hooks/useChat.test.ts
+ create mode 100644 frontend/src/hooks/useCooldown.ts
+
+diff --git a/frontend/.env.backend b/frontend/.env.backend
+deleted file mode 100644
+index a340d7f..0000000
+--- a/frontend/.env.backend
++++ /dev/null
+@@ -1 +0,0 @@
+-VITE_USE_MOCK=false
+diff --git a/frontend/.env.development b/frontend/.env.mock
+similarity index 100%
+rename from frontend/.env.development
+rename to frontend/.env.mock
+diff --git a/frontend/README.md b/frontend/README.md
+new file mode 100644
+index 0000000..6f03ea6
+--- /dev/null
++++ b/frontend/README.md
+@@ -0,0 +1,22 @@
++# Frontend JaboTrip
++
++Butuh Node 22+. Jalankan `npm ci` sekali.
++
++| Perintah | Kegunaan |
++|---|---|
++| `npm run dev` | Pakai backend asli di `http://localhost:8000` (ubah lewat `BACKEND_URL`) |
++| `npm run dev:mock` | Tanpa backend; API dan chat ditiru di browser |
++| `npm test` | Unit dan contract test |
++| `npm run typecheck && npm run lint && npm run build` | Cek sebelum PR |
++
++Menjalankan backend (PowerShell, dari folder `backend`):
++
++```powershell
++python -m venv .venv
++.venv\Scripts\Activate.ps1
++pip install -r requirements-dev.txt
++uvicorn app.main:app --port 8000
++```
++
++Selama `data/` belum ada, backend memakai data contoh FIKTIF. Chat backend juga masih jawaban tiruan.
++Di mode chat tiruan (`dev:mock`), ketik `/error`, `/ratelimit`, atau `/internal` untuk mencoba kondisi error.
+diff --git a/frontend/package.json b/frontend/package.json
+index 5f38586..ed7291e 100644
+--- a/frontend/package.json
++++ b/frontend/package.json
+@@ -8,7 +8,7 @@
+   },
+   "scripts": {
+     "dev": "vite",
+-    "dev:backend": "vite --mode backend",
++    "dev:mock": "vite --mode mock",
+     "build": "tsc --noEmit && vite build",
+     "preview": "vite preview",
+     "lint": "eslint .",
+diff --git a/frontend/src/api/contract.test.ts b/frontend/src/api/contract.test.ts
+new file mode 100644
+index 0000000..ad210b2
+--- /dev/null
++++ b/frontend/src/api/contract.test.ts
+@@ -0,0 +1,46 @@
++import { afterEach, describe, expect, it, vi } from 'vitest'
++
++import contract from '../../../docs/API_CONTRACT.md?raw'
++import { searchRoutes } from './client'
++import { parseRoutesResponse, parseServerMessage } from './guards'
++import { API_ERROR_CODES, CHAT_ERROR_CODES, CHAT_STAGES, SOURCE_ORIGINS } from './types'
++
++/** Test ini gagal bila docs/API_CONTRACT.md berubah tanpa diikuti tipe di frontend. */
++const list = (pattern: RegExp) => contract.match(pattern)![1]!.split('|').sort()
++
++describe('kontrak API v1', () => {
++  afterEach(() => vi.unstubAllGlobals())
++
++  it('daftar nilai di tipe sama dengan dokumen kontrak', () => {
++    const restLine = contract.split(/\r?\n/).find((l) => l.startsWith('Kode:'))!
++    const restCodes = [...restLine.matchAll(/`([A-Z_]+)`/g)].map((m) => m[1]!)
++    expect([...API_ERROR_CODES].sort()).toEqual(restCodes.sort())
++    expect([...CHAT_ERROR_CODES].sort()).toEqual(list(/"code":"([A-Z_|]+)"/))
++    expect([...CHAT_STAGES].sort()).toEqual(list(/"stage":"([a-z|]+)"/))
++    expect([...SOURCE_ORIGINS].sort()).toEqual(list(/"origin":"([a-z|]+)"/))
++  })
++
++  it('setiap contoh pesan server di dokumen diterima', () => {
++    const lines = contract.split(/\r?\n/).filter((l) => /^\{"type":/.test(l) && !l.includes('"message","session_id"'))
++    expect(lines).toHaveLength(5)
++    for (const line of lines) {
++      // Ganti pilihan "a|b|c" dengan pilihan pertama agar menjadi pesan nyata
++      const msg = line.replace(/"(stage|code|origin)":"([^"|]+)\|[^"]*"/g, '"$1":"$2"')
++      expect(parseServerMessage(msg), line).not.toBeNull()
++    }
++  })
++
++  it('contoh respons rute diterima setelah diisi satu pilihan', () => {
++    const block = contract.split('Response:')[1]!.match(/```json\s*([\s\S]*?)```/)![1]!
++    expect(parseRoutesResponse(JSON.parse(block)).routes).toHaveLength(1)
++  })
++
++  it('request rute hanya berisi field kontrak', async () => {
++    const fetchMock = vi.fn().mockResolvedValue(new Response('{"routes":[]}'))
++    vi.stubGlobal('fetch', fetchMock)
++    await searchRoutes({ origin_id: 'a', destination_id: 'b', depart_at: '07:30', mode: 'all' })
++    const [path, init] = fetchMock.mock.calls[0]!
++    expect(path).toBe('/api/routes')
++    expect(Object.keys(JSON.parse(init.body)).sort()).toEqual(['depart_at', 'destination_id', 'mode', 'origin_id'])
++  })
++})
+diff --git a/frontend/src/components/HealthNotice.tsx b/frontend/src/components/HealthNotice.tsx
+index 973ab0b..2618f8a 100644
+--- a/frontend/src/components/HealthNotice.tsx
++++ b/frontend/src/components/HealthNotice.tsx
+@@ -10,7 +10,7 @@ export function HealthNotice({ state }: { state: HealthState }) {
+       : [
+           ...(state.health.llm_configured
+             ? []
+-            : ['Chatbot belum aktif karena kunci API Google belum diisi pada konfigurasi server (.env).']),
++            : ['Kunci API Google belum diisi pada konfigurasi server (.env), jadi chatbot belum memberi jawaban asli. Jawaban yang muncul masih contoh.']),
+           ...(state.health.index_ready
+             ? []
+             : ['Indeks dokumen belum siap, jadi jawaban chatbot belum dapat disertai sumber.']),
+diff --git a/frontend/src/components/RouteResults.tsx b/frontend/src/components/RouteResults.tsx
+index 4167e8c..be14fb8 100644
+--- a/frontend/src/components/RouteResults.tsx
++++ b/frontend/src/components/RouteResults.tsx
+@@ -1,6 +1,7 @@
+ import { useEffect, useRef } from 'react'
+ 
+ import { userMessage } from '../api/errors'
++import { useCooldown } from '../hooks/useCooldown'
+ import type { RouteSearchState } from '../hooks/useRouteSearch'
+ import { RouteCard } from './RouteCard'
+ 
+@@ -38,6 +39,11 @@ export function RouteResults({ state, onRetry }: Props) {
+     if (state.status === 'success' || state.status === 'error') headingRef.current?.focus()
+   }, [state.status])
+ 
++  const [cooldown, startCooldown] = useCooldown()
++  useEffect(() => {
++    if (state.status === 'error' && state.code === 'RATE_LIMITED') startCooldown()
++  }, [state, startCooldown])
++
+   if (state.status === 'idle') return null
+ 
+   const empty =
+@@ -62,10 +68,11 @@ export function RouteResults({ state, onRetry }: Props) {
+           <Notice title="Pencarian belum berhasil">
+             <p>{userMessage(state.code)}</p>
+             {RETRYABLE.has(state.code) && (
+-              <button type="button" onClick={onRetry} className="mt-3 rounded-lg border border-primary px-3 py-1.5 font-semibold text-link hover:bg-accent-soft">
++              <button type="button" onClick={onRetry} disabled={cooldown > 0} className="mt-3 disabled:opacity-60 rounded-lg border border-primary px-3 py-1.5 font-semibold text-link hover:bg-accent-soft">
+                 Coba lagi
+               </button>
+             )}
++            {cooldown > 0 && <p className="mt-2">Bisa dicoba lagi dalam {cooldown} detik.</p>}
+           </Notice>
+         </div>
+       )}
+diff --git a/frontend/src/components/chat/ChatPanel.tsx b/frontend/src/components/chat/ChatPanel.tsx
+index b0fa743..b8ef43e 100644
+--- a/frontend/src/components/chat/ChatPanel.tsx
++++ b/frontend/src/components/chat/ChatPanel.tsx
+@@ -21,6 +21,8 @@ interface Props {
+   items: ChatItem[]
+   stage: ChatStage | null
+   busy: boolean
++  reconnecting: boolean
++  cooldown: number
+   draft: string
+   onDraft: (text: string) => void
+   onSubmit: () => void
+@@ -28,7 +30,7 @@ interface Props {
+   onClose: () => void
+ }
+ 
+-export function ChatPanel({ items, stage, busy, draft, onDraft, onSubmit, onRetry, onClose }: Props) {
++export function ChatPanel({ items, stage, busy, reconnecting, cooldown, draft, onDraft, onSubmit, onRetry, onClose }: Props) {
+   const inputRef = useRef<HTMLTextAreaElement>(null)
+   const logRef = useRef<HTMLDivElement>(null)
+ 
+@@ -69,7 +71,7 @@ export function ChatPanel({ items, stage, busy, draft, onDraft, onSubmit, onRetr
+               {m.text && <Markdown text={m.text} />}
+               {m.pending && !m.text && (
+                 <p role="status" className="text-muted">
+-                  {STAGE_TEXT[stage ?? 'thinking']}
++                  {reconnecting ? 'Menghubungkan ulang…' : STAGE_TEXT[stage ?? 'thinking']}
+                 </p>
+               )}
+               {m.sources.length > 0 && (
+@@ -90,7 +92,7 @@ export function ChatPanel({ items, stage, busy, draft, onDraft, onSubmit, onRetr
+                 <div role="alert" className="rounded-lg border border-warn-line bg-warn-bg px-3 py-2 text-warn-ink">
+                   <p>{errorText(m.error)}</p>
+                   {!NOT_RETRYABLE.includes(m.error) && (
+-                    <button type="button" disabled={busy} onClick={() => onRetry(m.id)} className="mt-1 font-semibold underline disabled:opacity-60">
++                    <button type="button" disabled={busy || cooldown > 0} onClick={() => onRetry(m.id)} className="mt-1 font-semibold underline disabled:opacity-60">
+                       Coba lagi
+                     </button>
+                   )}
+@@ -126,12 +128,15 @@ export function ChatPanel({ items, stage, busy, draft, onDraft, onSubmit, onRetr
+             }}
+             className="min-w-0 flex-1 resize-none rounded-xl border border-line bg-bg px-3 py-2 text-base text-ink"
+           />
+-          <button type="submit" disabled={busy || !draft.trim()} className="rounded-xl bg-cta px-4 py-3 text-sm font-bold text-on-cta disabled:opacity-60">
++          <button type="submit" disabled={busy || cooldown > 0 || !draft.trim()} className="rounded-xl bg-cta px-4 py-3 text-sm font-bold text-on-cta disabled:opacity-60">
+             Kirim
+           </button>
+         </div>
+-        <p className="mt-1 text-right text-xs text-muted">
+-          {draft.length}/{CHAT_MAX_LENGTH}
++        <p className="mt-1 flex justify-between gap-2 text-xs text-muted">
++          <span>{cooldown > 0 && `Bisa mengirim lagi dalam ${cooldown} detik.`}</span>
++          <span>
++            {draft.length}/{CHAT_MAX_LENGTH}
++          </span>
+         </p>
+       </form>
+     </div>
+diff --git a/frontend/src/components/chat/ChatProvider.tsx b/frontend/src/components/chat/ChatProvider.tsx
+index c820d88..638d9d8 100644
+--- a/frontend/src/components/chat/ChatProvider.tsx
++++ b/frontend/src/components/chat/ChatProvider.tsx
+@@ -6,7 +6,7 @@ import { ChatPanel } from './ChatPanel'
+ 
+ /** Tombol chat mengambang + panel, sekaligus menyediakan aksi chat untuk seluruh halaman. */
+ export function ChatProvider({ children }: { children: React.ReactNode }) {
+-  const { items, stage, busy, send, retry } = useChat()
++  const { items, stage, busy, reconnecting, cooldown, send, retry } = useChat()
+   const [isOpen, setOpen] = useState(false)
+   const [draft, setDraft] = useState('')
+   const opener = useRef<HTMLElement | null>(null)
+@@ -55,6 +55,8 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
+           items={items}
+           stage={stage}
+           busy={busy}
++          reconnecting={reconnecting}
++          cooldown={cooldown}
+           draft={draft}
+           onDraft={setDraft}
+           onSubmit={() => {
+diff --git a/frontend/src/hooks/useChat.test.ts b/frontend/src/hooks/useChat.test.ts
+new file mode 100644
+index 0000000..db8dd4e
+--- /dev/null
++++ b/frontend/src/hooks/useChat.test.ts
+@@ -0,0 +1,91 @@
++import { act, renderHook } from '@testing-library/react'
++import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
++
++import { useChat } from './useChat'
++
++class FakeSocket {
++  static OPEN = 1
++  static all: FakeSocket[] = []
++  readyState = 0
++  sent: string[] = []
++  onopen?: () => void
++  onclose?: () => void
++  onmessage?: (e: { data: string }) => void
++  constructor() {
++    FakeSocket.all.push(this)
++  }
++  send(data: string) {
++    this.sent.push(data)
++  }
++  close() {}
++  open() {
++    this.readyState = 1
++    this.onopen?.()
++  }
++}
++
++const last = () => FakeSocket.all.at(-1)!
++const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms))
++
++function start() {
++  const hook = renderHook(() => useChat())
++  act(() => void hook.result.current.send('halo'))
++  return hook
++}
++const answer = (hook: ReturnType<typeof start>) => hook.result.current.items.at(-1)
++
++beforeEach(() => {
++  FakeSocket.all = []
++  vi.useFakeTimers()
++  vi.stubGlobal('WebSocket', FakeSocket)
++})
++afterEach(() => {
++  vi.useRealTimers()
++  vi.unstubAllGlobals()
++})
++
++describe('reconnect dan rate limit', () => {
++  it('menyambung ulang dan mengirim pesan tepat sekali', () => {
++    const hook = start()
++    act(() => last().onclose?.())
++    expect(hook.result.current.reconnecting).toBe(true)
++    wait(1000)
++    act(() => last().open())
++    expect(FakeSocket.all).toHaveLength(2)
++    expect(FakeSocket.all.flatMap((s) => s.sent)).toHaveLength(1)
++    expect(hook.result.current.reconnecting).toBe(false)
++  })
++
++  it('menyerah setelah tiga kali sambung ulang', () => {
++    const hook = start()
++    for (const delay of [1000, 2000, 4000]) {
++      act(() => last().onclose?.())
++      wait(delay)
++    }
++    act(() => last().onclose?.())
++    expect(FakeSocket.all).toHaveLength(4)
++    expect(answer(hook)).toMatchObject({ error: 'NETWORK', pending: false })
++  })
++
++  it('tidak mengirim ulang pesan yang sudah terkirim', () => {
++    const hook = start()
++    act(() => last().open())
++    act(() => last().onclose?.())
++    wait(10_000)
++    expect(FakeSocket.all).toHaveLength(1)
++    expect(answer(hook)).toMatchObject({ error: 'NETWORK' })
++  })
++
++  it('menahan pengiriman selama 10 detik setelah RATE_LIMITED', () => {
++    const hook = start()
++    act(() => last().open())
++    act(() => last().onmessage?.({ data: '{"type":"error","code":"RATE_LIMITED","message":"x"}' }))
++    let accepted = true
++    act(() => void (accepted = hook.result.current.send('lagi')))
++    expect(accepted).toBe(false)
++    for (let i = 0; i < 10; i++) wait(1000)
++    expect(hook.result.current.cooldown).toBe(0)
++    act(() => void (accepted = hook.result.current.send('lagi')))
++    expect(accepted).toBe(true)
++  })
++})
+diff --git a/frontend/src/hooks/useChat.ts b/frontend/src/hooks/useChat.ts
+index b19c4ba..cdf5fdc 100644
+--- a/frontend/src/hooks/useChat.ts
++++ b/frontend/src/hooks/useChat.ts
+@@ -3,9 +3,12 @@ import { useCallback, useEffect, useRef, useState } from 'react'
+ import type { AnyErrorCode } from '../api/errors'
+ import { parseServerMessage } from '../api/guards'
+ import { CHAT_MAX_LENGTH, type ChatSource, type ChatStage } from '../api/types'
++import { COOLDOWN_SECONDS, useCooldown } from './useCooldown'
+ 
+ /** Batas diam: diulang setiap ada event, jadi jawaban panjang yang terus mengalir tidak terpotong. */
+ const IDLE_TIMEOUT_MS = 30_000
++/** Jeda sambung ulang bila koneksi gagal terbuka. Habis daftar ini, giliran dianggap gagal. */
++const RECONNECT_DELAYS_MS = [1000, 2000, 4000]
+ 
+ export type ChatItem =
+   | { id: number; role: 'user'; text: string }
+@@ -32,6 +35,10 @@ export function useChat() {
+   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+   const turn = useRef<number | null>(null) // id balon jawaban yang sedang berjalan
+   const nextId = useRef(0)
++  const backoff = useRef<ReturnType<typeof setTimeout>>(undefined)
++  const [reconnecting, setReconnecting] = useState(false)
++  const [cooldown, startCooldown] = useCooldown()
++  const blockedUntil = useRef(0)
+ 
+   const update = useCallback((change: (item: BotItem) => BotItem) => {
+     const id = turn.current
+@@ -44,10 +51,16 @@ export function useChat() {
+       update((m) => ({ ...m, pending: false, error }))
+       turn.current = null
+       clearTimeout(timer.current)
++      clearTimeout(backoff.current)
++      setReconnecting(false)
++      if (error === 'RATE_LIMITED') {
++        blockedUntil.current = Date.now() + COOLDOWN_SECONDS * 1000
++        startCooldown()
++      }
+       setStage(null)
+       setBusy(false)
+     },
+-    [update],
++    [startCooldown, update],
+   )
+ 
+   /** Lepas socket lama agar event yang terlambat tidak masuk ke giliran berikutnya. */
+@@ -65,11 +78,12 @@ export function useChat() {
+     }, IDLE_TIMEOUT_MS)
+   }, [drop, finish])
+ 
+-  /** Kirim satu pertanyaan. false bila ditolak (kosong, terlalu panjang, atau masih menunggu). */
++  /** Kirim satu pertanyaan. false bila ditolak (kosong, terlalu panjang, masih menunggu, atau sedang jeda). */
+   const send = useCallback(
+     (raw: string): boolean => {
+       const content = raw.trim()
+       if (!content || content.length > CHAT_MAX_LENGTH || turn.current !== null) return false
++      if (Date.now() < blockedUntil.current) return false
+ 
+       const userId = nextId.current++
+       const botId = nextId.current++
+@@ -89,25 +103,40 @@ export function useChat() {
+       }
+ 
+       drop()
+-      const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws/chat`)
+-      socket.current = ws
+-      ws.onopen = () => ws.send(payload)
+-      ws.onmessage = (event: MessageEvent) => {
+-        if (socket.current !== ws || turn.current === null) return
+-        const msg = parseServerMessage(event.data)
+-        if (!msg) return
+-        arm()
+-        if (msg.type === 'status') setStage(msg.stage)
+-        else if (msg.type === 'token') update((m) => ({ ...m, text: m.text + msg.content }))
+-        else if (msg.type === 'sources') update((m) => ({ ...m, sources: msg.sources }))
+-        else if (msg.type === 'done') finish()
+-        else finish(msg.code)
+-      }
+-      ws.onclose = () => {
+-        if (socket.current !== ws) return
+-        socket.current = null
+-        finish('NETWORK')
++      const url = `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws/chat`
++      const connect = (attempt: number) => {
++        const ws = new WebSocket(url)
++        socket.current = ws
++        let sent = false
++        ws.onopen = () => {
++          if (socket.current !== ws) return
++          sent = true
++          setReconnecting(false)
++          ws.send(payload)
++        }
++        ws.onmessage = (event: MessageEvent) => {
++          if (socket.current !== ws || turn.current === null) return
++          const msg = parseServerMessage(event.data)
++          if (!msg) return
++          arm()
++          if (msg.type === 'status') setStage(msg.stage)
++          else if (msg.type === 'token') update((m) => ({ ...m, text: m.text + msg.content }))
++          else if (msg.type === 'sources') update((m) => ({ ...m, sources: msg.sources }))
++          else if (msg.type === 'done') finish()
++          else finish(msg.code)
++        }
++        ws.onclose = () => {
++          if (socket.current !== ws) return
++          socket.current = null
++          if (turn.current === null) return // putus saat diam: disambung lagi pada pesan berikutnya
++          const delay = RECONNECT_DELAYS_MS[attempt]
++          // Sambung ulang hanya bila pesan BELUM terkirim, agar pertanyaan tidak diproses dua kali
++          if (sent || delay === undefined) return finish('NETWORK')
++          setReconnecting(true)
++          backoff.current = setTimeout(() => connect(attempt + 1), delay)
++        }
+       }
++      connect(0)
+       return true
+     },
+     [arm, drop, finish, sessionId, update],
+@@ -129,10 +158,11 @@ export function useChat() {
+   useEffect(
+     () => () => {
+       clearTimeout(timer.current)
++      clearTimeout(backoff.current)
+       drop()
+     },
+     [drop],
+   )
+ 
+-  return { items, stage, busy, send, retry }
++  return { items, stage, busy, reconnecting, cooldown, send, retry }
+ }
+diff --git a/frontend/src/hooks/useCooldown.ts b/frontend/src/hooks/useCooldown.ts
+new file mode 100644
+index 0000000..93825e7
+--- /dev/null
++++ b/frontend/src/hooks/useCooldown.ts
+@@ -0,0 +1,18 @@
++import { useCallback, useEffect, useState } from 'react'
++
++/** Jeda setelah RATE_LIMITED. Kontrak API belum mengirim retry_after, jadi nilainya tetap. */
++export const COOLDOWN_SECONDS = 10
++
++/** Hitung mundur dalam detik. 0 berarti boleh mencoba lagi. */
++export function useCooldown(): [number, () => void] {
++  const [left, setLeft] = useState(0)
++
++  useEffect(() => {
++    if (left === 0) return
++    const timer = setTimeout(() => setLeft(left - 1), 1000)
++    return () => clearTimeout(timer)
++  }, [left])
++
++  const start = useCallback(() => setLeft(COOLDOWN_SECONDS), [])
++  return [left, start]
++}
+-- 
+2.43.0
+

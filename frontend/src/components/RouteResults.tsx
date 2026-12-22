@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 
 import { userMessage } from '../api/errors'
+import { useCooldown } from '../hooks/useCooldown'
 import type { RouteSearchState } from '../hooks/useRouteSearch'
 import { RouteCard } from './RouteCard'
 
@@ -38,6 +39,11 @@ export function RouteResults({ state, onRetry }: Props) {
     if (state.status === 'success' || state.status === 'error') headingRef.current?.focus()
   }, [state.status])
 
+  const [cooldown, startCooldown] = useCooldown()
+  useEffect(() => {
+    if (state.status === 'error' && state.code === 'RATE_LIMITED') startCooldown()
+  }, [state, startCooldown])
+
   if (state.status === 'idle') return null
 
   const empty =
@@ -62,10 +68,11 @@ export function RouteResults({ state, onRetry }: Props) {
           <Notice title="Pencarian belum berhasil">
             <p>{userMessage(state.code)}</p>
             {RETRYABLE.has(state.code) && (
-              <button type="button" onClick={onRetry} className="mt-3 rounded-lg border border-primary px-3 py-1.5 font-semibold text-link hover:bg-accent-soft">
+              <button type="button" onClick={onRetry} disabled={cooldown > 0} className="mt-3 disabled:opacity-60 rounded-lg border border-primary px-3 py-1.5 font-semibold text-link hover:bg-accent-soft">
                 Coba lagi
               </button>
             )}
+            {cooldown > 0 && <p className="mt-2">Bisa dicoba lagi dalam {cooldown} detik.</p>}
           </Notice>
         </div>
       )}

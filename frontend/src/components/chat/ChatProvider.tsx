@@ -6,7 +6,7 @@ import { ChatPanel } from './ChatPanel'
 
 /** Tombol chat mengambang + panel, sekaligus menyediakan aksi chat untuk seluruh halaman. */
 export function ChatProvider({ children }: { children: React.ReactNode }) {
-  const { items, stage, busy, send, retry } = useChat()
+  const { items, stage, busy, reconnecting, cooldown, send, retry } = useChat()
   const [isOpen, setOpen] = useState(false)
   const [draft, setDraft] = useState('')
   const opener = useRef<HTMLElement | null>(null)
@@ -55,6 +55,8 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
           items={items}
           stage={stage}
           busy={busy}
+          reconnecting={reconnecting}
+          cooldown={cooldown}
           draft={draft}
           onDraft={setDraft}
           onSubmit={() => {
