@@ -1,0 +1,44 @@
+import { useChatActions } from '../context/ChatActions'
+
+/**
+ * Tarif & Info. TIDAK ada angka tarif atau jam operasional di sini: kontrak API belum punya
+ * endpoint tarif, dan angka dari mockup bukan data resmi. Pengguna diarahkan ke estimasi pada hasil
+ * pencarian atau ke chatbot yang menjawab dari dokumen bersumber.
+ */
+const OPERATORS = [
+  { name: 'KRL Commuter Line', question: 'Berapa tarif dan jam operasional KRL Commuter Line?' },
+  { name: 'TransJakarta', question: 'Berapa tarif dan jam operasional TransJakarta?' },
+  { name: 'MRT Jakarta', question: 'Berapa tarif dan jam operasional MRT Jakarta?' },
+  { name: 'LRT Jabodebek', question: 'Berapa tarif dan jam operasional LRT Jabodebek?' },
+]
+
+export function FareInfo() {
+  const chat = useChatActions()
+  return (
+    <section id="tarif-info" aria-labelledby="tarif-judul" className="mx-auto max-w-6xl px-4 py-10">
+      <h2 id="tarif-judul" className="text-2xl font-bold">
+        Tarif &amp; Info
+      </h2>
+      <p className="mt-2 max-w-2xl text-muted">
+        Estimasi tarif perjalananmu muncul pada hasil pencarian rute. Untuk tarif dan jam operasional tiap moda,
+        tanyakan ke chatbot, yang menjawab dari dokumen sumber beserta tautannya.
+      </p>
+      <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {OPERATORS.map((op) => (
+          <li key={op.name} className="flex flex-col justify-between gap-4 rounded-2xl border border-line bg-surface p-5">
+            <h3 className="font-bold">{op.name}</h3>
+            <button
+              type="button"
+              disabled={!chat}
+              title={chat ? undefined : 'Segera hadir lewat chatbot'}
+              onClick={() => chat?.ask(op.question)}
+              className="rounded-lg border border-primary px-3 py-2 text-sm font-semibold text-link enabled:hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              Tanya tarif &amp; jam operasional
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

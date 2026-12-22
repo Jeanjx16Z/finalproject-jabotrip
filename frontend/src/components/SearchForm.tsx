@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import type { RouteMode, RouteRequest } from '../api/types'
+import type { RouteMode, RouteRequest, Station } from '../api/types'
 import { isValidHHMM, nowHHMM } from '../lib/format'
 import { ModeTabs } from './ModeTabs'
 import { StationCombobox, type StationFieldValue } from './StationCombobox'
@@ -8,6 +8,8 @@ import { StationCombobox, type StationFieldValue } from './StationCombobox'
 interface Props {
   busy: boolean
   onSubmit: (request: RouteRequest) => void
+  /** Stasiun awal, mis. dari rute populer. Ganti `key` komponen untuk menerapkan nilai baru. */
+  initial?: { origin: Station; destination: Station }
 }
 
 const EMPTY: StationFieldValue = { text: '', station: null }
@@ -18,10 +20,14 @@ interface FieldErrors {
   time?: string
 }
 
-export function SearchForm({ busy, onSubmit }: Props) {
+export function SearchForm({ busy, onSubmit, initial }: Props) {
   const [mode, setMode] = useState<RouteMode>('all')
-  const [origin, setOrigin] = useState<StationFieldValue>(EMPTY)
-  const [destination, setDestination] = useState<StationFieldValue>(EMPTY)
+  const [origin, setOrigin] = useState<StationFieldValue>(() =>
+    initial ? { text: initial.origin.name, station: initial.origin } : EMPTY,
+  )
+  const [destination, setDestination] = useState<StationFieldValue>(() =>
+    initial ? { text: initial.destination.name, station: initial.destination } : EMPTY,
+  )
   const [time, setTime] = useState(() => nowHHMM())
   const [errors, setErrors] = useState<FieldErrors>({})
 

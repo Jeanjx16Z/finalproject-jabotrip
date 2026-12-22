@@ -82,7 +82,7 @@ describe('autocomplete stasiun', () => {
     let calls = 0
     server.use(http.get('/api/stations', () => (calls++, HttpResponse.json([]))))
     const user = userEvent.setup()
-    render(<RouteSearch />)
+    render(<RouteSearch popularRoutes={[]} />)
     await user.type(screen.getByRole('combobox', { name: 'Lokasi awal' }), 'a')
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
     expect(calls).toBe(0)
