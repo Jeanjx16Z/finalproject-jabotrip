@@ -1,0 +1,32 @@
+From d9df67eb7a4892e4f712ad900e53cdb823a2ccab Mon Sep 17 00:00:00 2001
+From: Darryl <darryl@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 04:30:17 +0000
+Subject: [PATCH] test(frontend): tunggu fokus pindah ke judul hasil pencarian
+
+---
+ frontend/src/components/RouteSearch.test.tsx | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/frontend/src/components/RouteSearch.test.tsx b/frontend/src/components/RouteSearch.test.tsx
+index 2c90bda..804d454 100644
+--- a/frontend/src/components/RouteSearch.test.tsx
++++ b/frontend/src/components/RouteSearch.test.tsx
+@@ -1,4 +1,4 @@
+-import { fireEvent, render, screen, within } from '@testing-library/react'
++import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+ import userEvent from '@testing-library/user-event'
+ import { http, HttpResponse } from 'msw'
+ import { describe, expect, it } from 'vitest'
+@@ -167,7 +167,8 @@ describe('hasil pencarian', () => {
+     await fillAndSubmit(user)
+ 
+     const list = await screen.findByRole('list', { name: 'Alternatif rute' })
+-    expect(screen.getByRole('heading', { name: 'Hasil Pencarian' })).toHaveFocus() // fokus pindah saat hasil siap
++    // Fokus dipindah lewat useEffect, bisa sesaat setelah daftar muncul
++    await waitFor(() => expect(screen.getByRole('heading', { name: 'Hasil Pencarian' })).toHaveFocus())
+     const first = within(list).getAllByRole('listitem')[0]!
+     expect(first).toHaveTextContent('Tercepat')
+     expect(first).toHaveTextContent('Paling sedikit transit')
+-- 
+2.43.0
+
