@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
@@ -167,7 +167,8 @@ describe('hasil pencarian', () => {
     await fillAndSubmit(user)
 
     const list = await screen.findByRole('list', { name: 'Alternatif rute' })
-    expect(screen.getByRole('heading', { name: 'Hasil Pencarian' })).toHaveFocus() // fokus pindah saat hasil siap
+    // Fokus dipindah lewat useEffect, bisa sesaat setelah daftar muncul
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Hasil Pencarian' })).toHaveFocus())
     const first = within(list).getAllByRole('listitem')[0]!
     expect(first).toHaveTextContent('Tercepat')
     expect(first).toHaveTextContent('Paling sedikit transit')
