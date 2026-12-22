@@ -3,6 +3,7 @@ import { Header } from './components/Header'
 import { HealthNotice } from './components/HealthNotice'
 import { Hero } from './components/Hero'
 import { MockBadge } from './components/MockBadge'
+import { RouteSearch } from './components/RouteSearch'
 import { useHealth } from './hooks/useHealth'
 import { useTheme } from './hooks/useTheme'
 
@@ -20,6 +21,7 @@ export default function App() {
       <HealthNotice state={health} />
       <main id="konten">
         <Hero />
+        <RouteSearch />
         {/* Kerangka section; isinya diisi pada milestone berikutnya */}
         <section id="peta-rute" className="mx-auto max-w-6xl px-4 py-12">
           <h2 className="text-2xl font-bold">Peta Rute</h2>

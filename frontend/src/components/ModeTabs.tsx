@@ -1,0 +1,41 @@
+import type { RouteMode } from '../api/types'
+
+interface Props {
+  value: RouteMode
+  onChange: (mode: RouteMode) => void
+}
+
+const OPTIONS: Array<{ value: RouteMode; label: string }> = [
+  { value: 'all', label: 'Semua Moda' },
+  { value: 'krl', label: 'KRL' },
+  { value: 'mrt_lrt', label: 'MRT/LRT' },
+]
+
+const pill = 'rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors'
+
+/** Filter moda (radio group). TransJakarta tidak punya mesin rute, jadi dilayani chatbot. */
+export function ModeTabs({ value, onChange }: Props) {
+  return (
+    <div role="radiogroup" aria-label="Moda transportasi" className="flex flex-wrap gap-2">
+      {OPTIONS.map((o) => {
+        const selected = o.value === value
+        return (
+          <button
+            key={o.value}
+            type="button"
+            role="radio"
+            aria-checked={selected}
+            onClick={() => onChange(o.value)}
+            className={`${pill} ${selected ? 'border-primary bg-primary text-on-primary' : 'border-line bg-surface hover:border-primary'}`}
+          >
+            {o.label}
+          </button>
+        )
+      })}
+      {/* Aktif bersama chatbot pada langkah (d); sementara dinonaktifkan */}
+      <button type="button" disabled title="Segera hadir lewat chatbot" className={`${pill} border-line bg-surface text-muted opacity-70`}>
+        TransJakarta
+      </button>
+    </div>
+  )
+}
