@@ -62,6 +62,7 @@ def make_tools(tk: Toolkit) -> list[BaseTool]:
     def search_docs(query: str) -> tuple[str, list[dict]]:
         """Cari di basis pengetahuan transportasi umum Jabodetabek: tarif, jam operasi,
         rute, stasiun/halte, cara bayar, aturan. Gunakan untuk setiap pertanyaan fakta."""
+        query = query[:300]  # batasi panjang argumen yang dikendalikan model
         try:
             hits = tk.qdrant.query_points(
                 s.qdrant_collection, query=tk.embed_query(query),
@@ -124,7 +125,7 @@ def make_tools(tk: Toolkit) -> list[BaseTool]:
         if tk.exa is None or not domains:
             return "Pencarian web tidak aktif.", []
         try:
-            res = tk.exa.search(query, num_results=3, include_domains=domains,
+            res = tk.exa.search(query[:300], num_results=3, include_domains=domains,
                                 contents={"text": {"max_characters": 1500}})
         except Exception:
             logger.exception("web_search gagal")

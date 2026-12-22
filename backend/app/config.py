@@ -19,6 +19,13 @@ class Settings(BaseSettings):
     top_k: int = 5
     # Daftar domain resmi dipisah koma; kosong berarti web_search nonaktif
     exa_domains: str = ""
+    # Keamanan. Aktifkan trust_proxy_headers hanya jika di belakang Nginx/Cloudflare
+    trust_proxy_headers: bool = False
+    allowed_origins: str = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:8080"
+    rate_chat_per_min: int = 10
+    rate_routes_per_min: int = 60
+    rate_global_per_hour: int = 300
+    max_frame_bytes: int = 4096
     qdrant_collection: str = "jabotrip_docs"
     docs_dir: str = "../dokumen"
     data_dir: str = "../data"
