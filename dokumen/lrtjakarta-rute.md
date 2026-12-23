@@ -28,7 +28,7 @@ Stasiun ujung LRT Jakarta adalah Kelapa Gading di utara dan Manggarai di selatan
 
 ## Tahap 1 LRT Jakarta: Kelapa Gading sampai Velodrome
 
-Menurut FAQ resmi LRT Jakarta, Tahap 1 memiliki panjang 5,8 km, dari Stasiun Pegangsaan Dua di Kelapa Gading sampai Stasiun Velodrome di Rawamangun. Waktu tempuh dari ujung ke ujung Tahap 1 sekitar 13 sampai 15 menit, dengan jarak tempuh antarstasiun sekitar 1 sampai 2,5 menit.
+Menurut FAQ resmi LRT Jakarta, Tahap 1 memiliki panjang 5,8 km, dari Stasiun Pegangsaan Dua sampai Stasiun Velodrome di Rawamangun. Stasiun Pegangsaan Dua adalah nama di FAQ untuk stasiun yang di daftar stasiun tercantum sebagai Kelapa Gading (KPG). FAQ menyebut waktu tempuh Tahap 1 sekitar 13 sampai 15 menit; data resmi terbaru di bagian Waktu tempuh LRT Jakarta mencatat Kelapa Gading ke Velodrome 13 menit.
 
 Sumber: https://lrtjakarta.co.id/faq (diakses 2026-12-22).
 
@@ -38,7 +38,7 @@ Menurut data stasiun pada halaman Jadwal Kereta di situs resmi LRT Jakarta (http
 
 ## Waktu tempuh LRT Jakarta
 
-Data resmi yang sama mencantumkan waktu tempuh antarstasiun LRT Jakarta. Kelapa Gading ke Manggarai sekitar 27 menit, begitu juga arah sebaliknya. Contoh lain dari Kelapa Gading: ke Velodrome 13 menit, ke Rawamangun 16 menit, ke Pramuka 19 menit. Waktu antara dua stasiun bersebelahan sekitar 2 sampai 5 menit.
+Data resmi yang sama mencantumkan waktu tempuh antarstasiun LRT Jakarta. Kelapa Gading ke Manggarai sekitar 27 menit, begitu juga arah sebaliknya. Contoh lain dari Kelapa Gading: ke Velodrome 13 menit, ke Rawamangun 16 menit, ke Pramuka 19 menit. Waktu antara dua stasiun bersebelahan sekitar 1 sampai 5 menit.
 
 ## Jadwal operasional LRT Jakarta
 
