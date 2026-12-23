@@ -2,11 +2,14 @@
 from functools import lru_cache
 
 from pydantic import SecretStr
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from app.best_config import BACKEND_DIR, load_best_config
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(env_file=BACKEND_DIR / ".env", extra="ignore")
 
     google_api_key: SecretStr = SecretStr("")
     exa_api_key: SecretStr = SecretStr("")
@@ -16,7 +19,11 @@ class Settings(BaseSettings):
     qdrant_url: str = "http://localhost:6333"
     qdrant_api_key: SecretStr = SecretStr("")
     thinking_level: str = "medium"
+    # Tiga nilai berikut ditimpa best_config.json bila tidak diatur lewat environment
     top_k: int = 5
+    prompt_version: str = "v2"
+    chunk_size: int = 800
+    best_config_path: str = "../evaluation/best_config.json"
     # Daftar domain resmi dipisah koma; kosong berarti web_search nonaktif
     exa_domains: str = ""
     # Keamanan. Aktifkan trust_proxy_headers hanya jika di belakang Nginx/Cloudflare
@@ -30,6 +37,13 @@ class Settings(BaseSettings):
     docs_dir: str = "../dokumen"
     data_dir: str = "../data"
 
+
+    @model_validator(mode="after")
+    def _terapkan_konfigurasi_terbaik(self) -> "Settings":
+        for name, value in load_best_config(self.best_config_path).items():
+            if name not in self.model_fields_set:  # environment tetap menang
+                setattr(self, name, value)
+        return self
 
     @property
     def exa_domain_list(self) -> list[str]:

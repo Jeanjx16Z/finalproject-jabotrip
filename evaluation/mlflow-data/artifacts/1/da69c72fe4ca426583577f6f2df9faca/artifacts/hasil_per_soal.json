@@ -1,0 +1,57 @@
+{
+  "config": {
+    "prompt_version": "v2",
+    "top_k": 5,
+    "chunk_size": 800
+  },
+  "rows": [
+    {
+      "id": "E-001",
+      "kategori": "fakta_dokumen",
+      "jawaban": "Tarif KRL untuk perjalanan sejauh 20 km adalah **Rp3.000**, karena masuk dalam rentang 25 km pertama.",
+      "error": null,
+      "latency_s": 1.7,
+      "tools": [
+        "search_docs"
+      ],
+      "tool_ok": true,
+      "fact_recall": 1.0,
+      "recall_at_k": 1.0,
+      "benar": 1.0,
+      "didukung": 1.0,
+      "alasan": "Jawaban chatbot konsisten dengan acuan dan semua klaim faktualnya didukung oleh data eksternal."
+    },
+    {
+      "id": "E-002",
+      "kategori": "fakta_dokumen",
+      "jawaban": "Untuk perjalanan KRL sejauh sekitar 45 km, estimasi tarif yang harus dibayar adalah **Rp5.000**. \n\nTarif tersebut dihitung berdasarkan ketentuan tarif KRL:\n- **Rp3.000** untuk 25 km pertama.\n- **Rp1.000** tambahan untuk setiap 10 km berikutnya (atau kelipatannya).",
+      "error": null,
+      "latency_s": 1.98,
+      "tools": [
+        "search_docs"
+      ],
+      "tool_ok": true,
+      "fact_recall": 1.0,
+      "recall_at_k": 1.0,
+      "benar": 1.0,
+      "didukung": 1.0,
+      "alasan": "Jawaban chatbot akurat sesuai acuan dan semua klaim faktualnya didukung oleh konteks data eksternal."
+    },
+    {
+      "id": "E-003",
+      "kategori": "fakta_dokumen",
+      "jawaban": "Dasar hukum tarif KRL Commuter Line Jabodetabek diatur dalam **Peraturan Menteri Perhubungan Nomor PM 21 Tahun 2020** tentang Tarif Angkutan Orang dengan Kereta Api Pelayanan Kelas Ekonomi untuk Melaksanakan Kewajiban Pelayanan Publik.",
+      "error": null,
+      "latency_s": 2.27,
+      "tools": [
+        "search_docs"
+      ],
+      "tool_ok": true,
+      "fact_recall": 1.0,
+      "recall_at_k": 1.0,
+      "benar": 1.0,
+      "didukung": 1.0,
+      "alasan": "Jawaban chatbot konsisten dengan acuan dan seluruh klaim faktualnya didukung oleh konteks."
+    }
+  ]
+}

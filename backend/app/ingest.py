@@ -47,7 +47,7 @@ def chunk(body: str, size: int = 800, overlap: int = 100) -> list[str]:
     return chunks
 
 
-def load_points(directory: Path, salt: str) -> dict[str, dict]:
+def load_points(directory: Path, salt: str, size: int = 800) -> dict[str, dict]:
     points, seen = {}, set()
     for path in sorted(directory.glob("*.md")):
         if path.name.lower() == "readme.md":
@@ -56,7 +56,7 @@ def load_points(directory: Path, salt: str) -> dict[str, dict]:
         if meta["doc_id"] in seen:
             raise ValueError(f"doc_id ganda: {meta['doc_id']}")
         seen.add(meta["doc_id"])
-        for text in chunk(body):
+        for text in chunk(body, size=size):
             payload = {**meta, "text": f"{meta['title']}\n{text}"}
             # ID mencakup metadata dan model, sehingga perubahan apa pun memicu embed ulang
             digest = hashlib.sha256((salt + repr(payload)).encode()).hexdigest()
@@ -112,7 +112,7 @@ def main() -> int:
     if not key:
         logger.warning("GOOGLE_API_KEY kosong, ingestion dilewati")
         return 0
-    points = load_points(Path(s.docs_dir), f"{s.embedding_model}:{s.embedding_dim}")
+    points = load_points(Path(s.docs_dir), f"{s.embedding_model}:{s.embedding_dim}", s.chunk_size)
     if not points:
         logger.warning("Tidak ada dokumen di %s, index tidak diubah", s.docs_dir)
         return 0

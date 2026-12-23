@@ -1,9 +1,10 @@
 """Tool agent: search_docs (Qdrant), find_route (graph), web_search (Exa)."""
 import difflib
+import functools
 import logging
 import re
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from urllib.parse import urlparse
 
 from langchain_core.tools import BaseTool, tool
@@ -36,6 +37,8 @@ class Toolkit:
     embed_query: Callable[[str], list[float]]
     network: Network
     exa: object | None = None  # klien Exa; None bila nonaktif
+    # Catatan pemanggilan tool (untuk evaluasi): {"tool", "doc_ids", "text"}
+    log: list = field(default_factory=list)
 
     def resolve_station(self, name: str) -> tuple[str | None, str | None]:
         """Cari id stasiun dari nama. Hasil: (id, pesan_error)."""
@@ -58,7 +61,21 @@ class Toolkit:
 def make_tools(tk: Toolkit) -> list[BaseTool]:
     s = tk.settings
 
+    def recorded(name: str):
+        """Catat setiap pemanggilan tool beserta teks hasilnya."""
+        def deco(fn):
+            @functools.wraps(fn)
+            def inner(*args, **kwargs):
+                entry = {"tool": name, "doc_ids": [], "text": ""}
+                tk.log.append(entry)
+                text, sources = fn(*args, **kwargs)
+                entry["text"] = text
+                return text, sources
+            return inner
+        return deco
+
     @tool(response_format="content_and_artifact")
+    @recorded("search_docs")
     def search_docs(query: str) -> tuple[str, list[dict]]:
         """Cari di basis pengetahuan transportasi umum Jabodetabek: tarif, jam operasi,
         rute, stasiun/halte, cara bayar, aturan. Gunakan untuk setiap pertanyaan fakta."""
@@ -70,6 +87,7 @@ def make_tools(tk: Toolkit) -> list[BaseTool]:
         except Exception:
             logger.exception("search_docs gagal")
             return GAGAL, []
+        tk.log[-1]["doc_ids"] = [h.payload["doc_id"] for h in hits]
         if not hits:
             return "Tidak ada dokumen relevan.", []
         content = "\n\n".join(
@@ -85,6 +103,7 @@ def make_tools(tk: Toolkit) -> list[BaseTool]:
         return wrap(content), sources
 
     @tool(response_format="content_and_artifact")
+    @recorded("find_route")
     def find_route(origin: str, destination: str, depart_at: str = "08:00",
                    mode: str = "all") -> tuple[str, list[dict]]:
         """Cari rute KRL/MRT/LRT antar dua stasiun (nama stasiun) beserta estimasi tarif,
@@ -118,6 +137,7 @@ def make_tools(tk: Toolkit) -> list[BaseTool]:
         return "\n".join(lines), [src]
 
     @tool(response_format="content_and_artifact")
+    @recorded("web_search")
     def web_search(query: str) -> tuple[str, list[dict]]:
         """Cari di situs resmi operator untuk info terkini (gangguan, perubahan jadwal/tarif).
         Gunakan hanya jika search_docs tidak cukup."""

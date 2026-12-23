@@ -129,6 +129,7 @@ def build_live():
 
 def main() -> None:
     from app.config import get_settings
+
     parser = argparse.ArgumentParser()
     parser.add_argument("--repeat", type=int, default=2, help="ulangan per kasus (LLM tidak deterministik)")
     args = parser.parse_args()
