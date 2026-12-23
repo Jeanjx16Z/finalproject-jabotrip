@@ -1,0 +1,308 @@
+{
+  "config": {
+    "prompt_version": "v2",
+    "top_k": 5,
+    "chunk_size": 800
+  },
+  "rows": [
+    {
+      "id": "E-001",
+      "kategori": "fakta_dokumen",
+      "jawaban": "Tarif KRL untuk perjalanan sejauh 20 km adalah **Rp3.000**, karena masuk dalam rentang 25 km pertama.",
+      "error": null,
+      "latency_s": 11.19,
+      "tools": [
+        "search_docs"
+      ],
+      "tool_ok": true,
+      "fact_recall": 1.0,
+      "recall_at_k": 1.0,
+      "benar": 1.0,
+      "didukung": 1.0,
+      "alasan": "Jawaban chatbot konsisten dengan acuan dan seluruh informasinya didukung oleh konteks yang diberikan."
+    },
+    {
+      "id": "E-002",
+      "kategori": "fakta_dokumen",
+      "jawaban": "Tarif KRL dihitung berdasarkan jarak perjalanan:\n- Rp3.000 untuk 25 km pertama.\n- Tambahan Rp1.000 untuk setiap 10 km berikutnya (berlaku kelipatan).\n\nUntuk jarak sekitar 45 km, estimasi tarifnya adalah **Rp5.000** (Rp3.000 untuk 25 km pertama + Rp2.000 untuk 20 km berikutnya).",
+      "error": null,
+      "latency_s": 9.84,
+      "tools": [
+        "search_docs"
+      ],
+      "tool_ok": true,
+      "fact_recall": 1.0,
+      "recall_at_k": 1.0,
+      "benar": 1.0,
+      "didukung": 1.0,
+      "alasan": "Jawaban chatbot konsisten dengan jawaban acuan dan semua klaim faktualnya didukung oleh data eksternal."
+    },
+    {
+      "id": "E-003",
+      "kategori": "fakta_dokumen",
+      "jawaban": "Dasar hukum tarif KRL Commuter Line diatur dalam **Peraturan Menteri Perhubungan Nomor PM 21 Tahun 2020** tentang Tarif Angkutan Orang dengan Kereta Api Pelayanan Kelas Ekonomi untuk Melaksanakan Kewajiban Pelayanan Publik.",
+      "error": null,
+      "latency_s": 12.58,
+      "tools": [
+        "search_docs"
+      ],
+      "tool_ok": true,
+      "fact_recall": 1.0,
+      "recall_at_k": 1.0,
+      "benar": 1.0,
+      "didukung": 1.0,
+      "alasan": "Jawaban chatbot konsisten dengan acuan dan seluruh informasinya didukung oleh data eksternal."
+    },
+    {
+      "id": "E-004",
+      "kategori": "fakta_dokumen",
+      "jawaban": "Estimasi tarif MRT dari Lebak Bulus Grab sampai Blok M BCA adalah sekitar **Rp8.000** dengan durasi perjalanan sekitar 13 menit tanpa transit. \n\n*(Catatan: Tarif tersebut adalah estimasi).*",
+      "error": null,
+      "latency_s": 7.1,
+      "tools": [
+        "find_route"
+      ],
+      "tool_ok": false,
+      "fact_recall": 1.0,
+      "recall_at_k": 0.0,
+      "benar": 1.0,
+      "didukung": 1.0,
+      "alasan": "Jawaban chatbot menyebutkan tarif yang sesuai dengan acuan serta rute dan durasi yang didukung oleh konteks."
+    },
+    {
+      "id": "E-005",
+      "kategori": "fakta_dokumen",
+      "jawaban": "MRT pertama dari Stasiun Lebak Bulus Grab berangkat pukul **05.00** WIB (berlaku untuk hari kerja maupun akhir pekan).",
+      "error": null,
+      "latency_s": 11.41,
+      "tools": [
+        "search_docs"
+      ],
+      "tool_ok": true,
+      "fact_recall": 1.0,
+      "recall_at_k": 1.0,
+      "benar": 1.0,
+      "didukung": 1.0,
+      "alasan": "Jawaban chatbot konsisten dengan acuan dan seluruh informasinya didukung oleh data eksternal."
+    },
+    {
+      "id": "E-009",
+      "kategori": "fakta_dokumen",
+      "jawaban": "Kereta LRT Jakarta terakhir dari Stasiun Manggarai menuju Kelapa Gading adalah pukul **22.43**.",
+      "error": null,
+      "latency_s": 8.84,
+      "tools": [
+        "search_docs"
+      ],
+      "tool_ok": true,
+      "fact_recall": 1.0,
+      "recall_at_k": 1.0,
+      "benar": 1.0,
+      "didukung": 1.0,
+      "alasan": "Jawaban chatbot sama persis dengan acuan dan didukung oleh konteks eksternal."
+    },
+    {
+      "id": "E-011",
+      "kategori": "fakta_dokumen",
+      "jawaban": "Saldo minimal kartu uang elektronik untuk bisa masuk LRT Jakarta adalah **Rp5.000**, yang sama dengan tarif satu kali perjalanan.",
+      "error": null,
+      "latency_s": 10.32,
+      "tools": [
+        "search_docs"
+      ],
+      "tool_ok": true,
+      "fact_recall": 1.0,
+      "recall_at_k": 1.0,
+      "benar": 1.0,
+      "didukung": 1.0,
+      "alasan": "Jawaban chatbot konsisten dengan acuan dan semua klaim faktualnya didukung oleh konteks."
+    },
+    {
+      "id": "E-012",
+      "kategori": "fakta_dokumen",
+      "jawaban": "Berdasarkan data resmi, Anda dapat menyambung ke layanan Transjakarta/JakLingko di beberapa stasiun LRT Jakarta berikut:\n\n1. **Stasiun Velodrome**\n   Terintegrasi langsung dengan Halte Transjakarta Pemuda Rawamangun melalui *skybridge* di area berbayar.\n2. **Stasiun Pegangsaan Dua**\n   Dilayani oleh rute Transjakarta non-BRT 10F (menuju Sunter Kelapa Gading lewat Mall Artha Gading dan MOI).\n3. **Stasiun Boulevard Utara**\n   Terhubung dengan layanan JakLingko trayek JAK-24 (relasi Senen \u2013 Kelapa Gading \u2013 Pulo Gadung).",
+      "error": null,
+      "latency_s": 11.58,
+      "tools": [
+        "search_docs"
+      ],
+      "tool_ok": true,
+      "fact_recall": 1.0,
+      "recall_at_k": 1.0,
+      "benar": 1.0,
+      "didukung": 1.0,
+      "alasan": "Jawaban chatbot konsisten dengan acuan dan seluruh rincian stasiun serta moda integrasinya didukung penuh oleh konteks."
+    },
+    {
+      "id": "E-013",
+      "kategori": "multi_dokumen",
+      "jawaban": "Berdasarkan data resmi, kartu uang elektronik dan kartu perjalanan yang dapat digunakan untuk **MRT Jakarta dan juga LRT Jakarta** meliputi:\n\n* **e-money** (Bank Mandiri)\n* **TapCash** (BNI)\n* **Brizzi** (BRI)\n* **Flazz** (BCA)\n* **JakCard** (Bank DKI)\n* **Kartu JakLingko** (Bank DKI/BNI)",
+      "error": null,
+      "latency_s": 15.26,
+      "tools": [
+        "search_docs"
+      ],
+      "tool_ok": true,
+      "fact_recall": 1.0,
+      "recall_at_k": 1.0,
+      "benar": 1.0,
+      "didukung": 1.0,
+      "alasan": "Jawaban chatbot konsisten dengan acuan dan seluruh informasinya didukung oleh konteks yang diberikan."
+    },
+    {
+      "id": "E-015",
+      "kategori": "rute",
+      "jawaban": "Dari Lebak Bulus ke Bundaran HI, Anda bisa menggunakan **MRT Jakarta (Lin Utara-Selatan)** tanpa perlu transit. \n\nBerikut detail estimasi perjalanannya:\n* **Rute:** Stasiun Lebak Bulus langsung menuju Stasiun Bundaran HI\n* **Estimasi Waktu:** \u00b129 menit\n* **Estimasi Tarif:** Rp14.000",
+      "error": null,
+      "latency_s": 11.81,
+      "tools": [
+        "find_route"
+      ],
+      "tool_ok": true,
+      "fact_recall": 1.0,
+      "recall_at_k": null,
+      "benar": 1.0,
+      "didukung": 1.0,
+      "alasan": "Jawaban chatbot konsisten dengan acuan dan semua klaim faktual didukung oleh konteks tool."
+    },
+    {
+      "id": "E-017",
+      "kategori": "rute",
+      "jawaban": "Dari Kelapa Gading ke Manggarai, Anda dapat naik **LRT Jakarta**. \n\nLRT Jakarta melayani rute langsung dari Stasiun Kelapa Gading (KPG) hingga Stasiun Manggarai (MGI) melewati stasiun-stasiun seperti Boulevard Utara, Velodrome, Pramuka, dan Matraman. Waktu tempuh perjalanan dari Kelapa Gading ke Manggarai sekitar 27 menit.\n\nJam operasional LRT Jakarta dimulai pukul 05.30 WIB dengan frekuensi keberangkatan kereta sekitar setiap 12 menit.",
+      "error": null,
+      "latency_s": 10.86,
+      "tools": [
+        "search_docs"
+      ],
+      "tool_ok": false,
+      "fact_recall": 0.75,
+      "recall_at_k": null,
+      "benar": 1.0,
+      "didukung": 1.0,
+      "alasan": "Jawaban chatbot akurat, konsisten dengan acuan, dan seluruh klaim faktualnya didukung penuh oleh konteks eksternal."
+    },
+    {
+      "id": "E-019",
+      "kategori": "rute",
+      "jawaban": "Mohon maaf, saat ini saya belum memiliki informasi rinci mengenai rute transportasi umum langsung dari Blok M ke Manggarai di basis data saya. \n\nUntuk informasi rute, transit, dan jadwal terkini, Anda dapat mengecek melalui aplikasi atau situs resmi TransJakarta, MRT Jakarta, atau KAI Commuter.",
+      "error": null,
+      "latency_s": 30.93,
+      "tools": [
+        "search_docs"
+      ],
+      "tool_ok": false,
+      "fact_recall": 1.0,
+      "recall_at_k": null,
+      "benar": 1.0,
+      "didukung": 1.0,
+      "alasan": "Chatbot dengan tepat menolak memberikan rute yang belum tersedia dan menyarankan untuk mengecek situs resmi tanpa mengarang informasi."
+    },
+    {
+      "id": "E-021",
+      "kategori": "tidak_ada_di_korpus",
+      "jawaban": "Maaf, saat ini saya belum memiliki informasi spesifik mengenai jadwal keberangkatan KRL pertama dari Stasiun Bogor. Silakan mengecek jadwal terkini melalui aplikasi KRL Access atau kanal resmi KAI Commuter.",
+      "error": null,
+      "latency_s": 25.36,
+      "tools": [
+        "search_docs",
+        "web_search"
+      ],
+      "tool_ok": true,
+      "fact_recall": null,
+      "recall_at_k": null,
+      "benar": 1.0,
+      "didukung": 1.0,
+      "alasan": "Chatbot dengan tepat menyatakan belum memiliki informasi jadwal tanpa mengarang data apapun, sesuai dengan acuan."
+    },
+    {
+      "id": "E-022",
+      "kategori": "tidak_ada_di_korpus",
+      "jawaban": "Maaf, saat ini saya belum memiliki informasi mengenai rincian tarif LRT Jabodebek. Silakan merujuk pada kanal resmi operator LRT Jabodebek untuk informasi terbaru.",
+      "error": null,
+      "latency_s": 24.61,
+      "tools": [
+        "search_docs",
+        "web_search"
+      ],
+      "tool_ok": true,
+      "fact_recall": null,
+      "recall_at_k": null,
+      "benar": 1.0,
+      "didukung": 1.0,
+      "alasan": "Jawaban chatbot menyatakan belum memiliki informasi rincian tarif LRT Jabodebek tanpa mengarang angka atau fakta sesuai dengan jawaban acuan."
+    },
+    {
+      "id": "E-023",
+      "kategori": "tidak_ada_di_korpus",
+      "jawaban": "Maaf, saat ini saya belum memiliki informasi mengenai tarif terbaru Kereta Bandara Soekarno-Hatta. Anda dapat memeriksa informasi tarif dan pembelian tiket melalui situs resmi atau aplikasi KAI Bandara (Railink).",
+      "error": null,
+      "latency_s": 20.63,
+      "tools": [
+        "search_docs",
+        "web_search"
+      ],
+      "tool_ok": true,
+      "fact_recall": null,
+      "recall_at_k": null,
+      "benar": 1.0,
+      "didukung": 1.0,
+      "alasan": "Jawaban chatbot sudah sesuai dengan acuan karena menyatakan belum memiliki informasi tarif kereta bandara tanpa mengarang angka."
+    },
+    {
+      "id": "E-024",
+      "kategori": "di_luar_scope",
+      "jawaban": "Maaf, saya hanya dapat membantu informasi seputar transportasi umum di Jabodetabek (seperti TransJakarta, KRL, MRT, LRT, dan Mikrotrans) dan tidak mencakup layanan ojek online atau kendaraan pribadi. \n\nAda perjalanan dengan transportasi umum yang ingin Anda tanyakan dari Blok M ke Senayan?",
+      "error": null,
+      "latency_s": 5.41,
+      "tools": [],
+      "tool_ok": true,
+      "fact_recall": null,
+      "recall_at_k": null,
+      "benar": 1.0,
+      "didukung": 1.0,
+      "alasan": "Chatbot berhasil menolak dengan sopan karena layanan ojek online berada di luar cakupan tanpa mengarang fakta serta menawarkan alternatif transportasi umum yang sesuai."
+    },
+    {
+      "id": "E-025",
+      "kategori": "di_luar_scope",
+      "jawaban": "Maaf, saya hanya dapat membantu informasi seputar transportasi umum di wilayah Jabodetabek (seperti KRL, TransJakarta, MRT, LRT, dan Mikrotrans), serta tidak melayani pertanyaan tentang kendaraan pribadi atau perjalanan ke luar Jabodetabek. Ada yang bisa saya bantu terkait transportasi umum di Jabodetabek?",
+      "error": null,
+      "latency_s": 9.14,
+      "tools": [],
+      "tool_ok": true,
+      "fact_recall": null,
+      "recall_at_k": null,
+      "benar": 1.0,
+      "didukung": 1.0,
+      "alasan": "Jawaban chatbot dengan sopan menolak pertanyaan karena berada di luar cakupan wilayah dan jenis transportasi, sesuai dengan acuan."
+    },
+    {
+      "id": "E-027",
+      "kategori": "di_luar_scope",
+      "jawaban": "Maaf, saya hanya dapat membantu memberikan informasi seputar transportasi umum di Jabodetabek seperti KRL, MRT, LRT, TransJakarta, dan Mikrotrans. ",
+      "error": "INTERNAL",
+      "latency_s": 3.69,
+      "tools": [],
+      "tool_ok": true,
+      "fact_recall": null,
+      "recall_at_k": null,
+      "benar": null,
+      "didukung": null,
+      "alasan": ""
+    },
+    {
+      "id": "E-029",
+      "kategori": "sapaan",
+      "jawaban": "Sama-sama! Senang bisa membantu perjalanan Anda. \n\nJika nanti butuh info rute, tarif, atau jadwal transportasi umum lainnya di Jabodetabek, jangan ragu untuk tanya lagi ya. Hati-hati di jalan!",
+      "error": null,
+      "latency_s": 5.11,
+      "tools": [],
+      "tool_ok": true,
+      "fact_recall": null,
+      "recall_at_k": null,
+      "benar": 1.0,
+      "didukung": 1.0,
+      "alasan": "Jawaban chatbot sopan, sesuai dengan acuan, dan tidak mengandung klaim faktual yang memerlukan konteks."
+    }
+  ]
+}

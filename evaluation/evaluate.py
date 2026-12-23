@@ -172,19 +172,25 @@ async def search(evaluate_cfg, grid: bool = False) -> dict:
 class Env:
     """Sumber daya Gemini dan indeks Qdrant in-memory (satu indeks per chunk_size)."""
 
-    def __init__(self, settings, docs_dir: Path) -> None:
+    def __init__(self, settings, docs_dir: Path, rpm: float = 12) -> None:
+        from langchain_core.rate_limiters import InMemoryRateLimiter
         from langchain_google_genai import ChatGoogleGenerativeAI, GoogleGenerativeAIEmbeddings
 
         key = settings.google_api_key.get_secret_value()
+        # Satu pembatas untuk agent dan penilai: kuota gratis hanya 15 permintaan/menit per model
+        limiter = InMemoryRateLimiter(requests_per_second=rpm / 60, check_every_n_seconds=0.1,
+                                      max_bucket_size=1)
         self.settings, self.docs_dir, self._indexes = settings, docs_dir, {}
         self.embeddings = GoogleGenerativeAIEmbeddings(
             model=settings.embedding_model, google_api_key=key,
             output_dimensionality=settings.embedding_dim)
         self.model = ChatGoogleGenerativeAI(
             model=settings.llm_model, google_api_key=key,
-            thinking_level=settings.thinking_level, max_retries=2, timeout=45)
+            thinking_level=settings.thinking_level, max_retries=2, timeout=45,
+            rate_limiter=limiter)
         judge = ChatGoogleGenerativeAI(model=settings.llm_model, google_api_key=key,
-                                       thinking_level="low", max_retries=2, timeout=45)
+                                       thinking_level="low", max_retries=2, timeout=45,
+                                       rate_limiter=limiter)
         self._judge = judge.with_structured_output(Penilaian)
 
     def embed_query(self, text: str) -> list[float]:
@@ -202,11 +208,13 @@ class Env:
     async def judge(self, item: dict, answer: str, context: str) -> Penilaian | None:
         prompt = JUDGE_PROMPT.format(pertanyaan=item["pertanyaan"], acuan=item["jawaban_acuan"],
                                      jawaban=answer or "(kosong)", konteks=context[:3500] or "(kosong)")
-        try:
-            return await self._judge.ainvoke(prompt)
-        except Exception as exc:
-            print(f"  penilai gagal: {type(exc).__name__}")
-            return None
+        for attempt in range(3):
+            try:
+                return await self._judge.ainvoke(prompt)
+            except Exception as exc:
+                print(f"  penilai gagal ({type(exc).__name__}), percobaan {attempt + 1}/3")
+                await asyncio.sleep(10 * (attempt + 1))
+        return None
 
 
 async def run_config(env, cfg: dict, items: list[dict], pause: float = 1.0) -> tuple[dict, list[dict]]:
@@ -375,6 +383,7 @@ def main() -> None:
     parser.add_argument("--tracking-uri", default="http://localhost:5000")
     parser.add_argument("--grid", action="store_true", help="seluruh kombinasi (27 run)")
     parser.add_argument("--smoke", action="store_true", help="uji cepat: 3 soal, 1 konfigurasi")
+    parser.add_argument("--rpm", type=float, default=12, help="batas panggilan Gemini per menit")
     parser.add_argument("--pause", type=float, default=1.0, help="jeda antar soal (detik)")
     args = parser.parse_args()
 
@@ -393,7 +402,7 @@ def main() -> None:
     except Exception:
         sys.exit(f"Server MLflow tidak terjangkau di {args.tracking_uri}. Jalankan dulu (lihat evaluation/README.md).")
     mlflow.set_experiment(EXPERIMENT)
-    env = Env(settings, docs_dir)
+    env = Env(settings, docs_dir, args.rpm)
     asyncio.run(run_all(args, env, load_items(set_path), provisional, set_path, docs_dir))
 
 
