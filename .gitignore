@@ -4,3 +4,4 @@ __pycache__/
 node_modules/
 dist/
 qdrant_storage/
+pyrightconfig.json
