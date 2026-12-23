@@ -29,7 +29,7 @@ Jadwal dapat berubah pada hari libur atau acara khusus.
 
 ## Waktu tempuh MRT Jakarta
 
-Waktu tempuh MRT Jakarta dihitung dari selisih jam keberangkatan kereta yang sama di stasiun berurutan pada jadwal resmi. Perjalanan Lebak Bulus ke Bundaran HI sekitar 29 menit. Contoh lain: Blok M ke Bundaran HI sekitar 16 menit, Senayan ke Dukuh Atas sekitar 8 menit. Waktu antarstasiun berkisar 2 sampai 3,5 menit.
+Waktu tempuh MRT Jakarta dihitung dari selisih jam keberangkatan kereta yang sama di stasiun berurutan pada jadwal resmi. Perjalanan Lebak Bulus ke Bundaran HI sekitar 29 menit. Contoh lain: Blok M ke Bundaran HI sekitar 16 menit, Senayan ke Dukuh Atas sekitar 8 menit. Waktu antarstasiun bersebelahan berkisar sekitar 1,8 sampai 3,3 menit.
 
 ## Cara tarif MRT Jakarta dihitung
 
