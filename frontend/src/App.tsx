@@ -6,6 +6,7 @@ import { HealthNotice } from './components/HealthNotice'
 import { Hero } from './components/Hero'
 import { MockBadge } from './components/MockBadge'
 import { RouteSearch } from './components/RouteSearch'
+import { StationList } from './components/StationList'
 import { WhyRide } from './components/WhyRide'
 import { useHealth } from './hooks/useHealth'
 import { useTheme } from './hooks/useTheme'
@@ -26,11 +27,7 @@ export default function App() {
         <Hero />
         <RouteSearch />
         <WhyRide />
-        {/* Peta Rute: kerangka, diisi pada M4 */}
-        <section id="peta-rute" className="mx-auto max-w-6xl px-4 py-12">
-          <h2 className="text-2xl font-bold">Peta Rute</h2>
-          <p className="mt-2 text-muted">Peta rute resmi akan ditampilkan di sini.</p>
-        </section>
+        <StationList />
         <FareInfo />
       </main>
       <Footer />
