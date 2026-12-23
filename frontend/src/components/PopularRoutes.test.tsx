@@ -134,7 +134,7 @@ describe('FareInfo', () => {
       'KRL Commuter Line',
       'TransJakarta',
       'MRT Jakarta',
-      'LRT Jabodebek',
+      'LRT Jakarta',
     ])
     for (const b of screen.getAllByRole('button')) expect(b).toBeDisabled()
   })

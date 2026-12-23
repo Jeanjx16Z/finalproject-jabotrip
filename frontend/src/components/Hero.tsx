@@ -7,7 +7,7 @@ export function Hero() {
           Keliling Jabodetabek Tanpa Macet, Lebih Hemat &amp; Mudah
         </h1>
         <p className="mt-4 max-w-xl text-base leading-relaxed text-white/90 md:text-lg">
-          Cari rute KRL, MRT, dan LRT dengan estimasi tarif dan jam tiba. Untuk TransJakarta dan
+          Cari rute MRT dan LRT Jakarta dengan estimasi tarif dan jam tiba. Untuk KRL, TransJakarta, dan
           pertanyaan lain, tanyakan ke chatbot.
         </p>
       </div>

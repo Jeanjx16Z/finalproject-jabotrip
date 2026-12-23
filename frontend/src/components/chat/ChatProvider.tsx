@@ -12,6 +12,17 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
   const opener = useRef<HTMLElement | null>(null)
   const fab = useRef<HTMLButtonElement>(null)
   const wasOpen = useRef(false)
+  // Di layar kecil panel menutupi seluruh halaman, jadi isi di belakangnya dinonaktifkan
+  const [isSmall, setSmall] = useState(false)
+
+  useEffect(() => {
+    const query = window.matchMedia?.('(max-width: 639px)')
+    if (!query) return
+    const sync = () => setSmall(query.matches)
+    sync()
+    query.addEventListener?.('change', sync)
+    return () => query.removeEventListener?.('change', sync)
+  }, [])
 
   const open = useCallback(() => {
     if (document.activeElement instanceof HTMLElement) opener.current = document.activeElement
@@ -49,9 +60,12 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <ChatActionsProvider value={actions}>
-      {children}
+      <div className="contents" inert={isOpen && isSmall}>
+        {children}
+      </div>
       {isOpen ? (
         <ChatPanel
+          modal={isSmall}
           items={items}
           stage={stage}
           busy={busy}

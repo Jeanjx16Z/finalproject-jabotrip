@@ -9,7 +9,7 @@ interface Props {
 
 const NAV = [
   { href: '#beranda', label: 'Beranda' },
-  { href: '#peta-rute', label: 'Peta Rute' },
+  { href: '#daftar-stasiun', label: 'Stasiun' },
   { href: '#tarif-info', label: 'Tarif & Info' },
 ]
 
@@ -35,7 +35,7 @@ export function Header({ theme, onToggleTheme }: Props) {
             type="button"
             disabled={!chat?.open}
             onClick={() => chat?.open?.()}
-            className="rounded-md px-3 py-2 text-sm font-semibold whitespace-nowrap enabled:hover:bg-accent-soft disabled:text-muted disabled:opacity-70"
+            className="hidden rounded-md px-3 py-2 text-sm font-semibold whitespace-nowrap sm:block enabled:hover:bg-accent-soft disabled:text-muted disabled:opacity-70"
           >
             Bantuan Chatbot
           </button>

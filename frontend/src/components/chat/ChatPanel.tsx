@@ -1,9 +1,16 @@
-import { useEffect, useRef } from 'react'
+import { lazy, Suspense, useEffect, useRef } from 'react'
 
 import { userMessage, type AnyErrorCode } from '../../api/errors'
 import { CHAT_MAX_LENGTH, type ChatStage, type SourceOrigin } from '../../api/types'
 import type { ChatItem } from '../../hooks/useChat'
-import { Markdown, SafeLink } from './Markdown'
+import { SafeLink } from './SafeLink'
+
+/** Dimuat saat jawaban pertama datang. Bila gagal dimuat, tampilkan teks polos (tetap aman). */
+const Markdown = lazy(() =>
+  import('./Markdown')
+    .then((m) => ({ default: m.Markdown }))
+    .catch(() => ({ default: ({ text }: { text: string }) => <p className="whitespace-pre-wrap">{text}</p> })),
+)
 
 const STAGE_TEXT: Record<ChatStage, string> = {
   thinking: 'Sedang berpikir…',
@@ -18,6 +25,7 @@ const errorText = (code: AnyErrorCode) =>
   code === 'INPUT_INVALID' ? 'Pesan tidak dapat diproses. Tulis ulang atau persingkat pesanmu.' : userMessage(code)
 
 interface Props {
+  modal: boolean
   items: ChatItem[]
   stage: ChatStage | null
   busy: boolean
@@ -30,7 +38,7 @@ interface Props {
   onClose: () => void
 }
 
-export function ChatPanel({ items, stage, busy, reconnecting, cooldown, draft, onDraft, onSubmit, onRetry, onClose }: Props) {
+export function ChatPanel({ modal, items, stage, busy, reconnecting, cooldown, draft, onDraft, onSubmit, onRetry, onClose }: Props) {
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const logRef = useRef<HTMLDivElement>(null)
 
@@ -44,6 +52,7 @@ export function ChatPanel({ items, stage, busy, reconnecting, cooldown, draft, o
   return (
     <div
       role="dialog"
+      aria-modal={modal}
       aria-labelledby="chat-judul"
       onKeyDown={(e) => e.key === 'Escape' && onClose()}
       className="fixed inset-0 z-40 flex flex-col bg-surface sm:inset-auto sm:right-4 sm:bottom-4 sm:h-[min(36rem,calc(100dvh-2rem))] sm:w-96 sm:overflow-hidden sm:rounded-2xl sm:border sm:border-line sm:shadow-2xl"
@@ -68,7 +77,11 @@ export function ChatPanel({ items, stage, busy, reconnecting, cooldown, draft, o
             </p>
           ) : (
             <div key={m.id} className="w-fit max-w-[90%] space-y-2 rounded-2xl rounded-bl-sm border border-line bg-surface px-3 py-2 break-words">
-              {m.text && <Markdown text={m.text} />}
+              {m.text && (
+                <Suspense fallback={<p className="whitespace-pre-wrap">{m.text}</p>}>
+                  <Markdown text={m.text} />
+                </Suspense>
+              )}
               {m.pending && !m.text && (
                 <p role="status" className="text-muted">
                   {reconnecting ? 'Menghubungkan ulang…' : STAGE_TEXT[stage ?? 'thinking']}
