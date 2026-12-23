@@ -9,7 +9,7 @@ const OPERATORS = [
   { name: 'KRL Commuter Line', question: 'Berapa tarif dan jam operasional KRL Commuter Line?' },
   { name: 'TransJakarta', question: 'Berapa tarif dan jam operasional TransJakarta?' },
   { name: 'MRT Jakarta', question: 'Berapa tarif dan jam operasional MRT Jakarta?' },
-  { name: 'LRT Jabodebek', question: 'Berapa tarif dan jam operasional LRT Jabodebek?' },
+  { name: 'LRT Jakarta', question: 'Berapa tarif dan jam operasional LRT Jakarta?' },
 ]
 
 export function FareInfo() {

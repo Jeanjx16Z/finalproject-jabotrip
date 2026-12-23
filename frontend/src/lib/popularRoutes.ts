@@ -16,10 +16,13 @@ export type PopularRoute =
   | { kind: 'chat'; id: string; title: string; caption: string; question: string }
 
 export const POPULAR_ROUTES: PopularRoute[] = [
-  { kind: 'search', id: 'depok-sudirman', origin: { name: 'Depok', mode: 'krl' }, destination: { name: 'Sudirman', mode: 'krl' } },
-  { kind: 'search', id: 'bogor-jakarta-kota', origin: { name: 'Bogor', mode: 'krl' }, destination: { name: 'Jakarta Kota', mode: 'krl' } },
-  { kind: 'search', id: 'bekasi-tanah-abang', origin: { name: 'Bekasi', mode: 'krl' }, destination: { name: 'Tanah Abang', mode: 'krl' } },
   { kind: 'search', id: 'lebak-bulus-bundaran-hi', origin: { name: 'Lebak Bulus', mode: 'mrt' }, destination: { name: 'Bundaran HI', mode: 'mrt' } },
+  { kind: 'search', id: 'blok-m-bundaran-hi', origin: { name: 'Blok M', mode: 'mrt' }, destination: { name: 'Bundaran HI', mode: 'mrt' } },
+  { kind: 'search', id: 'fatmawati-dukuh-atas', origin: { name: 'Fatmawati', mode: 'mrt' }, destination: { name: 'Dukuh Atas', mode: 'mrt' } },
+  { kind: 'search', id: 'lebak-bulus-blok-m', origin: { name: 'Lebak Bulus', mode: 'mrt' }, destination: { name: 'Blok M', mode: 'mrt' } },
+  { kind: 'search', id: 'senayan-bundaran-hi', origin: { name: 'Senayan', mode: 'mrt' }, destination: { name: 'Bundaran HI', mode: 'mrt' } },
+  { kind: 'search', id: 'kelapa-gading-manggarai', origin: { name: 'Kelapa Gading', mode: 'lrt' }, destination: { name: 'Manggarai', mode: 'lrt' } },
+  { kind: 'search', id: 'velodrome-kelapa-gading', origin: { name: 'Velodrome', mode: 'lrt' }, destination: { name: 'Kelapa Gading', mode: 'lrt' } },
   {
     kind: 'chat',
     id: 'blok-m-jakarta-kota',
@@ -27,9 +30,6 @@ export const POPULAR_ROUTES: PopularRoute[] = [
     caption: 'TransJakarta · tanya chatbot',
     question: 'Bagaimana naik TransJakarta dari Blok M ke Jakarta Kota?',
   },
-  { kind: 'search', id: 'tangerang-tanah-abang', origin: { name: 'Tangerang', mode: 'krl' }, destination: { name: 'Tanah Abang', mode: 'krl' } },
-  { kind: 'search', id: 'harjamukti-cawang', origin: { name: 'Harjamukti', mode: 'lrt' }, destination: { name: 'Cawang', mode: 'lrt' } },
-  { kind: 'search', id: 'serpong-tanah-abang', origin: { name: 'Serpong', mode: 'krl' }, destination: { name: 'Tanah Abang', mode: 'krl' } },
 ]
 
 const norm = (s: string) => s.trim().toLowerCase()

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 
 import App from '../../App'
 import { setupMockServer } from '../../test/mockServer'
-import { safeUrl } from './Markdown'
+import { safeUrl } from './SafeLink'
 
 const server = setupMockServer()
 const link = ws.link('*/ws/chat')
