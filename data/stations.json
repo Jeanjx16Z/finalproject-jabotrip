@@ -225,5 +225,1006 @@
     ],
     "source_url": "https://lrtjakarta.co.id/schedule",
     "code": "MGI"
+  },
+  {
+    "id": "krl-ancol",
+    "name": "Ancol",
+    "mode": "krl",
+    "lines": [
+      "KRL Tanjung Priok Line"
+    ],
+    "lat": -6.127855,
+    "lon": 106.846456,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-angke",
+    "name": "Angke",
+    "mode": "krl",
+    "lines": [
+      "KRL Cikarang Line"
+    ],
+    "lat": -6.143541,
+    "lon": 106.80069,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-batu-ceper",
+    "name": "Batu Ceper",
+    "mode": "krl",
+    "lines": [
+      "KRL Tangerang Line"
+    ],
+    "lat": -6.172417,
+    "lon": 106.663929,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-bekasi",
+    "name": "Bekasi",
+    "mode": "krl",
+    "lines": [
+      "KRL Cikarang Line"
+    ],
+    "lat": -6.235239,
+    "lon": 106.997128,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-bekasi-timur",
+    "name": "Bekasi Timur",
+    "mode": "krl",
+    "lines": [
+      "KRL Cikarang Line"
+    ],
+    "lat": -6.246315,
+    "lon": 107.016976,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-bni-city",
+    "name": "BNI City",
+    "mode": "krl",
+    "lines": [
+      "KRL Cikarang Line"
+    ],
+    "lat": -6.201353,
+    "lon": 106.818681,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-bogor",
+    "name": "Bogor",
+    "mode": "krl",
+    "lines": [
+      "KRL Bogor Line"
+    ],
+    "lat": -6.594287,
+    "lon": 106.790716,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-bojong-indah",
+    "name": "Bojong Indah",
+    "mode": "krl",
+    "lines": [
+      "KRL Tangerang Line"
+    ],
+    "lat": -6.16055,
+    "lon": 106.735036,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-bojonggede",
+    "name": "Bojonggede",
+    "mode": "krl",
+    "lines": [
+      "KRL Bogor Line"
+    ],
+    "lat": -6.494016,
+    "lon": 106.794959,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-buaran",
+    "name": "Buaran",
+    "mode": "krl",
+    "lines": [
+      "KRL Cikarang Line"
+    ],
+    "lat": -6.215326,
+    "lon": 106.921403,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-cakung",
+    "name": "Cakung",
+    "mode": "krl",
+    "lines": [
+      "KRL Cikarang Line"
+    ],
+    "lat": -6.219089,
+    "lon": 106.952061,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-cawang",
+    "name": "Cawang",
+    "mode": "krl",
+    "lines": [
+      "KRL Bogor Line"
+    ],
+    "lat": -6.24255,
+    "lon": 106.858673,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-cibinong",
+    "name": "Cibinong",
+    "mode": "krl",
+    "lines": [
+      "KRL Bogor Line"
+    ],
+    "lat": -6.463978,
+    "lon": 106.853341,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-cibitung",
+    "name": "Cibitung",
+    "mode": "krl",
+    "lines": [
+      "KRL Cikarang Line"
+    ],
+    "lat": -6.261863,
+    "lon": 107.083237,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-cicayur",
+    "name": "Cicayur",
+    "mode": "krl",
+    "lines": [
+      "KRL Rangkasbitung Line"
+    ],
+    "lat": -6.329981,
+    "lon": 106.618165,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-cikarang",
+    "name": "Cikarang",
+    "mode": "krl",
+    "lines": [
+      "KRL Cikarang Line"
+    ],
+    "lat": -6.255552,
+    "lon": 107.145764,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-cikini",
+    "name": "Cikini",
+    "mode": "krl",
+    "lines": [
+      "KRL Bogor Line"
+    ],
+    "lat": -6.199372,
+    "lon": 106.841856,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-cikoya",
+    "name": "Cikoya",
+    "mode": "krl",
+    "lines": [
+      "KRL Rangkasbitung Line"
+    ],
+    "lat": -6.335739,
+    "lon": 106.411655,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-cilebut",
+    "name": "Cilebut",
+    "mode": "krl",
+    "lines": [
+      "KRL Bogor Line"
+    ],
+    "lat": -6.532102,
+    "lon": 106.800513,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-cilejit",
+    "name": "Cilejit",
+    "mode": "krl",
+    "lines": [
+      "KRL Rangkasbitung Line"
+    ],
+    "lat": -6.353663,
+    "lon": 106.508763,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-cisauk",
+    "name": "Cisauk",
+    "mode": "krl",
+    "lines": [
+      "KRL Rangkasbitung Line"
+    ],
+    "lat": -6.324954,
+    "lon": 106.640591,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-citayam",
+    "name": "Citayam",
+    "mode": "krl",
+    "lines": [
+      "KRL Bogor Line"
+    ],
+    "lat": -6.450029,
+    "lon": 106.802056,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-citeras",
+    "name": "Citeras",
+    "mode": "krl",
+    "lines": [
+      "KRL Rangkasbitung Line"
+    ],
+    "lat": -6.335098,
+    "lon": 106.331842,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-daru",
+    "name": "Daru",
+    "mode": "krl",
+    "lines": [
+      "KRL Rangkasbitung Line"
+    ],
+    "lat": -6.337074,
+    "lon": 106.492137,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-depok",
+    "name": "Depok",
+    "mode": "krl",
+    "lines": [
+      "KRL Bogor Line"
+    ],
+    "lat": -6.405023,
+    "lon": 106.816942,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-depok-baru",
+    "name": "Depok Baru",
+    "mode": "krl",
+    "lines": [
+      "KRL Bogor Line"
+    ],
+    "lat": -6.392071,
+    "lon": 106.821211,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-duren-kalibata",
+    "name": "Duren Kalibata",
+    "mode": "krl",
+    "lines": [
+      "KRL Bogor Line"
+    ],
+    "lat": -6.255446,
+    "lon": 106.855031,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-duri",
+    "name": "Duri",
+    "mode": "krl",
+    "lines": [
+      "KRL Cikarang Line",
+      "KRL Tangerang Line"
+    ],
+    "lat": -6.154441,
+    "lon": 106.801333,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-gang-sentiong",
+    "name": "Gang Sentiong",
+    "mode": "krl",
+    "lines": [
+      "KRL Cikarang Line"
+    ],
+    "lat": -6.185293,
+    "lon": 106.850224,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-gondangdia",
+    "name": "Gondangdia",
+    "mode": "krl",
+    "lines": [
+      "KRL Bogor Line"
+    ],
+    "lat": -6.186924,
+    "lon": 106.832892,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-grogol",
+    "name": "Grogol",
+    "mode": "krl",
+    "lines": [
+      "KRL Tangerang Line"
+    ],
+    "lat": -6.162012,
+    "lon": 106.787257,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-jakarta-kota",
+    "name": "Jakarta Kota",
+    "mode": "krl",
+    "lines": [
+      "KRL Bogor Line",
+      "KRL Tanjung Priok Line"
+    ],
+    "lat": -6.137474,
+    "lon": 106.816133,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-jatake",
+    "name": "Jatake",
+    "mode": "krl",
+    "lines": [
+      "KRL Rangkasbitung Line"
+    ],
+    "lat": -6.335192,
+    "lon": 106.605557,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-jatinegara",
+    "name": "Jatinegara",
+    "mode": "krl",
+    "lines": [
+      "KRL Cikarang Line"
+    ],
+    "lat": -6.215015,
+    "lon": 106.869276,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-jayakarta",
+    "name": "Jayakarta",
+    "mode": "krl",
+    "lines": [
+      "KRL Bogor Line"
+    ],
+    "lat": -6.1428,
+    "lon": 106.823939,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-juanda",
+    "name": "Juanda",
+    "mode": "krl",
+    "lines": [
+      "KRL Bogor Line"
+    ],
+    "lat": -6.167562,
+    "lon": 106.830468,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-jurang-mangu",
+    "name": "Jurang Mangu",
+    "mode": "krl",
+    "lines": [
+      "KRL Rangkasbitung Line"
+    ],
+    "lat": -6.289748,
+    "lon": 106.727485,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-kalideres",
+    "name": "Kalideres",
+    "mode": "krl",
+    "lines": [
+      "KRL Tangerang Line"
+    ],
+    "lat": -6.166159,
+    "lon": 106.702543,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-kampung-bandan",
+    "name": "Kampung Bandan",
+    "mode": "krl",
+    "lines": [
+      "KRL Cikarang Line",
+      "KRL Tanjung Priok Line"
+    ],
+    "lat": -6.132723,
+    "lon": 106.828939,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-kebayoran",
+    "name": "Kebayoran",
+    "mode": "krl",
+    "lines": [
+      "KRL Rangkasbitung Line"
+    ],
+    "lat": -6.237843,
+    "lon": 106.78228,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-kemayoran",
+    "name": "Kemayoran",
+    "mode": "krl",
+    "lines": [
+      "KRL Cikarang Line"
+    ],
+    "lat": -6.160452,
+    "lon": 106.841114,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-klender",
+    "name": "Klender",
+    "mode": "krl",
+    "lines": [
+      "KRL Cikarang Line"
+    ],
+    "lat": -6.21324,
+    "lon": 106.898647,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-klender-baru",
+    "name": "Klender Baru",
+    "mode": "krl",
+    "lines": [
+      "KRL Cikarang Line"
+    ],
+    "lat": -6.217489,
+    "lon": 106.939262,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-kramat",
+    "name": "Kramat",
+    "mode": "krl",
+    "lines": [
+      "KRL Cikarang Line"
+    ],
+    "lat": -6.192266,
+    "lon": 106.855486,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-kranji",
+    "name": "Kranji",
+    "mode": "krl",
+    "lines": [
+      "KRL Cikarang Line"
+    ],
+    "lat": -6.223832,
+    "lon": 106.978889,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-lenteng-agung",
+    "name": "Lenteng Agung",
+    "mode": "krl",
+    "lines": [
+      "KRL Bogor Line"
+    ],
+    "lat": -6.330624,
+    "lon": 106.834817,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-maja",
+    "name": "Maja",
+    "mode": "krl",
+    "lines": [
+      "KRL Rangkasbitung Line"
+    ],
+    "lat": -6.33183,
+    "lon": 106.394932,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-mangga-besar",
+    "name": "Mangga Besar",
+    "mode": "krl",
+    "lines": [
+      "KRL Bogor Line"
+    ],
+    "lat": -6.151262,
+    "lon": 106.827211,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-manggarai",
+    "name": "Manggarai",
+    "mode": "krl",
+    "lines": [
+      "KRL Bogor Line",
+      "KRL Cikarang Line"
+    ],
+    "lat": -6.211095,
+    "lon": 106.850246,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-matraman",
+    "name": "Matraman",
+    "mode": "krl",
+    "lines": [
+      "KRL Cikarang Line"
+    ],
+    "lat": -6.212894,
+    "lon": 106.858905,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-metland-telagamurni",
+    "name": "Metland Telagamurni",
+    "mode": "krl",
+    "lines": [
+      "KRL Cikarang Line"
+    ],
+    "lat": -6.25761,
+    "lon": 107.110235,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-nambo",
+    "name": "Nambo",
+    "mode": "krl",
+    "lines": [
+      "KRL Bogor Line"
+    ],
+    "lat": -6.466816,
+    "lon": 106.905519,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-palmerah",
+    "name": "Palmerah",
+    "mode": "krl",
+    "lines": [
+      "KRL Rangkasbitung Line"
+    ],
+    "lat": -6.208202,
+    "lon": 106.797106,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-parung-panjang",
+    "name": "Parung Panjang",
+    "mode": "krl",
+    "lines": [
+      "KRL Rangkasbitung Line"
+    ],
+    "lat": -6.344251,
+    "lon": 106.568689,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-pasar-minggu",
+    "name": "Pasar Minggu",
+    "mode": "krl",
+    "lines": [
+      "KRL Bogor Line"
+    ],
+    "lat": -6.283767,
+    "lon": 106.844757,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-pasar-minggu-baru",
+    "name": "Pasar Minggu Baru",
+    "mode": "krl",
+    "lines": [
+      "KRL Bogor Line"
+    ],
+    "lat": -6.264298,
+    "lon": 106.851099,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-pasar-senen",
+    "name": "Pasar Senen",
+    "mode": "krl",
+    "lines": [
+      "KRL Cikarang Line"
+    ],
+    "lat": -6.172922,
+    "lon": 106.84415,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-pesing",
+    "name": "Pesing",
+    "mode": "krl",
+    "lines": [
+      "KRL Tangerang Line"
+    ],
+    "lat": -6.1612,
+    "lon": 106.771644,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-pondok-cina",
+    "name": "Pondok Cina",
+    "mode": "krl",
+    "lines": [
+      "KRL Bogor Line"
+    ],
+    "lat": -6.368954,
+    "lon": 106.832094,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-pondok-jati",
+    "name": "Pondok Jati",
+    "mode": "krl",
+    "lines": [
+      "KRL Cikarang Line"
+    ],
+    "lat": -6.208558,
+    "lon": 106.862211,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-pondok-rajeg",
+    "name": "Pondok Rajeg",
+    "mode": "krl",
+    "lines": [
+      "KRL Bogor Line"
+    ],
+    "lat": -6.460783,
+    "lon": 106.824296,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-pondok-ranji",
+    "name": "Pondok Ranji",
+    "mode": "krl",
+    "lines": [
+      "KRL Rangkasbitung Line"
+    ],
+    "lat": -6.277592,
+    "lon": 106.743565,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-poris",
+    "name": "Poris",
+    "mode": "krl",
+    "lines": [
+      "KRL Tangerang Line"
+    ],
+    "lat": -6.169793,
+    "lon": 106.680276,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-rajawali",
+    "name": "Rajawali",
+    "mode": "krl",
+    "lines": [
+      "KRL Cikarang Line"
+    ],
+    "lat": -6.144431,
+    "lon": 106.836594,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-rangkasbitung",
+    "name": "Rangkasbitung",
+    "mode": "krl",
+    "lines": [
+      "KRL Rangkasbitung Line"
+    ],
+    "lat": -6.352763,
+    "lon": 106.250693,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-rawa-buaya",
+    "name": "Rawa Buaya",
+    "mode": "krl",
+    "lines": [
+      "KRL Tangerang Line"
+    ],
+    "lat": -6.162861,
+    "lon": 106.721766,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-rawa-buntu",
+    "name": "Rawa Buntu",
+    "mode": "krl",
+    "lines": [
+      "KRL Rangkasbitung Line"
+    ],
+    "lat": -6.315506,
+    "lon": 106.675047,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-sawah-besar",
+    "name": "Sawah Besar",
+    "mode": "krl",
+    "lines": [
+      "KRL Bogor Line"
+    ],
+    "lat": -6.161782,
+    "lon": 106.828042,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-serpong",
+    "name": "Serpong",
+    "mode": "krl",
+    "lines": [
+      "KRL Rangkasbitung Line"
+    ],
+    "lat": -6.320146,
+    "lon": 106.664746,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-sudimara",
+    "name": "Sudimara",
+    "mode": "krl",
+    "lines": [
+      "KRL Rangkasbitung Line"
+    ],
+    "lat": -6.297274,
+    "lon": 106.711867,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-sudirman",
+    "name": "Sudirman",
+    "mode": "krl",
+    "lines": [
+      "KRL Cikarang Line"
+    ],
+    "lat": -6.202605,
+    "lon": 106.824342,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-taman-kota",
+    "name": "Taman Kota",
+    "mode": "krl",
+    "lines": [
+      "KRL Tangerang Line"
+    ],
+    "lat": -6.158192,
+    "lon": 106.754569,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-tambun",
+    "name": "Tambun",
+    "mode": "krl",
+    "lines": [
+      "KRL Cikarang Line"
+    ],
+    "lat": -6.258129,
+    "lon": 107.054383,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-tanah-abang",
+    "name": "Tanah Abang",
+    "mode": "krl",
+    "lines": [
+      "KRL Cikarang Line",
+      "KRL Rangkasbitung Line"
+    ],
+    "lat": -6.18257,
+    "lon": 106.810664,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-tanah-tinggi",
+    "name": "Tanah Tinggi",
+    "mode": "krl",
+    "lines": [
+      "KRL Tangerang Line"
+    ],
+    "lat": -6.175296,
+    "lon": 106.645749,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-tangerang",
+    "name": "Tangerang",
+    "mode": "krl",
+    "lines": [
+      "KRL Tangerang Line"
+    ],
+    "lat": -6.176828,
+    "lon": 106.630716,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-tanjung-barat",
+    "name": "Tanjung Barat",
+    "mode": "krl",
+    "lines": [
+      "KRL Bogor Line"
+    ],
+    "lat": -6.309692,
+    "lon": 106.838647,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-tanjung-priok",
+    "name": "Tanjung Priok",
+    "mode": "krl",
+    "lines": [
+      "KRL Tanjung Priok Line"
+    ],
+    "lat": -6.110601,
+    "lon": 106.88145,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-tebet",
+    "name": "Tebet",
+    "mode": "krl",
+    "lines": [
+      "KRL Bogor Line"
+    ],
+    "lat": -6.227533,
+    "lon": 106.858419,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-tenjo",
+    "name": "Tenjo",
+    "mode": "krl",
+    "lines": [
+      "KRL Rangkasbitung Line"
+    ],
+    "lat": -6.326878,
+    "lon": 106.460797,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-tigaraksa",
+    "name": "Tigaraksa",
+    "mode": "krl",
+    "lines": [
+      "KRL Rangkasbitung Line"
+    ],
+    "lat": -6.329216,
+    "lon": 106.433092,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-universitas-indonesia",
+    "name": "Universitas Indonesia",
+    "mode": "krl",
+    "lines": [
+      "KRL Bogor Line"
+    ],
+    "lat": -6.360531,
+    "lon": 106.831776,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
+  },
+  {
+    "id": "krl-universitas-pancasila",
+    "name": "Universitas Pancasila",
+    "mode": "krl",
+    "lines": [
+      "KRL Bogor Line"
+    ],
+    "lat": -6.340663,
+    "lon": 106.833922,
+    "source_url": "https://www.kci.id/perjalanan-krl/jadwal-kereta",
+    "coord_source": "openstreetmap"
   }
-]
+]
