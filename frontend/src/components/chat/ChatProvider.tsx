@@ -73,6 +73,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
           cooldown={cooldown}
           draft={draft}
           onDraft={setDraft}
+          onQuick={ask}
           onSubmit={() => {
             if (send(draft)) setDraft('')
           }}
@@ -85,7 +86,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
           type="button"
           onClick={open}
           aria-label="Buka chatbot"
-          className="fixed right-4 bottom-4 z-40 grid size-14 place-items-center rounded-full bg-linear-to-br from-hero-from to-hero-to text-white shadow-xl ring-4 ring-primary/25"
+          className="fab-ring fixed right-4 bottom-4 z-40 grid size-14 place-items-center rounded-full bg-linear-to-br from-hero-from to-hero-to text-white shadow-xl ring-4 ring-primary/25"
         >
           <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5zM9 12h.01M13 12h.01M17 12h.01" />

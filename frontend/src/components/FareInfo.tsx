@@ -1,4 +1,5 @@
 import { useChatActions } from '../context/ChatActions'
+import { ModeLogo } from './ModeLogo'
 
 /**
  * Tarif & Info. TIDAK ada angka tarif atau jam operasional di sini: kontrak API belum punya
@@ -6,10 +7,10 @@ import { useChatActions } from '../context/ChatActions'
  * pencarian atau ke chatbot yang menjawab dari dokumen bersumber.
  */
 const OPERATORS = [
-  { name: 'KRL Commuter Line', question: 'Berapa tarif dan jam operasional KRL Commuter Line?' },
-  { name: 'TransJakarta', question: 'Berapa tarif dan jam operasional TransJakarta?' },
-  { name: 'MRT Jakarta', question: 'Berapa tarif dan jam operasional MRT Jakarta?' },
-  { name: 'LRT Jakarta', question: 'Berapa tarif dan jam operasional LRT Jakarta?' },
+  { name: 'KRL Commuter Line', mode: 'krl', question: 'Berapa tarif dan jam operasional KRL Commuter Line?' },
+  { name: 'TransJakarta', mode: 'transjakarta', question: 'Berapa tarif dan jam operasional TransJakarta?' },
+  { name: 'MRT Jakarta', mode: 'mrt', question: 'Berapa tarif dan jam operasional MRT Jakarta?' },
+  { name: 'LRT Jakarta', mode: 'lrt', question: 'Berapa tarif dan jam operasional LRT Jakarta?' },
 ]
 
 export function FareInfo() {
@@ -26,7 +27,10 @@ export function FareInfo() {
       <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {OPERATORS.map((op) => (
           <li key={op.name} className="flex flex-col justify-between gap-4 rounded-2xl border border-line bg-surface p-5">
-            <h3 className="font-bold">{op.name}</h3>
+            <div className="flex items-center gap-2">
+              <ModeLogo mode={op.mode} size="size-9" />
+              <h3 className="font-bold">{op.name}</h3>
+            </div>
             <button
               type="button"
               disabled={!chat}

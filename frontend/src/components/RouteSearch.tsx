@@ -7,6 +7,7 @@ import type { PopularRoute } from '../lib/popularRoutes'
 import { PopularRoutes } from './PopularRoutes'
 import { RouteResults } from './RouteResults'
 import { SearchForm } from './SearchForm'
+import { WhyRide } from './WhyRide'
 
 interface Props {
   /** Hanya untuk test; lihat PopularRoutes. */
@@ -35,6 +36,7 @@ export function RouteSearch({ popularRoutes }: Props) {
         />
       </div>
       <RouteResults state={state} onRetry={retry} />
+      <WhyRide />
       <PopularRoutes onPick={pickPopular} routes={popularRoutes} />
     </>
   )

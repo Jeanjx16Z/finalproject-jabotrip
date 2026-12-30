@@ -275,7 +275,9 @@ describe('hasil pencarian', () => {
     render(<RouteSearch />)
     await fillAndSubmit(user)
     await user.click((await screen.findAllByRole('button', { name: /Lihat detail langkah/ }))[0]!)
-    expect(document.querySelector('img, script')).toBeNull()
+    // Logo moda di form memang <img>, jadi periksa bagian hasil saja
+    expect(screen.getByRole('region', { name: 'Hasil Pencarian' }).querySelector('img, script')).toBeNull()
+    expect(document.querySelector('script, [onerror], img[src="x"]')).toBeNull()
     expect(screen.getAllByText(/<img src=x/).length).toBeGreaterThan(0)
   })
 })

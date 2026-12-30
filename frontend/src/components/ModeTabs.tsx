@@ -1,18 +1,19 @@
 import type { RouteMode } from '../api/types'
 import { useChatActions } from '../context/ChatActions'
+import { ModeLogo } from './ModeLogo'
 
 interface Props {
   value: RouteMode
   onChange: (mode: RouteMode) => void
 }
 
-const OPTIONS: Array<{ value: RouteMode; label: string }> = [
-  { value: 'all', label: 'Semua Moda' },
-  { value: 'krl', label: 'KRL' },
-  { value: 'mrt_lrt', label: 'MRT/LRT' },
+const OPTIONS: Array<{ value: RouteMode; label: string; logos: string[] }> = [
+  { value: 'all', label: 'Semua Moda', logos: [] },
+  { value: 'krl', label: 'KRL', logos: ['krl'] },
+  { value: 'mrt_lrt', label: 'MRT/LRT', logos: ['mrt', 'lrt'] },
 ]
 
-const pill = 'rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors'
+const pill = 'inline-flex min-h-11 items-center gap-2 rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors'
 
 /** Filter moda (radio group). TransJakarta tidak punya mesin rute, jadi dilayani chatbot. */
 export function ModeTabs({ value, onChange }: Props) {
@@ -30,6 +31,9 @@ export function ModeTabs({ value, onChange }: Props) {
             onClick={() => onChange(o.value)}
             className={`${pill} ${selected ? 'border-primary bg-primary text-on-primary' : 'border-line bg-surface hover:border-primary'}`}
           >
+            {o.logos.map((m) => (
+              <ModeLogo key={m} mode={m} size="size-7" />
+            ))}
             {o.label}
           </button>
         )
@@ -42,6 +46,7 @@ export function ModeTabs({ value, onChange }: Props) {
         onClick={() => chat?.compose?.('Bagaimana naik TransJakarta dari ')}
         className={`${pill} border-line bg-surface enabled:hover:border-primary disabled:text-muted disabled:opacity-70`}
       >
+        <ModeLogo mode="transjakarta" size="size-7" />
         TransJakarta
       </button>
     </div>

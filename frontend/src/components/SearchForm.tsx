@@ -56,6 +56,7 @@ export function SearchForm({ busy, onSubmit, initial }: Props) {
     <form onSubmit={submit} noValidate aria-label="Cari rute" className="space-y-4 rounded-2xl border border-line bg-surface p-4 shadow-xl md:p-6">
       <ModeTabs value={mode} onChange={setMode} />
 
+      <div className="grid items-start gap-3 lg:grid-cols-[1fr_22rem]">
       <div className="grid items-start gap-3 md:grid-cols-[1fr_auto_1fr]">
         <StationCombobox label="Lokasi awal" value={origin} onChange={setOrigin} error={errors.origin} />
         <button
@@ -71,7 +72,7 @@ export function SearchForm({ busy, onSubmit, initial }: Props) {
         <StationCombobox label="Lokasi tujuan" value={destination} onChange={setDestination} error={errors.destination} />
       </div>
 
-      <div className="grid gap-3 md:grid-cols-[12rem_1fr] md:items-end">
+      <div className="grid items-start gap-3 md:grid-cols-[8.5rem_1fr]">
         <div>
           <label htmlFor="depart-time" className="mb-1 block text-sm font-semibold text-muted">
             Jam berangkat
@@ -94,10 +95,11 @@ export function SearchForm({ busy, onSubmit, initial }: Props) {
         <button
           type="submit"
           disabled={busy}
-          className="rounded-xl bg-cta px-4 py-3 text-base font-bold text-on-cta transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
+          className="rounded-xl bg-cta md:mt-6 px-4 py-3 text-base font-bold text-on-cta transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
         >
           {busy ? 'Mencari rute…' : 'Cari Rute & Estimasi'}
         </button>
+      </div>
       </div>
     </form>
   )
