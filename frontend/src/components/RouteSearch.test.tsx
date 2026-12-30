@@ -17,12 +17,23 @@ async function pick(user: User, field: string, query: string, option: RegExp) {
   await user.click(await screen.findByRole('option', { name: option }))
 }
 
-async function fillAndSubmit(user: User, time = '07:30') {
-  await pick(user, 'Lokasi awal', 'alfa', /Contoh Alfa.*KRL/)
+async function fillAndSubmit(user: User, time = '07:30', origin = /Contoh Alfa.*KRL/) {
+  await pick(user, 'Lokasi awal', 'alfa', origin)
   await pick(user, 'Lokasi tujuan', 'beta', /Contoh Beta/)
   fireEvent.change(screen.getByLabelText('Jam berangkat'), { target: { value: time } })
   await user.click(screen.getByRole('button', { name: 'Cari Rute & Estimasi' }))
 }
+
+/** Stasiun contoh dengan moda tertentu, karena saran kini mengikuti tab. */
+const stationsOf = (mode: string) =>
+  http.get('/api/stations', ({ request }) => {
+    const q = new URL(request.url).searchParams.get('q')!.toLowerCase()
+    return HttpResponse.json(
+      ['Alfa', 'Beta']
+        .map((n) => ({ id: `mock-${n.toLowerCase()}`, name: `Contoh ${n}`, mode, lines: [] }))
+        .filter((x) => x.name.toLowerCase().includes(q)),
+    )
+  })
 
 describe('autocomplete stasiun', () => {
   it('menampilkan saran dan menetapkan pilihan dengan klik', async () => {
@@ -150,13 +161,101 @@ describe('form dan kontrol', () => {
     )
     const user = userEvent.setup()
     render(<RouteSearch />)
-    expect(screen.getByRole('radio', { name: 'Semua Moda' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Semua' })).toBeChecked()
     expect(screen.getByRole('button', { name: 'TransJakarta' })).toBeDisabled()
-    await user.click(screen.getByRole('radio', { name: 'MRT/LRT' }))
-    expect(screen.getByRole('radio', { name: 'MRT/LRT' })).toBeChecked()
-    await fillAndSubmit(user, '21:15')
+    server.use(stationsOf('mrt'))
+    await user.click(screen.getByRole('radio', { name: 'MRT' }))
+    expect(screen.getByRole('radio', { name: 'MRT' })).toBeChecked()
+    await fillAndSubmit(user, '21:15', /Contoh Alfa/)
     await screen.findByText('Hasil Pencarian')
     expect(body).toEqual({ origin_id: 'mock-alfa', destination_id: 'mock-beta', depart_at: '21:15', mode: 'mrt_lrt' })
+  })
+})
+
+describe('saran stasiun mengikuti tab moda', () => {
+  const station = (mode: string) => ({ id: mode, name: `Halte ${mode}`, mode, lines: [] })
+
+  it('hanya menyarankan stasiun moda terpilih dan mengosongkan pilihan moda lain', async () => {
+    server.use(http.get('/api/stations', () => HttpResponse.json(['krl', 'mrt', 'lrt'].map(station))))
+    const user = userEvent.setup()
+    render(<RouteSearch />)
+    const input = screen.getByRole('combobox', { name: 'Lokasi awal' })
+
+    await user.click(screen.getByRole('radio', { name: 'MRT' }))
+    await user.type(input, 'Halte')
+    expect(await screen.findByRole('option', { name: /Halte mrt/ })).toBeInTheDocument()
+    expect(screen.getAllByRole('option')).toHaveLength(1)
+    await user.click(screen.getByRole('option'))
+
+    await user.click(screen.getByRole('radio', { name: 'Semua' }))
+    expect(input).toHaveValue('Halte mrt')
+    await user.click(screen.getByRole('radio', { name: 'KRL' }))
+    expect(input).toHaveValue('')
+  })
+})
+
+describe('rute dengan jalan kaki', () => {
+  it('menulis "Jalan kaki" tanpa kode moda, dan garisnya terbagi per ruas', async () => {
+    const step = (mode: string, line: string, from: string, to: string) => ({ from, to, mode, line, duration_min: 10 })
+    server.use(
+      http.post('/api/routes', () =>
+        HttpResponse.json({
+          routes: [
+            {
+              labels: ['tercepat'],
+              modes: ['mrt', 'krl'],
+              depart_at: '07:30',
+              arrive_at: '08:00',
+              duration_min: 30,
+              transfers: 1,
+              fare_idr: 3000,
+              is_estimate: true,
+              steps: [step('mrt', 'MRT A', 'A', 'B'), step('transfer', 'Jalan kaki', 'B', 'C'), step('krl', 'KRL B', 'C', 'D')],
+            },
+          ],
+        }),
+      ),
+    )
+    const user = userEvent.setup()
+    const { container } = render(<RouteSearch />)
+    await fillAndSubmit(user)
+    await user.click(await screen.findByRole('button', { name: /Lihat detail langkah/ }))
+    expect(container.textContent).toContain('Jalan kaki: B → C')
+    expect(container.textContent).not.toMatch(/transfer jalan kaki/i)
+    expect([...container.querySelectorAll('[data-leg]')].map((e) => e.getAttribute('data-leg'))).toEqual(['mrt', 'transfer', 'krl'])
+  })
+})
+
+describe('filter MRT/LRT dan simpan rute', () => {
+  const route = (mode: string): Route => ({
+    labels: ['tercepat'],
+    modes: [mode],
+    depart_at: '07:30',
+    arrive_at: '08:00',
+    duration_min: 30,
+    transfers: 0,
+    fare_idr: 3000,
+    is_estimate: true,
+    steps: [{ from: 'A', to: 'B', mode, line: 'Jalur', duration_min: 30 }],
+  })
+
+  it('tab LRT hanya menampilkan rute LRT, dan rute bisa disimpan lalu dibatalkan', async () => {
+    localStorage.clear()
+    server.use(http.post('/api/routes', () => HttpResponse.json({ routes: [route('mrt'), route('lrt')] })))
+    const user = userEvent.setup()
+    server.use(stationsOf('lrt'))
+    render(<RouteSearch />)
+    await user.click(screen.getByRole('radio', { name: 'LRT' }))
+    await fillAndSubmit(user, '07:30', /Contoh Alfa/)
+    const list = await screen.findByRole('list', { name: 'Alternatif rute' })
+    expect(within(list).getAllByRole('button', { name: /Simpan rute/ })).toHaveLength(1)
+
+    await user.click(within(list).getByRole('button', { name: /Simpan rute/ }))
+    expect(screen.getByRole('region', { name: 'Rute tersimpan' })).toHaveTextContent('Contoh Alfa ke Contoh Beta')
+    expect(localStorage.getItem('jt-fav')).toContain('mock-alfa')
+
+    await user.click(within(list).getByRole('button', { name: /Tersimpan/ }))
+    expect(screen.queryByRole('region', { name: 'Rute tersimpan' })).not.toBeInTheDocument()
   })
 })
 
@@ -275,7 +374,9 @@ describe('hasil pencarian', () => {
     render(<RouteSearch />)
     await fillAndSubmit(user)
     await user.click((await screen.findAllByRole('button', { name: /Lihat detail langkah/ }))[0]!)
-    expect(document.querySelector('img, script')).toBeNull()
+    // Logo moda di form memang <img>, jadi periksa bagian hasil saja
+    expect(screen.getByRole('region', { name: 'Hasil Pencarian' }).querySelector('img, script')).toBeNull()
+    expect(document.querySelector('script, [onerror], img[src="x"]')).toBeNull()
     expect(screen.getAllByText(/<img src=x/).length).toBeGreaterThan(0)
   })
 })

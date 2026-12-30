@@ -9,7 +9,7 @@ interface Props {
 
 const NAV = [
   { href: '#beranda', label: 'Beranda' },
-  { href: '#daftar-stasiun', label: 'Stasiun' },
+  { href: '#diagram-jalur', label: 'Peta Rute' },
   { href: '#tarif-info', label: 'Tarif & Info' },
 ]
 

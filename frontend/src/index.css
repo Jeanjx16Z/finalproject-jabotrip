@@ -83,3 +83,67 @@ body {
     scroll-behavior: auto;
   }
 }
+
+/* Animasi hero dan kartu, mengikuti mockup */
+.hero-rail {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 5.5rem;
+  height: 3px;
+  background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.6) 0 14px, transparent 14px 24px);
+}
+.hero-train {
+  position: absolute;
+  bottom: calc(5.5rem + 3px);
+  left: 0;
+  display: flex;
+  gap: 3px;
+  animation: train 12s linear infinite;
+}
+.hero-train i {
+  width: 46px;
+  height: 22px;
+  border-radius: 5px;
+  background: linear-gradient(#fff 0 4px, #0b3b57 4px 13px, #fff 13px 17px, #e8503a 17px);
+}
+.hero-train i:last-child {
+  border-radius: 5px 16px 5px 5px;
+}
+@keyframes train {
+  from { transform: translateX(-160px); }
+  to { transform: translateX(100vw); }
+}
+.rise {
+  animation: rise 0.45s ease backwards;
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(16px); }
+}
+.fab-ring::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 2px solid var(--primary);
+  animation: ring 2.8s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes ring {
+  from { transform: scale(1); opacity: 0.6; }
+  to { transform: scale(1.5); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-train { display: none; }
+  .rise, .fab-ring::after { animation: none; }
+}
+
+.vehicle {
+  animation: ride 6s ease-in-out infinite alternate;
+}
+@keyframes ride {
+  from { left: 6%; }
+  to { left: calc(94% - 2rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vehicle { animation: none; left: 6%; }
+}

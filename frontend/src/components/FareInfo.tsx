@@ -1,15 +1,39 @@
 import { useChatActions } from '../context/ChatActions'
+import { ModeLogo } from './ModeLogo'
 
 /**
- * Tarif & Info. TIDAK ada angka tarif atau jam operasional di sini: kontrak API belum punya
- * endpoint tarif, dan angka dari mockup bukan data resmi. Pengguna diarahkan ke estimasi pada hasil
- * pencarian atau ke chatbot yang menjawab dari dokumen bersumber.
+ * Tarif & Info. Angka disalin dari folder dokumen/ tim (bukan dari mockup), masing-masing dengan
+ * tautan sumber. Perbarui bersama dokumennya bila tarif berubah.
  */
 const OPERATORS = [
-  { name: 'KRL Commuter Line', question: 'Berapa tarif dan jam operasional KRL Commuter Line?' },
-  { name: 'TransJakarta', question: 'Berapa tarif dan jam operasional TransJakarta?' },
-  { name: 'MRT Jakarta', question: 'Berapa tarif dan jam operasional MRT Jakarta?' },
-  { name: 'LRT Jakarta', question: 'Berapa tarif dan jam operasional LRT Jakarta?' },
+  {
+    name: 'KRL Commuter Line',
+    mode: 'krl',
+    fare: 'Rp3.000 untuk 25 km pertama, lalu tambah Rp1.000 per 10 km berikutnya.',
+    source: 'https://peraturan.go.id/files/bn463-2020.pdf',
+    question: 'Berapa tarif dan jam operasional KRL Commuter Line?',
+  },
+  {
+    name: 'TransJakarta',
+    mode: 'transjakarta',
+    fare: 'Data tarif belum ada di dokumen kami.',
+    source: null,
+    question: 'Berapa tarif dan jam operasional TransJakarta?',
+  },
+  {
+    name: 'MRT Jakarta',
+    mode: 'mrt',
+    fare: 'Rp3.000 sampai Rp14.000, tergantung stasiun asal dan tujuan.',
+    source: 'https://jdih.jakarta.go.id/link/download-fulltext/4990',
+    question: 'Berapa tarif dan jam operasional MRT Jakarta?',
+  },
+  {
+    name: 'LRT Jakarta',
+    mode: 'lrt',
+    fare: 'Rp5.000 untuk semua pasangan stasiun.',
+    source: 'https://lrtjakarta.co.id/schedule',
+    question: 'Berapa tarif dan jam operasional LRT Jakarta?',
+  },
 ]
 
 export function FareInfo() {
@@ -17,16 +41,23 @@ export function FareInfo() {
   return (
     <section id="tarif-info" aria-labelledby="tarif-judul" className="mx-auto max-w-6xl px-4 py-10">
       <h2 id="tarif-judul" className="text-2xl font-bold">
-        Tarif &amp; Info
+        Tarif &amp; Info Singkat
       </h2>
-      <p className="mt-2 max-w-2xl text-muted">
-        Estimasi tarif perjalananmu muncul pada hasil pencarian rute. Untuk tarif dan jam operasional tiap moda,
-        tanyakan ke chatbot, yang menjawab dari dokumen sumber beserta tautannya.
-      </p>
       <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {OPERATORS.map((op) => (
           <li key={op.name} className="flex flex-col justify-between gap-4 rounded-2xl border border-line bg-surface p-5">
-            <h3 className="font-bold">{op.name}</h3>
+            <div className="flex items-center gap-2">
+              <ModeLogo mode={op.mode} size="size-9" />
+              <h3 className="font-bold">{op.name}</h3>
+            </div>
+            <p className="text-sm text-muted">
+              {op.fare}{' '}
+              {op.source && (
+                <a href={op.source} target="_blank" rel="noopener noreferrer" className="text-link underline">
+                  Sumber
+                </a>
+              )}
+            </p>
             <button
               type="button"
               disabled={!chat}
@@ -39,6 +70,7 @@ export function FareInfo() {
           </li>
         ))}
       </ul>
+      <p className="mt-3 text-sm text-muted">Catatan: menurut dokumen per Desember 2026. Periksa info resmi operator sebelum berangkat.</p>
     </section>
   )
 }

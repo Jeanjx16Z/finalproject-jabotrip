@@ -35,7 +35,14 @@ export function useRouteSearch() {
     if (lastRequestRef.current) void search(lastRequestRef.current)
   }, [search])
 
+  /** Kembali ke keadaan awal dan batalkan pencarian yang masih berjalan. */
+  const reset = useCallback(() => {
+    controllerRef.current?.abort()
+    lastRequestRef.current = null
+    setState({ status: 'idle' })
+  }, [])
+
   useEffect(() => () => controllerRef.current?.abort(), [])
 
-  return { state, search, retry }
+  return { state, search, retry, reset }
 }

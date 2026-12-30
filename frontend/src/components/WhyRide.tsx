@@ -6,7 +6,7 @@ const REASONS = [
   { icon: '💰', title: 'Hemat Biaya', text: 'Tarif transportasi umum umumnya lebih terjangkau dibanding bensin, parkir, dan tol.' },
   { icon: '🚦', title: 'Bebas Macet', text: 'KRL, MRT, dan LRT berjalan di jalurnya sendiri, jadi tidak ikut terjebak kemacetan jalan raya.' },
   { icon: '🌿', title: 'Ramah Lingkungan', text: 'Emisi per penumpang umumnya lebih rendah dibanding kendaraan pribadi.' },
-  { icon: '⏱️', title: 'Waktu Lebih Terduga', text: 'Jalur khusus membuat waktu tempuh lebih mudah diperkirakan. Hasil di sini berupa estimasi, bukan jadwal real-time.' },
+  { icon: '⏱️', title: 'Waktu Lebih Pasti', text: 'Jalur khusus membuat waktu tempuh lebih mudah diperkirakan. Hasil di sini berupa estimasi, bukan jadwal real-time.' },
 ]
 
 export function WhyRide() {

@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useRef } from 'react'
 import { userMessage, type AnyErrorCode } from '../../api/errors'
 import { CHAT_MAX_LENGTH, type ChatStage, type SourceOrigin } from '../../api/types'
 import type { ChatItem } from '../../hooks/useChat'
+import { ModeBadge } from '../ModeBadge'
 import { SafeLink } from './SafeLink'
 
 /** Dimuat saat jawaban pertama datang. Bila gagal dimuat, tampilkan teks polos (tetap aman). */
@@ -17,6 +18,7 @@ const STAGE_TEXT: Record<ChatStage, string> = {
   searching: 'Mencari informasi…',
   routing: 'Menghitung rute…',
 }
+const QUICK = ['Tarif KRL berapa?', 'Jam operasional MRT', 'Dari Depok ke Sudirman', 'Kenapa naik transum?']
 const ORIGIN_TEXT: Record<SourceOrigin, string> = { dokumen: 'Dokumen', web: 'Web', graph: 'Data rute' }
 const NOT_RETRYABLE: AnyErrorCode[] = ['LLM_NOT_CONFIGURED', 'INPUT_INVALID']
 
@@ -34,11 +36,12 @@ interface Props {
   draft: string
   onDraft: (text: string) => void
   onSubmit: () => void
+  onQuick: (question: string) => void
   onRetry: (id: number) => void
   onClose: () => void
 }
 
-export function ChatPanel({ modal, items, stage, busy, reconnecting, cooldown, draft, onDraft, onSubmit, onRetry, onClose }: Props) {
+export function ChatPanel({ modal, items, stage, busy, reconnecting, cooldown, draft, onDraft, onSubmit, onQuick, onRetry, onClose }: Props) {
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const logRef = useRef<HTMLDivElement>(null)
 
@@ -55,12 +58,15 @@ export function ChatPanel({ modal, items, stage, busy, reconnecting, cooldown, d
       aria-modal={modal}
       aria-labelledby="chat-judul"
       onKeyDown={(e) => e.key === 'Escape' && onClose()}
-      className="fixed inset-0 z-40 flex flex-col bg-surface sm:inset-auto sm:right-4 sm:bottom-4 sm:h-[min(36rem,calc(100dvh-2rem))] sm:w-96 sm:overflow-hidden sm:rounded-2xl sm:border sm:border-line sm:shadow-2xl"
+      className="fixed inset-0 z-40 flex flex-col bg-surface sm:inset-auto sm:right-4 sm:bottom-22 sm:h-[min(33rem,calc(100dvh-7rem))] sm:w-96 sm:overflow-hidden sm:rounded-2xl sm:border sm:border-line sm:shadow-2xl"
     >
       <div className="flex items-center justify-between gap-3 bg-linear-to-br from-hero-from to-hero-to px-4 py-3 text-white">
-        <h2 id="chat-judul" className="font-bold">
-          Bantuan Chatbot
-        </h2>
+        <div>
+          <h2 id="chat-judul" className="font-bold">
+            Asisten Jabotrip
+          </h2>
+          <p className="text-xs text-white/85">Tanya rute, tarif, jam operasional</p>
+        </div>
         <button type="button" onClick={onClose} aria-label="Tutup chat" className="grid size-9 place-items-center rounded-full text-2xl leading-none hover:bg-white/15">
           ×
         </button>
@@ -68,7 +74,14 @@ export function ChatPanel({ modal, items, stage, busy, reconnecting, cooldown, d
 
       <div ref={logRef} role="log" aria-busy={busy} className="flex-1 space-y-3 overflow-y-auto bg-bg p-4 text-sm">
         {items.length === 0 && (
-          <p className="text-muted">Tanyakan rute, tarif, atau jam operasional transportasi umum di Jabodetabek.</p>
+          <div className="w-fit max-w-[90%] space-y-2 rounded-2xl rounded-bl-sm border border-line bg-surface px-3 py-2">
+            <div className="flex flex-wrap gap-1">
+              {['krl', 'transjakarta', 'mrt', 'lrt'].map((m) => (
+                <ModeBadge key={m} mode={m} />
+              ))}
+            </div>
+            <p>Halo! Saya asisten Jabotrip 👋 Saya bisa bantu soal rute, tarif, dan jam operasional. Mau ke mana hari ini?</p>
+          </div>
         )}
         {items.map((m) =>
           m.role === 'user' ? (
@@ -122,13 +135,22 @@ export function ChatPanel({ modal, items, stage, busy, reconnecting, cooldown, d
         }}
         className="border-t border-line p-3"
       >
+        {items.length === 0 && (
+          <div className="mb-2 flex flex-wrap gap-1.5">
+            {QUICK.map((q) => (
+              <button key={q} type="button" disabled={busy || cooldown > 0} onClick={() => onQuick(q)} className="rounded-full border border-primary px-3 py-1 text-xs font-semibold text-link hover:bg-accent-soft disabled:opacity-60">
+                {q}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="flex items-end gap-2">
           <textarea
             ref={inputRef}
             rows={2}
             maxLength={CHAT_MAX_LENGTH}
             aria-label="Pesan"
-            placeholder="Tulis pertanyaanmu"
+            placeholder="Ketik pertanyaan…"
             value={draft}
             onChange={(e) => onDraft(e.target.value)}
             onKeyDown={(e) => {

@@ -124,7 +124,7 @@ describe('chat mengambang', () => {
     render(<App />)
     await user.click(screen.getByRole('button', { name: 'TransJakarta' }))
     expect(screen.getByLabelText('Pesan')).toHaveValue('Bagaimana naik TransJakarta dari ')
-    expect(screen.getByRole('log')).not.toHaveTextContent('TransJakarta')
+    expect(screen.getByRole('log')).not.toHaveTextContent('Bagaimana naik TransJakarta')
 
     await user.click(screen.getAllByRole('button', { name: 'Tanya tarif & jam operasional' })[0]!)
     expect(screen.getByRole('log')).toHaveTextContent('Berapa tarif dan jam operasional KRL')
