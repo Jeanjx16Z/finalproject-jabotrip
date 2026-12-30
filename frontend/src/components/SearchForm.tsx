@@ -31,6 +31,15 @@ export function SearchForm({ busy, onSubmit, initial }: Props) {
   const [time, setTime] = useState(() => nowHHMM())
   const [errors, setErrors] = useState<FieldErrors>({})
 
+  /** Ganti tab: stasiun terpilih dari moda lain dikosongkan agar tidak ikut terkirim. */
+  function changeMode(next: ModeChoice) {
+    setMode(next)
+    const keep = (f: StationFieldValue) => (next !== 'all' && f.station && f.station.mode !== next ? EMPTY : f)
+    setOrigin(keep)
+    setDestination(keep)
+    setErrors({})
+  }
+
   function swap() {
     setOrigin(destination)
     setDestination(origin)
@@ -64,11 +73,11 @@ export function SearchForm({ busy, onSubmit, initial }: Props) {
 
   return (
     <form onSubmit={submit} noValidate aria-label="Cari rute" className="space-y-4 rounded-2xl border border-line bg-surface p-4 shadow-xl md:p-6">
-      <ModeTabs value={mode} onChange={setMode} />
+      <ModeTabs value={mode} onChange={changeMode} />
 
       <div className="grid items-start gap-3 lg:grid-cols-[1fr_22rem]">
       <div className="grid items-start gap-3 md:grid-cols-[1fr_auto_1fr]">
-        <StationCombobox label="Lokasi awal" value={origin} onChange={setOrigin} error={errors.origin} />
+        <StationCombobox mode={mode} label="Lokasi awal" value={origin} onChange={setOrigin} error={errors.origin} />
         <button
           type="button"
           onClick={swap}
@@ -79,7 +88,7 @@ export function SearchForm({ busy, onSubmit, initial }: Props) {
             <path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7" />
           </svg>
         </button>
-        <StationCombobox label="Lokasi tujuan" value={destination} onChange={setDestination} error={errors.destination} />
+        <StationCombobox mode={mode} label="Lokasi tujuan" value={destination} onChange={setDestination} error={errors.destination} />
       </div>
 
       <div className="grid items-start gap-3 md:grid-cols-[8.5rem_1fr]">

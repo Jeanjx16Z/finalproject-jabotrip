@@ -17,12 +17,23 @@ async function pick(user: User, field: string, query: string, option: RegExp) {
   await user.click(await screen.findByRole('option', { name: option }))
 }
 
-async function fillAndSubmit(user: User, time = '07:30') {
-  await pick(user, 'Lokasi awal', 'alfa', /Contoh Alfa.*KRL/)
+async function fillAndSubmit(user: User, time = '07:30', origin = /Contoh Alfa.*KRL/) {
+  await pick(user, 'Lokasi awal', 'alfa', origin)
   await pick(user, 'Lokasi tujuan', 'beta', /Contoh Beta/)
   fireEvent.change(screen.getByLabelText('Jam berangkat'), { target: { value: time } })
   await user.click(screen.getByRole('button', { name: 'Cari Rute & Estimasi' }))
 }
+
+/** Stasiun contoh dengan moda tertentu, karena saran kini mengikuti tab. */
+const stationsOf = (mode: string) =>
+  http.get('/api/stations', ({ request }) => {
+    const q = new URL(request.url).searchParams.get('q')!.toLowerCase()
+    return HttpResponse.json(
+      ['Alfa', 'Beta']
+        .map((n) => ({ id: `mock-${n.toLowerCase()}`, name: `Contoh ${n}`, mode, lines: [] }))
+        .filter((x) => x.name.toLowerCase().includes(q)),
+    )
+  })
 
 describe('autocomplete stasiun', () => {
   it('menampilkan saran dan menetapkan pilihan dengan klik', async () => {
@@ -152,11 +163,34 @@ describe('form dan kontrol', () => {
     render(<RouteSearch />)
     expect(screen.getByRole('radio', { name: 'Semua' })).toBeChecked()
     expect(screen.getByRole('button', { name: 'TransJakarta' })).toBeDisabled()
+    server.use(stationsOf('mrt'))
     await user.click(screen.getByRole('radio', { name: 'MRT' }))
     expect(screen.getByRole('radio', { name: 'MRT' })).toBeChecked()
-    await fillAndSubmit(user, '21:15')
+    await fillAndSubmit(user, '21:15', /Contoh Alfa/)
     await screen.findByText('Hasil Pencarian')
     expect(body).toEqual({ origin_id: 'mock-alfa', destination_id: 'mock-beta', depart_at: '21:15', mode: 'mrt_lrt' })
+  })
+})
+
+describe('saran stasiun mengikuti tab moda', () => {
+  const station = (mode: string) => ({ id: mode, name: `Halte ${mode}`, mode, lines: [] })
+
+  it('hanya menyarankan stasiun moda terpilih dan mengosongkan pilihan moda lain', async () => {
+    server.use(http.get('/api/stations', () => HttpResponse.json(['krl', 'mrt', 'lrt'].map(station))))
+    const user = userEvent.setup()
+    render(<RouteSearch />)
+    const input = screen.getByRole('combobox', { name: 'Lokasi awal' })
+
+    await user.click(screen.getByRole('radio', { name: 'MRT' }))
+    await user.type(input, 'Halte')
+    expect(await screen.findByRole('option', { name: /Halte mrt/ })).toBeInTheDocument()
+    expect(screen.getAllByRole('option')).toHaveLength(1)
+    await user.click(screen.getByRole('option'))
+
+    await user.click(screen.getByRole('radio', { name: 'Semua' }))
+    expect(input).toHaveValue('Halte mrt')
+    await user.click(screen.getByRole('radio', { name: 'KRL' }))
+    expect(input).toHaveValue('')
   })
 })
 
@@ -177,9 +211,10 @@ describe('filter MRT/LRT dan simpan rute', () => {
     localStorage.clear()
     server.use(http.post('/api/routes', () => HttpResponse.json({ routes: [route('mrt'), route('lrt')] })))
     const user = userEvent.setup()
+    server.use(stationsOf('lrt'))
     render(<RouteSearch />)
     await user.click(screen.getByRole('radio', { name: 'LRT' }))
-    await fillAndSubmit(user)
+    await fillAndSubmit(user, '07:30', /Contoh Alfa/)
     const list = await screen.findByRole('list', { name: 'Alternatif rute' })
     expect(within(list).getAllByRole('button', { name: /Simpan rute/ })).toHaveLength(1)
 

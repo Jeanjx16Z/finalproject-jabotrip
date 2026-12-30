@@ -14,6 +14,8 @@ interface Props {
   label: string
   value: StationFieldValue
   onChange: (value: StationFieldValue) => void
+  /** Batasi saran ke satu moda. 'all' menampilkan semuanya. */
+  mode?: string
   error?: string
 }
 
@@ -21,7 +23,7 @@ interface Props {
  * Combobox ARIA 1.2: ketik untuk mencari, panah atas/bawah untuk memilih, Enter untuk menetapkan,
  * Escape untuk menutup. Hanya stasiun dari server yang bisa dipilih, karena API butuh id stasiun.
  */
-export function StationCombobox({ label, value, onChange, error }: Props) {
+export function StationCombobox({ label, value, onChange, error, mode = 'all' }: Props) {
   const id = useId()
   const listId = `${id}-list`
   const hintId = `${id}-hint`
@@ -31,6 +33,9 @@ export function StationCombobox({ label, value, onChange, error }: Props) {
 
   // Saat stasiun sudah dipilih, tidak perlu mencari lagi
   const search = useStationSearch(value.text, open && value.station === null)
+  // Server mengembalikan semua yang cocok, jadi penyaringan moda cukup di klien
+  const stations = mode === 'all' ? search.stations : search.stations.filter((s) => s.mode === mode)
+  const modeName = mode === 'all' ? '' : ` ${modeLabel(mode)}`
   const showPopup = open && value.station === null && search.status !== 'idle'
 
   function select(station: Station) {
@@ -40,7 +45,7 @@ export function StationCombobox({ label, value, onChange, error }: Props) {
   }
 
   function onKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
-    const count = search.stations.length
+    const count = stations.length
     if (e.key === 'ArrowDown') {
       e.preventDefault()
       setOpen(true)
@@ -49,7 +54,7 @@ export function StationCombobox({ label, value, onChange, error }: Props) {
       e.preventDefault()
       if (count > 0) setActive((i) => (i <= 0 ? count - 1 : i - 1))
     } else if (e.key === 'Enter' && open && active >= 0) {
-      const chosen = search.stations[active]
+      const chosen = stations[active]
       if (chosen) {
         e.preventDefault() // jangan kirim form; Enter di sini berarti memilih saran
         select(chosen)
@@ -79,7 +84,7 @@ export function StationCombobox({ label, value, onChange, error }: Props) {
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
         value={value.text}
-        placeholder="Ketik nama stasiun"
+        placeholder={`Ketik nama stasiun${modeName}`}
         onChange={(e) => {
           // Mengubah teks membatalkan pilihan sebelumnya agar id yang terkirim selalu sesuai teks
           onChange({ text: e.target.value, station: null })
@@ -120,14 +125,14 @@ export function StationCombobox({ label, value, onChange, error }: Props) {
               {search.message}
             </p>
           )}
-          {search.status === 'ready' && search.stations.length === 0 && (
+          {search.status === 'ready' && stations.length === 0 && (
             <p role="status" className="px-3 py-3 text-sm text-muted">
-              Stasiun tidak ditemukan. Coba kata kunci lain.
+              Stasiun{modeName} tidak ditemukan. Coba kata kunci lain.
             </p>
           )}
-          {search.status === 'ready' && search.stations.length > 0 && (
+          {search.status === 'ready' && stations.length > 0 && (
             <ul id={listId} role="listbox" aria-label={`Saran ${label.toLowerCase()}`} className="max-h-64 overflow-y-auto">
-              {search.stations.map((s, i) => (
+              {stations.map((s, i) => (
                 <li
                   key={s.id}
                   id={`${id}-opt-${i}`}
