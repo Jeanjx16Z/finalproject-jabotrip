@@ -40,3 +40,13 @@ run('lrt', 'Matraman,Pramuka', [1800, 460], [80, 0])
 run('lrt', 'Rawamangun,Velodrome', [2070, 460], [100, 0])
 run('lrt', 'Equestrian,Pulomas', [2260, 390], [0, -70])
 run('lrt', 'Boulevard Selatan,Boulevard Utara,Kelapa Gading', [2340, 260], [100, 0])
+
+/** Geser nama stasiun persimpangan agar tidak tertimpa garis. */
+export const LABELS = new Map<string, { dx: number; dy: number; anchor: 'start' | 'middle' | 'end' }>([
+  ['krl:Manggarai', { dx: -14, dy: 30, anchor: 'end' }],
+  ['krl:Sudirman', { dx: -10, dy: 30, anchor: 'end' }],
+  ['krl:Jatinegara', { dx: 0, dy: 34, anchor: 'middle' }],
+  ['krl:Tanah Abang', { dx: -16, dy: 0, anchor: 'end' }],
+  ['krl:Kebayoran', { dx: 14, dy: 14, anchor: 'start' }],
+  ['krl:Pondok Ranji', { dx: 0, dy: 32, anchor: 'middle' }],
+])

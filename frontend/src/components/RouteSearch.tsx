@@ -59,7 +59,7 @@ export function RouteSearch({ popularRoutes }: Props) {
 
   function pickFromDiagram(field: 'origin' | 'destination', station: Station) {
     setPick((p) => ({ field, station, nonce: (p?.nonce ?? 0) + 1 }))
-    scrollTo('beranda')
+    scrollTo('cari-rute')
   }
 
   function showOnDiagram(route: Route) {

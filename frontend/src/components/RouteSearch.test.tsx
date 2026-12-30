@@ -194,6 +194,38 @@ describe('saran stasiun mengikuti tab moda', () => {
   })
 })
 
+describe('rute dengan jalan kaki', () => {
+  it('menulis "Jalan kaki" tanpa kode moda, dan garisnya terbagi per ruas', async () => {
+    const step = (mode: string, line: string, from: string, to: string) => ({ from, to, mode, line, duration_min: 10 })
+    server.use(
+      http.post('/api/routes', () =>
+        HttpResponse.json({
+          routes: [
+            {
+              labels: ['tercepat'],
+              modes: ['mrt', 'krl'],
+              depart_at: '07:30',
+              arrive_at: '08:00',
+              duration_min: 30,
+              transfers: 1,
+              fare_idr: 3000,
+              is_estimate: true,
+              steps: [step('mrt', 'MRT A', 'A', 'B'), step('transfer', 'Jalan kaki', 'B', 'C'), step('krl', 'KRL B', 'C', 'D')],
+            },
+          ],
+        }),
+      ),
+    )
+    const user = userEvent.setup()
+    const { container } = render(<RouteSearch />)
+    await fillAndSubmit(user)
+    await user.click(await screen.findByRole('button', { name: /Lihat detail langkah/ }))
+    expect(container.textContent).toContain('Jalan kaki: B → C')
+    expect(container.textContent).not.toMatch(/transfer jalan kaki/i)
+    expect([...container.querySelectorAll('[data-leg]')].map((e) => e.getAttribute('data-leg'))).toEqual(['mrt', 'transfer', 'krl'])
+  })
+})
+
 describe('filter MRT/LRT dan simpan rute', () => {
   const route = (mode: string): Route => ({
     labels: ['tercepat'],

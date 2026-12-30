@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 
 import edgesJson from '../../../data/edges.json'
 import stationsJson from '../../../data/stations.json'
@@ -66,6 +66,9 @@ export default function LineDiagram({ highlight, onPick, onClearHighlight }: Pro
     </div>
   )
   const picked = selected ? stations.get(selected.replace(/^\d+-/, '')) : undefined
+
+  // Panel pilihan ada di bawah peta, jadi digulirkan ke layar begitu muncul
+  const reveal = useCallback((el: HTMLDivElement | null) => el?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }), [])
 
   const resetMap = () => {
     choose(ALL)
@@ -163,7 +166,7 @@ export default function LineDiagram({ highlight, onPick, onClearHighlight }: Pro
           </div>
         )}
         {picked && (
-          <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl bg-accent-soft p-3">
+          <div key={selected} ref={reveal} className="mt-3 flex scroll-mb-24 flex-wrap items-center gap-3 rounded-xl bg-accent-soft p-3">
             <p className="font-bold">{picked.name}</p>
             {actions(picked)}
             <button type="button" onClick={() => setSelected(null)} className="ml-auto text-sm font-semibold underline">

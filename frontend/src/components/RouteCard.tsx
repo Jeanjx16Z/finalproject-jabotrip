@@ -17,7 +17,6 @@ export function RouteCard({ route, saved, onToggleSave, onShow }: { route: Route
   const from = route.steps[0]?.from
   const to = route.steps.at(-1)?.to
   const mode = route.modes[0] ?? ''
-  const color = LINE_COLORS[mode] ?? 'bg-primary'
 
   // Gabungkan ruas berurutan pada jalur yang sama menjadi satu langkah
   const legs = route.steps.reduce<Route['steps']>((list, s) => {
@@ -84,7 +83,7 @@ export function RouteCard({ route, saved, onToggleSave, onShow }: { route: Route
           </li>
           {legs.map((s, i) => (
             <li key={i} className={dot}>
-              <span className="font-semibold">{s.line.startsWith(modeLabel(s.mode)) ? s.line : `${modeLabel(s.mode)} ${s.line}`}</span>
+              <span className="font-semibold">{s.mode === 'transfer' || s.line.startsWith(modeLabel(s.mode)) ? s.line : `${modeLabel(s.mode)} ${s.line}`}</span>
               : {s.from} → {s.to} <span className="text-muted">({s.duration_min} mnt)</span>
             </li>
           ))}
@@ -96,7 +95,16 @@ export function RouteCard({ route, saved, onToggleSave, onShow }: { route: Route
       {from && to && (
         <div aria-hidden="true" className="mt-4">
           <div className="relative h-8">
-            <span className={`absolute inset-x-0 top-3 h-2 rounded-full ${color}`} />
+            <span className="absolute inset-x-0 top-3 flex h-2 overflow-hidden rounded-full">
+              {legs.map((s, i) => (
+                <span
+                  key={i}
+                  data-leg={s.mode}
+                  className={s.mode === 'transfer' ? 'border-y-4 border-dotted border-muted' : (LINE_COLORS[s.mode] ?? 'bg-primary')}
+                  style={{ flexGrow: Math.max(s.duration_min, 1), flexBasis: 0 }}
+                />
+              ))}
+            </span>
             <span className="vehicle absolute top-0 grid size-8 place-items-center rounded-full border-2 border-primary bg-surface">
               {mode === 'transjakarta' ? '🚌' : '🚆'}
             </span>

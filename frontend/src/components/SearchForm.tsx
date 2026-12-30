@@ -86,7 +86,8 @@ export function SearchForm({ busy, onSubmit, onReset, initial, pick }: Props) {
   }
 
   return (
-    <form onSubmit={submit} noValidate aria-label="Cari rute" className="space-y-4 rounded-2xl border border-line bg-surface p-4 shadow-xl md:p-6">
+    <form
+      id="cari-rute" onSubmit={submit} noValidate aria-label="Cari rute" className="space-y-4 rounded-2xl border border-line bg-surface p-4 shadow-xl md:p-6">
       <ModeTabs value={mode} onChange={changeMode} />
 
       <div className="grid items-start gap-3 lg:grid-cols-[1fr_22rem]">

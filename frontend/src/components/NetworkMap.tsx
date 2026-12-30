@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Station } from '../api/types'
 import { type Edge, WALK_MODE } from '../lib/lines'
 import { LINE_COLORS } from '../lib/lineStyle'
-import { MAP_HEIGHT, MAP_WIDTH, POSITIONS } from '../lib/mapLayout'
+import { LABELS, MAP_HEIGHT, MAP_WIDTH, POSITIONS } from '../lib/mapLayout'
 import { modeLabel } from '../lib/format'
 
 interface Props {
@@ -84,6 +84,8 @@ export function NetworkMap({ stations, edges, highlight, selected, onSelect }: P
               const q = at(e.from === s.id ? e.to : e.from)
               return !!q && Math.abs(q[0] - p[0]) > Math.abs(q[1] - p[1])
             })
+            const label = LABELS.get(`${s.mode}:${s.name}`)
+            const tilted = flat && !label
             const active = selected === s.id || hover === s.id || onIds.has(s.id)
             return (
               <g
@@ -108,9 +110,10 @@ export function NetworkMap({ stations, edges, highlight, selected, onSelect }: P
                 <circle cx={p[0]} cy={p[1]} r={18} fill="transparent" />
                 <circle cx={p[0]} cy={p[1]} r={hover === s.id ? 13 : active ? 10 : 7} fill={active ? 'var(--ink)' : 'var(--surface)'} stroke="var(--ink)" strokeWidth={3} />
                 <text
-                  x={p[0] + (flat ? 6 : 14)}
-                  y={p[1] + (flat ? -14 : 5)}
-                  transform={flat ? `rotate(-40 ${p[0] + 6} ${p[1] - 14})` : undefined}
+                  x={p[0] + (label?.dx ?? (flat ? 6 : 14))}
+                  y={p[1] + (label?.dy ?? (flat ? -14 : 5))}
+                  textAnchor={label?.anchor}
+                  transform={tilted ? `rotate(-40 ${p[0] + 6} ${p[1] - 14})` : undefined}
                   fontSize={hover === s.id ? 22 : 15}
                   fontWeight={active ? 700 : 500}
                   fill="var(--ink)"
