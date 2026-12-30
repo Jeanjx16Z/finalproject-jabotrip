@@ -1,4 +1,4 @@
-"""Tool agent: search_docs (Qdrant), find_route (graph), web_search (Exa)."""
+"""Tool agent: search_docs (Qdrant), find_route (graph), web_search (Exa), find_place_access (daftar tempat)."""
 import difflib
 import functools
 import logging
@@ -12,6 +12,7 @@ from pydantic import ValidationError
 from qdrant_client import QdrantClient
 
 from app.config import Settings
+from app.landmarks import Landmarks
 from app.routing import Network
 from app.schemas import RouteRequest
 
@@ -37,6 +38,7 @@ class Toolkit:
     embed_query: Callable[[str], list[float]]
     network: Network
     exa: object | None = None  # klien Exa; None bila nonaktif
+    landmarks: Landmarks | None = None  # daftar tempat terkurasi; None bila nonaktif
     # Catatan pemanggilan tool (untuk evaluasi): {"tool", "doc_ids", "text"}
     log: list = field(default_factory=list)
 
@@ -87,7 +89,11 @@ def make_tools(tk: Toolkit) -> list[BaseTool]:
         except Exception:
             logger.exception("search_docs gagal")
             return GAGAL, []
+        # doc_ids tetap hit mentah agar metrik retrieval (hit@k) tidak berubah
         tk.log[-1]["doc_ids"] = [h.payload["doc_id"] for h in hits]
+        logger.info("search_docs q=%r skor=%s", query[:80], [round(h.score, 2) for h in hits])
+        # Buang hit di bawah ambang (cosine) agar tidak jadi konteks atau sumber yang menyesatkan
+        hits = [h for h in hits if h.score >= s.skor_min_sumber]
         if not hits:
             return "Tidak ada dokumen relevan.", []
         content = "\n\n".join(
@@ -95,11 +101,10 @@ def make_tools(tk: Toolkit) -> list[BaseTool]:
             for i, h in enumerate(hits, 1))
         seen, sources = set(), []
         for h in hits:
-            key = (h.payload["source_url"], h.payload["title"])
-            if key not in seen:
-                seen.add(key)
-                sources.append({"title": h.payload["title"], "url": h.payload["source_url"],
-                                "snippet": h.payload["text"][:200], "origin": "dokumen"})
+            url = h.payload["source_url"]
+            if url not in seen:  # dedup per URL; hits sudah terurut skor menurun
+                seen.add(url)
+                sources.append({"title": h.payload["title"], "url": url, "origin": "dokumen"})
         return wrap(content), sources
 
     @tool(response_format="content_and_artifact")
@@ -132,8 +137,7 @@ def make_tools(tk: Toolkit) -> list[BaseTool]:
             lines.append(f"Label: {', '.join(r.labels)} | {r.depart_at}-{r.arrive_at} | "
                          f"{r.duration_min} mnt | transit {r.transfers} | "
                          f"tarif estimasi Rp{r.fare_idr} | {path}")
-        src = {"title": "Mesin rute Jabotrip", "url": "",
-               "snippet": f"{origin} -> {destination}", "origin": "graph"}
+        src = {"title": "Mesin rute Jabotrip", "url": "", "origin": "graph"}
         return "\n".join(lines), [src]
 
     @tool(response_format="content_and_artifact")
@@ -156,8 +160,26 @@ def make_tools(tk: Toolkit) -> list[BaseTool]:
             return "Tidak ada hasil dari situs resmi.", []
         content = "\n\n".join(f"[{i}] {r.title}\n{(r.text or '')[:1500]}"
                               for i, r in enumerate(items, 1))
-        sources = [{"title": r.title or r.url, "url": r.url,
-                    "snippet": (r.text or "")[:200], "origin": "web"} for r in items]
+        sources = [{"title": r.title or r.url, "url": r.url, "origin": "web"} for r in items]
         return wrap(content), sources
 
-    return [search_docs, find_route, web_search]
+    @tool(response_format="content_and_artifact")
+    @recorded("find_place_access")
+    def find_place_access(place: str) -> tuple[str, list[dict]]:
+        """Cari moda transportasi umum dan stasiun/halte terdekat menuju sebuah tempat
+        (mal, kampus, stadion, landmark, kawasan). Gunakan saat tujuan pengguna berupa
+        tempat, bukan nama stasiun."""
+        nama = " ".join(place.split())[:60]  # satu baris, batasi panjang argumen
+        found = tk.landmarks.cari(nama) if tk.landmarks else None
+        if found is None:
+            return (f"Tempat '{nama}' belum ada di daftar tempat Jabotrip. Jangan menolak: "
+                    "beri saran moda tingkat umum tanpa menyebut nama stasiun, halte, "
+                    "atau koridor."), []
+        lines = [f"Tempat: {found.nama}"]
+        for a in found.akses:
+            lines.append(f"- {a.moda}: {', '.join(a.titik)}. {a.catatan}".rstrip())
+        lines.append("Data terkurasi tim Jabotrip, bukan jadwal real-time.")
+        # Tanpa sumber: data internal tidak punya URL publik untuk ditautkan
+        return "\n".join(lines), []
+
+    return [search_docs, find_route, web_search, find_place_access]

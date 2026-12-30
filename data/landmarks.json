@@ -1,0 +1,106 @@
+[
+  {
+    "id": "monas",
+    "nama": "Monas (Monumen Nasional)",
+    "alias": ["monas", "monumen nasional", "tugu monas"],
+    "akses": [
+      {"moda": "KRL", "titik": ["Gondangdia", "Juanda"], "catatan": "Lanjut jalan kaki, ojek online, atau TransJakarta."},
+      {"moda": "MRT", "titik": ["Bundaran HI"], "catatan": "Lanjut TransJakarta atau ojek online ke kawasan Monas."},
+      {"moda": "TransJakarta", "titik": ["Halte Monas"], "catatan": "Cek koridor dan rute di aplikasi Tije."}
+    ],
+    "terverifikasi": false
+  },
+  {
+    "id": "gbk",
+    "nama": "Kawasan Senayan / GBK",
+    "alias": ["gbk", "gelora bung karno", "stadion gbk", "stadiun gbk", "senayan", "istora senayan"],
+    "akses": [
+      {"moda": "MRT", "titik": ["Istora", "Senayan"], "catatan": "Dari stasiun bisa jalan kaki ke area GBK."},
+      {"moda": "KRL", "titik": ["Palmerah"], "catatan": "Lanjut ojek online atau TransJakarta ke area GBK."}
+    ],
+    "terverifikasi": false
+  },
+  {
+    "id": "mal-senayan",
+    "nama": "Plaza Senayan dan Senayan City",
+    "alias": ["plaza senayan", "senayan city", "mal senayan", "plangi"],
+    "akses": [
+      {"moda": "MRT", "titik": ["Senayan"], "catatan": "Lanjut jalan kaki atau ojek online singkat."}
+    ],
+    "terverifikasi": false
+  },
+  {
+    "id": "kuningan-city",
+    "nama": "Kuningan City",
+    "alias": ["kuningan city", "mall kuningan city", "mal kuningan city", "kuncit"],
+    "akses": [
+      {"moda": "MRT", "titik": ["Setiabudi", "Dukuh Atas"], "catatan": "Lanjut ojek online atau TransJakarta ke Kuningan City."}
+    ],
+    "terverifikasi": false
+  },
+  {
+    "id": "grand-indonesia",
+    "nama": "Grand Indonesia dan Plaza Indonesia (Thamrin)",
+    "alias": ["grand indonesia", "plaza indonesia", "bundaran hi", "thamrin"],
+    "akses": [
+      {"moda": "MRT", "titik": ["Bundaran HI"], "catatan": "Dari stasiun bisa dicapai dengan jalan kaki."}
+    ],
+    "terverifikasi": false
+  },
+  {
+    "id": "blok-m",
+    "nama": "Blok M",
+    "alias": ["blok m", "blok m plaza", "blok m square", "terminal blok m"],
+    "akses": [
+      {"moda": "MRT", "titik": ["Blok M"], "catatan": "Stasiun berada di kawasan Blok M."},
+      {"moda": "TransJakarta", "titik": ["Terminal Blok M"], "catatan": "Cek koridor dan rute di aplikasi Tije."}
+    ],
+    "terverifikasi": false
+  },
+  {
+    "id": "kota-tua",
+    "nama": "Kota Tua",
+    "alias": ["kota tua", "museum fatahillah", "fatahillah"],
+    "akses": [
+      {"moda": "KRL", "titik": ["Jakarta Kota"], "catatan": "Dari stasiun bisa jalan kaki ke kawasan Kota Tua."}
+    ],
+    "terverifikasi": false
+  },
+  {
+    "id": "tanah-abang",
+    "nama": "Pasar Tanah Abang",
+    "alias": ["tanah abang", "pasar tanah abang"],
+    "akses": [
+      {"moda": "KRL", "titik": ["Tanah Abang"], "catatan": "Lanjut jalan kaki ke area pasar."},
+      {"moda": "TransJakarta", "titik": ["Halte Tanah Abang"], "catatan": "Cek koridor dan rute di aplikasi Tije."}
+    ],
+    "terverifikasi": false
+  },
+  {
+    "id": "ui-depok",
+    "nama": "Universitas Indonesia (Depok)",
+    "alias": ["universitas indonesia", "ui depok", "kampus ui", "ui"],
+    "akses": [
+      {"moda": "KRL", "titik": ["Universitas Indonesia", "Pondok Cina"], "catatan": "Lanjut jalan kaki atau bus kampus."}
+    ],
+    "terverifikasi": false
+  },
+  {
+    "id": "jiv",
+    "nama": "Jakarta International Velodrome (Rawamangun)",
+    "alias": ["jakarta international velodrome", "velodrome", "jiv", "velodrome rawamangun"],
+    "akses": [
+      {"moda": "LRT", "titik": ["Velodrome"], "catatan": "Stasiun berada di dekat velodrome."}
+    ],
+    "terverifikasi": false
+  },
+  {
+    "id": "pasar-senen",
+    "nama": "Pasar Senen",
+    "alias": ["pasar senen", "senen"],
+    "akses": [
+      {"moda": "KRL", "titik": ["Pasar Senen"], "catatan": "Lanjut jalan kaki ke area pasar."}
+    ],
+    "terverifikasi": false
+  }
+]

@@ -35,7 +35,7 @@ def test_settings_memakai_config_kecuali_env_menimpa(tmp_path):
 def test_prompt_versi():
     assert SYSTEM_PROMPT == PROMPTS["v2"]
     assert all(KEAMANAN in p for p in PROMPTS.values())  # keamanan ada di semua versi
-    assert len({*PROMPTS.values()}) == 3
+    assert len({*PROMPTS.values()}) == 4
     with pytest.raises(ValueError):
         get_prompt("v9")
 

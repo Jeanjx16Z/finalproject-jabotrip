@@ -32,7 +32,7 @@ Server:
 ```json
 {"type":"status","stage":"thinking|searching|routing"}
 {"type":"token","content":"str"}
-{"type":"sources","sources":[{"title":"str","url":"str","snippet":"str","origin":"dokumen|web|graph"}]}
+{"type":"sources","sources":[{"title":"str","url":"str","origin":"dokumen|web|graph"}]}
 {"type":"done"}
 {"type":"error","code":"LLM_NOT_CONFIGURED|RATE_LIMITED|INPUT_INVALID|INTERNAL","message":"str"}
 ```

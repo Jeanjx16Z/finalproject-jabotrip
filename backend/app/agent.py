@@ -15,8 +15,12 @@ from app.config import get_settings
 from app.prompts import PROMPTS, get_prompt
 from app.routing import get_network
 from app.tools import Toolkit, make_tools
+from pathlib import Path
+from app.landmarks import Landmarks
+
 
 logger = logging.getLogger("jabotrip.agent")
+
 
 SYSTEM_PROMPT = PROMPTS["v2"]  # versi bawaan; versi aktif dipilih lewat Settings.prompt_version
 
@@ -25,7 +29,8 @@ MAX_SESSIONS = 200     # batas memori
 MAX_TOOL_CALLS = 4     # batas lunak: model diminta menjawab dengan data yang ada
 RECURSION_LIMIT = 25   # batas keras sebagai pengaman
 TIMEOUT_S = 60
-STAGE = {"search_docs": "searching", "web_search": "searching", "find_route": "routing"}
+STAGE = {"search_docs": "searching", "web_search": "searching",
+         "find_route": "routing", "find_place_access": "searching"}
 
 _sessions: OrderedDict[str, list[BaseMessage]] = OrderedDict()
 _slots = asyncio.Semaphore(5)  # batasi pemanggilan LLM paralel demi kuota
@@ -48,9 +53,14 @@ def get_agent():
         embed_query=lambda q: embeddings.embed_query(q, task_type="RETRIEVAL_QUERY"),
         network=get_network(),
         exa=Exa(api_key=exa_key) if exa_key else None,
+        landmarks=Landmarks.load(Path(s.data_dir) / "landmarks.json"),
     )
+    # Parameter sampling hanya diteruskan bila diatur eksplisit (None = default model)
+    opsi = {k: v for k, v in (("temperature", s.temperature),
+                              ("max_output_tokens", s.max_output_tokens)) if v is not None}
     model = ChatGoogleGenerativeAI(model=s.llm_model, google_api_key=key,
-                                   thinking_level=s.thinking_level, max_retries=2, timeout=45)
+                                   thinking_level=s.thinking_level, max_retries=2, timeout=45,
+                                   **opsi)
     return build_agent(model, make_tools(toolkit))
 
 
@@ -104,7 +114,7 @@ async def run_chat(session_id: str, content: str, agent=None) -> AsyncIterator[d
                                 yield {"type": "status", "stage": STAGE.get(call["name"], "thinking")}
                         elif isinstance(msg, ToolMessage) and msg.artifact:
                             for src in msg.artifact:
-                                sources.setdefault((src["origin"], src["url"], src["title"]), src)
+                                sources.setdefault((src["origin"], src["url"] or src["title"]), src)
     except GraphRecursionError:
         yield _error("INTERNAL", "Pertanyaan terlalu kompleks, coba lebih spesifik.")
         return

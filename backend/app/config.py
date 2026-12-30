@@ -19,9 +19,14 @@ class Settings(BaseSettings):
     qdrant_url: str = "http://localhost:6333"
     qdrant_api_key: SecretStr = SecretStr("")
     thinking_level: str = "medium"
+    # Batas relevansi (cosine) agar dokumen tak relevan tidak jadi konteks/sumber. Kalibrasi lewat log.
+    skor_min_sumber: float = 0.60
+    # None = pakai default model; isi hanya bila perlu mengontrol variasi/panjang
+    temperature: float | None = None
+    max_output_tokens: int | None = None
     # Tiga nilai berikut ditimpa best_config.json bila tidak diatur lewat environment
     top_k: int = 5
-    prompt_version: str = "v2"
+    prompt_version: str = "v4"
     chunk_size: int = 800
     best_config_path: str = "../evaluation/best_config.json"
     # Daftar domain resmi dipisah koma; kosong berarti web_search nonaktif
