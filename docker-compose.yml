@@ -1,0 +1,88 @@
+name: jabotrip
+
+x-backend: &backend
+  image: jabotrip-backend:local
+  env_file: .env
+
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.20.0
+    volumes:
+      - qdrant_data:/qdrant/storage
+    healthcheck:
+      # Image qdrant tidak punya curl/wget, jadi cek port lewat bash
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/6333"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  ingest:
+    <<: *backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    command: ["python", "-m", "app.ingest"]
+    depends_on:
+      qdrant:
+        condition: service_healthy
+    restart: "no"
+
+  backend:
+    <<: *backend
+    environment:
+      # Aman karena backend tidak membuka port ke host
+      TRUST_PROXY_HEADERS: "true"
+    depends_on:
+      qdrant:
+        condition: service_healthy
+      ingest:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=8)"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  cloudflared:
+    image: cloudflare/cloudflared:2026.10.7
+    # Quick Tunnel: tanpa akun, URL acak *.trycloudflare.com tampil di log
+    command: ["tunnel", "--no-autoupdate", "--url", "http://frontend:8080"]
+    depends_on:
+      frontend:
+        condition: service_healthy
+    restart: unless-stopped
+
+  mlflow:
+    # Opsional: docker compose --profile mlflow up
+    profiles: ["mlflow"]
+    image: ghcr.io/mlflow/mlflow:v3.19.0
+    command: >
+      mlflow server --host 0.0.0.0 --port 5000
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --artifacts-destination /mlflow/artifacts --serve-artifacts
+    ports:
+      - "127.0.0.1:5000:5000"
+    volumes:
+      - ./evaluation/mlflow-data:/mlflow
+
+volumes:
+  qdrant_data:

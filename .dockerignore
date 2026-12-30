@@ -1,0 +1,13 @@
+# Hanya berkas yang dibutuhkan image; secret tidak boleh ikut
+.git
+.claude
+**/.env
+**/.env.*
+**/node_modules
+**/dist
+**/.venv
+**/__pycache__
+**/.pytest_cache
+evaluation/mlflow-data
+qdrant_storage
+patch frontend
