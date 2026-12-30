@@ -9,6 +9,7 @@ interface Props {
   busy: boolean
   onSubmit: (request: RouteRequest, choice: ModeChoice, origin: Station, destination: Station) => void
   /** Stasiun awal, mis. dari rute populer. Ganti `key` komponen untuk menerapkan nilai baru. */
+  onReset: () => void
   initial?: { origin: Station; destination: Station }
   /** Stasiun yang dipilih dari diagram jalur; nonce baru berarti pilihan baru. */
   pick?: { field: 'origin' | 'destination'; station: Station; nonce: number } | null
@@ -22,7 +23,7 @@ interface FieldErrors {
   time?: string
 }
 
-export function SearchForm({ busy, onSubmit, initial, pick }: Props) {
+export function SearchForm({ busy, onSubmit, onReset, initial, pick }: Props) {
   const [mode, setMode] = useState<ModeChoice>('all')
   const [origin, setOrigin] = useState<StationFieldValue>(() =>
     initial ? { text: initial.origin.name, station: initial.origin } : EMPTY,
@@ -132,6 +133,11 @@ export function SearchForm({ busy, onSubmit, initial, pick }: Props) {
           {busy ? 'Mencari rute…' : 'Cari Rute & Estimasi'}
         </button>
       </div>
+      </div>
+      <div className="flex justify-end">
+        <button type="button" onClick={onReset} className="text-sm font-semibold text-link underline">
+          Reset pencarian
+        </button>
       </div>
     </form>
   )

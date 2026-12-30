@@ -23,11 +23,12 @@ export interface Highlight {
 
 interface Props {
   highlight: Highlight | null
+  onClearHighlight: () => void
   onPick: (field: 'origin' | 'destination', station: Station) => void
 }
 
 /** Diagram skematik per jalur, dibangun dari data/ tim saat build. */
-export default function LineDiagram({ highlight, onPick }: Props) {
+export default function LineDiagram({ highlight, onPick, onClearHighlight }: Props) {
   const [name, setName] = useState(ALL)
   const [selected, setSelected] = useState<string | null>(null)
   const [seen, setSeen] = useState(highlight)
@@ -36,6 +37,8 @@ export default function LineDiagram({ highlight, onPick }: Props) {
     setSeen(highlight)
     if (highlight) setName(ALL)
   }
+
+  const [version, setVersion] = useState(0)
 
   const line = lines.find((l) => l.name === name) ?? lines[0]!
   const color = LINE_COLORS[line.name] ?? 'var(--primary)'
@@ -64,8 +67,14 @@ export default function LineDiagram({ highlight, onPick }: Props) {
   )
   const picked = selected ? stations.get(selected.replace(/^\d+-/, '')) : undefined
 
+  const resetMap = () => {
+    choose(ALL)
+    setVersion((v) => v + 1) // ukuran dan posisi geser kembali ke awal
+    onClearHighlight()
+  }
+
   return (
-    <>
+    <div onKeyDown={(e) => e.key === 'Escape' && setSelected(null)}>
       <div role="group" aria-label="Pilih jalur" className="mt-4 flex flex-wrap gap-2">
         <button
           type="button"
@@ -88,12 +97,15 @@ export default function LineDiagram({ highlight, onPick }: Props) {
             {l.name}
           </button>
         ))}
+        <button type="button" onClick={resetMap} className="ml-auto text-sm font-semibold text-link underline">
+          Reset peta
+        </button>
       </div>
 
       <div className="mt-4 rounded-2xl border border-line bg-surface p-4">
         {name === ALL ? (
           <>
-            <NetworkMap stations={stations} edges={edgesJson} highlight={highlight?.keys ?? null} selected={selected} onSelect={setSelected} />
+            <NetworkMap key={version} stations={stations} edges={edgesJson} highlight={highlight?.keys ?? null} selected={selected} onSelect={(id) => setSelected(selected === id ? null : id)} />
             <ul aria-label="Keterangan warna" className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs">
               {lines.map((l) => (
                 <li key={l.name} className="flex items-center gap-1.5">
@@ -154,9 +166,12 @@ export default function LineDiagram({ highlight, onPick }: Props) {
           <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl bg-accent-soft p-3">
             <p className="font-bold">{picked.name}</p>
             {actions(picked)}
+            <button type="button" onClick={() => setSelected(null)} className="ml-auto text-sm font-semibold underline">
+              Batal
+            </button>
           </div>
         )}
       </div>
-    </>
+    </div>
   )
 }

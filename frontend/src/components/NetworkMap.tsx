@@ -20,6 +20,7 @@ const TOP = 80 // ruang untuk nama miring di baris teratas
 
 export function NetworkMap({ stations, edges, highlight, selected, onSelect }: Props) {
   const [zoom, setZoom] = useState(1)
+  const [hover, setHover] = useState<string | null>(null)
   const box = useRef<HTMLDivElement>(null)
   const at = (id: string) => {
     const s = stations.get(id)!
@@ -49,6 +50,9 @@ export function NetworkMap({ stations, edges, highlight, selected, onSelect }: P
           </button>
         ))}
       </div>
+      <p aria-live="polite" className="mb-2 min-h-5 text-sm font-semibold">
+        {hover ? `${stations.get(hover)!.name} · ${[...new Set(edges.filter((e) => e.mode !== WALK_MODE && (e.from === hover || e.to === hover)).map((e) => e.line))].join(', ')}` : ''}
+      </p>
       <div ref={box} tabIndex={0} role="region" aria-label="Peta lengkap jaringan" className="max-h-[70vh] overflow-auto rounded-xl border border-line bg-bg">
         <svg width={MAP_WIDTH * zoom} height={(MAP_HEIGHT + TOP) * zoom} viewBox={`0 ${-TOP} ${MAP_WIDTH} ${MAP_HEIGHT + TOP}`} className="block">
           {edges.map((e, i) => {
@@ -80,7 +84,7 @@ export function NetworkMap({ stations, edges, highlight, selected, onSelect }: P
               const q = at(e.from === s.id ? e.to : e.from)
               return !!q && Math.abs(q[0] - p[0]) > Math.abs(q[1] - p[1])
             })
-            const active = selected === s.id || onIds.has(s.id)
+            const active = selected === s.id || hover === s.id || onIds.has(s.id)
             return (
               <g
                 key={s.id}
@@ -89,6 +93,10 @@ export function NetworkMap({ stations, edges, highlight, selected, onSelect }: P
                 aria-label={`Stasiun ${s.name}, ${modeLabel(s.mode)}`}
                 aria-pressed={selected === s.id}
                 onClick={() => onSelect(s.id)}
+                onPointerEnter={() => setHover(s.id)}
+                onPointerLeave={() => setHover(null)}
+                onFocus={() => setHover(s.id)}
+                onBlur={() => setHover(null)}
                 onKeyDown={(event) => {
                   if (event.key === 'Enter' || event.key === ' ') {
                     event.preventDefault()
@@ -98,12 +106,12 @@ export function NetworkMap({ stations, edges, highlight, selected, onSelect }: P
                 className="cursor-pointer"
               >
                 <circle cx={p[0]} cy={p[1]} r={18} fill="transparent" />
-                <circle cx={p[0]} cy={p[1]} r={active ? 10 : 7} fill={active ? 'var(--ink)' : 'var(--surface)'} stroke="var(--ink)" strokeWidth={3} />
+                <circle cx={p[0]} cy={p[1]} r={hover === s.id ? 13 : active ? 10 : 7} fill={active ? 'var(--ink)' : 'var(--surface)'} stroke="var(--ink)" strokeWidth={3} />
                 <text
                   x={p[0] + (flat ? 6 : 14)}
                   y={p[1] + (flat ? -14 : 5)}
                   transform={flat ? `rotate(-40 ${p[0] + 6} ${p[1] - 14})` : undefined}
-                  fontSize={15}
+                  fontSize={hover === s.id ? 22 : 15}
                   fontWeight={active ? 700 : 500}
                   fill="var(--ink)"
                   stroke="var(--bg)"

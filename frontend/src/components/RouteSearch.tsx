@@ -24,7 +24,7 @@ interface Props {
 
 /** Form pencarian (menumpuk di tepi bawah hero), hasilnya, dan rute populer. */
 export function RouteSearch({ popularRoutes }: Props) {
-  const { state, search, retry } = useRouteSearch()
+  const { state, search, retry, reset } = useRouteSearch()
   // nonce mengganti key form agar terisi ulang dengan stasiun dari rute populer
   const [preset, setPreset] = useState<{ origin: Station; destination: Station; nonce: number } | null>(null)
 
@@ -44,6 +44,18 @@ export function RouteSearch({ popularRoutes }: Props) {
 
   const [highlight, setHighlight] = useState<Highlight | null>(null)
   const [pick, setPick] = useState<{ field: 'origin' | 'destination'; station: Station; nonce: number } | null>(null)
+
+  const [resets, setResets] = useState(0)
+
+  // Rute tersimpan sengaja tidak dihapus: itu favorit, bukan isian pencarian
+  function resetSearch() {
+    reset()
+    setPreset(null)
+    setPick(null)
+    setCurrent(null)
+    setHighlight(null)
+    setResets((n) => n + 1) // memasang ulang form dan peta dalam keadaan kosong
+  }
 
   function pickFromDiagram(field: 'origin' | 'destination', station: Station) {
     setPick((p) => ({ field, station, nonce: (p?.nonce ?? 0) + 1 }))
@@ -67,7 +79,8 @@ export function RouteSearch({ popularRoutes }: Props) {
     <>
       <div className="relative z-10 mx-auto -mt-16 max-w-6xl px-4">
         <SearchForm
-          key={preset?.nonce ?? 0}
+          key={`${resets}-${preset?.nonce ?? 0}`}
+          onReset={resetSearch}
           initial={preset ?? undefined}
           busy={state.status === 'loading'}
           onSubmit={run}
@@ -103,7 +116,7 @@ export function RouteSearch({ popularRoutes }: Props) {
         </h2>
         <p className="mt-2 text-muted">Ketuk stasiun untuk memakainya di pencarian. Skema, tidak sesuai skala jarak.</p>
         <Suspense fallback={<p className="mt-4 text-muted">Memuat diagram…</p>}>
-          <LineDiagram highlight={highlight} onPick={pickFromDiagram} />
+          <LineDiagram key={resets} onClearHighlight={() => setHighlight(null)} highlight={highlight} onPick={pickFromDiagram} />
         </Suspense>
       </section>
     </>
