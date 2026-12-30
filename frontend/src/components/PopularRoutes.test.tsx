@@ -117,14 +117,17 @@ describe('klik rute populer pada RouteSearch', () => {
     await screen.findByRole('list', { name: 'Alternatif rute' })
     await user.click(screen.getByRole('button', { name: /Contoh Gamma → Contoh Delta/ }))
     expect(screen.getByRole('combobox', { name: 'Lokasi awal' })).toHaveValue('Contoh Gamma')
-    expect(screen.getByRole('radio', { name: 'Semua Moda' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Semua' })).toBeChecked()
   })
 })
 
 describe('FareInfo', () => {
-  it('tidak memuat angka tarif atau jam operasional sama sekali', () => {
-    const { container } = render(<FareInfo />)
-    expect(container.textContent).not.toMatch(/Rp|\d/)
+  it('setiap angka tarif punya tautan sumber, dan tarif mockup tanpa sumber tidak dipakai', () => {
+    render(<FareInfo />)
+    for (const li of screen.getAllByRole('listitem')) {
+      if (/Rp/.test(li.textContent ?? '')) expect(within(li).getByRole('link', { name: 'Sumber' })).toBeInTheDocument()
+    }
+    expect(document.body.textContent).not.toMatch(/3\.500|05\.00|04\.00/)
   })
 
   it('menampilkan empat moda dengan tombol nonaktif tanpa chat', () => {

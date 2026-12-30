@@ -136,3 +136,14 @@ body {
   .hero-train { display: none; }
   .rise, .fab-ring::after { animation: none; }
 }
+
+.vehicle {
+  animation: ride 6s ease-in-out infinite alternate;
+}
+@keyframes ride {
+  from { left: 6%; }
+  to { left: calc(94% - 2rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vehicle { animation: none; left: 6%; }
+}

@@ -58,7 +58,7 @@ export function ChatPanel({ modal, items, stage, busy, reconnecting, cooldown, d
       aria-modal={modal}
       aria-labelledby="chat-judul"
       onKeyDown={(e) => e.key === 'Escape' && onClose()}
-      className="fixed inset-0 z-40 flex flex-col bg-surface sm:inset-auto sm:right-4 sm:bottom-4 sm:h-[min(36rem,calc(100dvh-2rem))] sm:w-96 sm:overflow-hidden sm:rounded-2xl sm:border sm:border-line sm:shadow-2xl"
+      className="fixed inset-0 z-40 flex flex-col bg-surface sm:inset-auto sm:right-4 sm:bottom-22 sm:h-[min(33rem,calc(100dvh-7rem))] sm:w-96 sm:overflow-hidden sm:rounded-2xl sm:border sm:border-line sm:shadow-2xl"
     >
       <div className="flex items-center justify-between gap-3 bg-linear-to-br from-hero-from to-hero-to px-4 py-3 text-white">
         <div>
@@ -151,7 +151,7 @@ export function ChatPanel({ modal, items, stage, busy, reconnecting, cooldown, d
             rows={2}
             maxLength={CHAT_MAX_LENGTH}
             aria-label="Pesan"
-            placeholder="Tulis pertanyaanmu"
+            placeholder="Ketik pertanyaan…"
             value={draft}
             onChange={(e) => onDraft(e.target.value)}
             onKeyDown={(e) => {

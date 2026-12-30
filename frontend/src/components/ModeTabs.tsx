@@ -1,16 +1,19 @@
-import type { RouteMode } from '../api/types'
 import { useChatActions } from '../context/ChatActions'
 import { ModeLogo } from './ModeLogo'
 
+/** Pilihan di layar. API hanya mengenal mrt_lrt, jadi MRT dan LRT disaring di klien. */
+export type ModeChoice = 'all' | 'krl' | 'mrt' | 'lrt'
+
 interface Props {
-  value: RouteMode
-  onChange: (mode: RouteMode) => void
+  value: ModeChoice
+  onChange: (mode: ModeChoice) => void
 }
 
-const OPTIONS: Array<{ value: RouteMode; label: string; logos: string[] }> = [
-  { value: 'all', label: 'Semua Moda', logos: [] },
-  { value: 'krl', label: 'KRL', logos: ['krl'] },
-  { value: 'mrt_lrt', label: 'MRT/LRT', logos: ['mrt', 'lrt'] },
+const OPTIONS: Array<{ value: ModeChoice; label: string }> = [
+  { value: 'all', label: 'Semua' },
+  { value: 'krl', label: 'KRL' },
+  { value: 'mrt', label: 'MRT' },
+  { value: 'lrt', label: 'LRT' },
 ]
 
 const pill = 'inline-flex min-h-11 items-center gap-2 rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors'
@@ -27,13 +30,12 @@ export function ModeTabs({ value, onChange }: Props) {
             key={o.value}
             type="button"
             role="radio"
+            style={{ order: o.value === 'mrt' || o.value === 'lrt' ? 2 : 0 }}
             aria-checked={selected}
             onClick={() => onChange(o.value)}
             className={`${pill} ${selected ? 'border-primary bg-primary text-on-primary' : 'border-line bg-surface hover:border-primary'}`}
           >
-            {o.logos.map((m) => (
-              <ModeLogo key={m} mode={m} size="size-7" />
-            ))}
+            <ModeLogo mode={o.value} size="size-7" />
             {o.label}
           </button>
         )
@@ -43,6 +45,7 @@ export function ModeTabs({ value, onChange }: Props) {
         type="button"
         disabled={!chat?.compose}
         title="Tanyakan lewat chatbot"
+        style={{ order: 1 }}
         onClick={() => chat?.compose?.('Bagaimana naik TransJakarta dari ')}
         className={`${pill} border-line bg-surface enabled:hover:border-primary disabled:text-muted disabled:opacity-70`}
       >

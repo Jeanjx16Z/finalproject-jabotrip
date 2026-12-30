@@ -150,13 +150,45 @@ describe('form dan kontrol', () => {
     )
     const user = userEvent.setup()
     render(<RouteSearch />)
-    expect(screen.getByRole('radio', { name: 'Semua Moda' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Semua' })).toBeChecked()
     expect(screen.getByRole('button', { name: 'TransJakarta' })).toBeDisabled()
-    await user.click(screen.getByRole('radio', { name: 'MRT/LRT' }))
-    expect(screen.getByRole('radio', { name: 'MRT/LRT' })).toBeChecked()
+    await user.click(screen.getByRole('radio', { name: 'MRT' }))
+    expect(screen.getByRole('radio', { name: 'MRT' })).toBeChecked()
     await fillAndSubmit(user, '21:15')
     await screen.findByText('Hasil Pencarian')
     expect(body).toEqual({ origin_id: 'mock-alfa', destination_id: 'mock-beta', depart_at: '21:15', mode: 'mrt_lrt' })
+  })
+})
+
+describe('filter MRT/LRT dan simpan rute', () => {
+  const route = (mode: string): Route => ({
+    labels: ['tercepat'],
+    modes: [mode],
+    depart_at: '07:30',
+    arrive_at: '08:00',
+    duration_min: 30,
+    transfers: 0,
+    fare_idr: 3000,
+    is_estimate: true,
+    steps: [{ from: 'A', to: 'B', mode, line: 'Jalur', duration_min: 30 }],
+  })
+
+  it('tab LRT hanya menampilkan rute LRT, dan rute bisa disimpan lalu dibatalkan', async () => {
+    localStorage.clear()
+    server.use(http.post('/api/routes', () => HttpResponse.json({ routes: [route('mrt'), route('lrt')] })))
+    const user = userEvent.setup()
+    render(<RouteSearch />)
+    await user.click(screen.getByRole('radio', { name: 'LRT' }))
+    await fillAndSubmit(user)
+    const list = await screen.findByRole('list', { name: 'Alternatif rute' })
+    expect(within(list).getAllByRole('button', { name: /Simpan rute/ })).toHaveLength(1)
+
+    await user.click(within(list).getByRole('button', { name: /Simpan rute/ }))
+    expect(screen.getByRole('region', { name: 'Rute tersimpan' })).toHaveTextContent('Contoh Alfa ke Contoh Beta')
+    expect(localStorage.getItem('jt-fav')).toContain('mock-alfa')
+
+    await user.click(within(list).getByRole('button', { name: /Tersimpan/ }))
+    expect(screen.queryByRole('region', { name: 'Rute tersimpan' })).not.toBeInTheDocument()
   })
 })
 

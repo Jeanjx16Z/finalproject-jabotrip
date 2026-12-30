@@ -1,13 +1,13 @@
 import { useState } from 'react'
 
-import type { RouteMode, RouteRequest, Station } from '../api/types'
+import type { RouteRequest, Station } from '../api/types'
 import { isValidHHMM, nowHHMM } from '../lib/format'
-import { ModeTabs } from './ModeTabs'
+import { type ModeChoice, ModeTabs } from './ModeTabs'
 import { StationCombobox, type StationFieldValue } from './StationCombobox'
 
 interface Props {
   busy: boolean
-  onSubmit: (request: RouteRequest) => void
+  onSubmit: (request: RouteRequest, choice: ModeChoice, origin: Station, destination: Station) => void
   /** Stasiun awal, mis. dari rute populer. Ganti `key` komponen untuk menerapkan nilai baru. */
   initial?: { origin: Station; destination: Station }
 }
@@ -21,7 +21,7 @@ interface FieldErrors {
 }
 
 export function SearchForm({ busy, onSubmit, initial }: Props) {
-  const [mode, setMode] = useState<RouteMode>('all')
+  const [mode, setMode] = useState<ModeChoice>('all')
   const [origin, setOrigin] = useState<StationFieldValue>(() =>
     initial ? { text: initial.origin.name, station: initial.origin } : EMPTY,
   )
@@ -49,7 +49,17 @@ export function SearchForm({ busy, onSubmit, initial }: Props) {
     setErrors(next)
     if (next.origin || next.destination || next.time || !origin.station || !destination.station) return
 
-    onSubmit({ origin_id: origin.station.id, destination_id: destination.station.id, depart_at: time, mode })
+    onSubmit(
+      {
+        origin_id: origin.station.id,
+        destination_id: destination.station.id,
+        depart_at: time,
+        mode: mode === 'mrt' || mode === 'lrt' ? 'mrt_lrt' : mode,
+      },
+      mode,
+      origin.station,
+      destination.station,
+    )
   }
 
   return (

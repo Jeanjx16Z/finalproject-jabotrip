@@ -10,6 +10,8 @@ const RETRYABLE = new Set(['NETWORK', 'TIMEOUT', 'INTERNAL', 'RATE_LIMITED', 'IN
 interface Props {
   state: RouteSearchState
   onRetry: () => void
+  saved: boolean
+  onToggleSave: () => void
 }
 
 function Skeleton() {
@@ -31,7 +33,7 @@ function Notice({ title, children }: { title: string; children: React.ReactNode 
   )
 }
 
-export function RouteResults({ state, onRetry }: Props) {
+export function RouteResults({ state, onRetry, saved, onToggleSave }: Props) {
   const headingRef = useRef<HTMLHeadingElement>(null)
 
   // Pindahkan fokus ke judul saat hasil siap, agar pembaca layar mengetahui ada hasil baru
@@ -80,7 +82,7 @@ export function RouteResults({ state, onRetry }: Props) {
       {state.status === 'success' && state.routes.length > 0 && (
         <ul className="space-y-3" aria-label="Alternatif rute">
           {state.routes.map((r, i) => (
-            <RouteCard key={i} route={r} />
+            <RouteCard key={i} route={r} saved={saved} onToggleSave={onToggleSave} />
           ))}
         </ul>
       )}
