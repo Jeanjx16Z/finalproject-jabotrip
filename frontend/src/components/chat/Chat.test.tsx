@@ -74,7 +74,7 @@ describe('chat mengambang', () => {
         content:
           '<img src=x onerror=alert(1)><script>alert(1)</script>\n\n![a](https://jahat.example/p.png) [klik](javascript:alert(1)) [http](http://a.example) aman',
       },
-      { type: 'sources', sources: [{ title: 'Sumber jahat', url: 'javascript:alert(1)', snippet: '<b>x</b>', origin: 'web' }] },
+      { type: 'sources', sources: [{ title: 'Sumber jahat', url: 'javascript:alert(1)', origin: 'web' }, { title: '<b>x</b>', url: '', origin: 'web' }] },
       { type: 'done' },
     )
     const { dialog, ask } = await setup()
@@ -83,6 +83,33 @@ describe('chat mengambang', () => {
     const root = screen.getByRole('dialog')
     expect(root.querySelector('img, script, a, b')).toBeNull()
     expect(dialog.getByText('<b>x</b>')).toBeInTheDocument()
+  })
+
+  it('sumber tanpa url tampil sebagai teks, yang ber-url sebagai tautan', async () => {
+    reply(
+      { type: 'token', content: 'jawab' },
+      {
+        type: 'sources',
+        sources: [
+          { title: 'Peraturan tarif', url: 'https://peraturan.example', origin: 'dokumen' },
+          { title: 'Mesin rute Jabotrip', url: '', origin: 'graph' },
+        ],
+      },
+      { type: 'done' },
+    )
+    const { dialog, ask } = await setup()
+    await ask('tarif')
+    expect(await dialog.findByRole('link', { name: 'Peraturan tarif' })).toHaveAttribute('href', 'https://peraturan.example')
+    expect(dialog.getByText('Mesin rute Jabotrip').closest('a')).toBeNull()
+  })
+
+  it('tidak menampilkan blok Sumber bila daftarnya kosong', async () => {
+    reply({ type: 'token', content: 'jawab' }, { type: 'sources', sources: [] }, { type: 'done' })
+    const { dialog, ask } = await setup()
+    await ask('halo')
+    await dialog.findByText('jawab')
+    await waitFor(() => expect(dialog.getByRole('log')).toHaveAttribute('aria-busy', 'false'))
+    expect(dialog.queryByRole('heading', { name: 'Sumber' })).not.toBeInTheDocument()
   })
 
   it('membatasi input 1000 karakter dan tidak mengirim pesan kosong', async () => {
