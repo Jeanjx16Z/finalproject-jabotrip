@@ -96,7 +96,7 @@ export const wsHandlers = [
       }
       send({
         type: 'sources',
-        sources: [{ title: 'Sumber contoh', url: 'https://example.com', snippet: 'Cuplikan tiruan.', origin: 'dokumen' }],
+        sources: [{ title: 'Sumber contoh', url: 'https://example.com', origin: 'dokumen' }],
       })
       send({ type: 'done' })
     })

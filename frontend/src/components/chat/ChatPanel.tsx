@@ -95,7 +95,6 @@ export function ChatPanel({ modal, items, stage, busy, reconnecting, cooldown, d
                       <li key={i}>
                         <SafeLink url={s.url}>{s.title}</SafeLink>
                         <span className="ml-2 text-xs text-muted">{ORIGIN_TEXT[s.origin]}</span>
-                        <p className="text-xs text-muted">{s.snippet}</p>
                       </li>
                     ))}
                   </ul>

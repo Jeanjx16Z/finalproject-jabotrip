@@ -99,10 +99,10 @@ export function parseApiErrorBody(data: unknown, status: number): ApiError {
 }
 
 function parseSource(v: unknown): ChatSource | null {
-  if (!isRec(v) || !isStr(v.title) || !isStr(v.url) || !isStr(v.snippet) || !oneOf(SOURCE_ORIGINS, v.origin)) {
+  if (!isRec(v) || !isStr(v.title) || !isStr(v.url) || !oneOf(SOURCE_ORIGINS, v.origin)) {
     return null
   }
-  return { title: v.title, url: v.url, snippet: v.snippet, origin: v.origin }
+  return { title: v.title, url: v.url, origin: v.origin }
 }
 
 /**

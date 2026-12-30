@@ -94,7 +94,6 @@ export type SourceOrigin = (typeof SOURCE_ORIGINS)[number]
 export interface ChatSource {
   title: string
   url: string
-  snippet: string
   origin: SourceOrigin
 }
 

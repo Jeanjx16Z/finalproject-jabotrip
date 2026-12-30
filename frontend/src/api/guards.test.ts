@@ -74,7 +74,7 @@ describe('parseServerMessage', () => {
     expect(ok({ type: 'token', content: 'hai' })).toEqual({ type: 'token', content: 'hai' })
     expect(ok({ type: 'done' })).toEqual({ type: 'done' })
     expect(ok({ type: 'error', code: 'INTERNAL', message: 'x' })).toEqual({ type: 'error', code: 'INTERNAL', message: 'x' })
-    expect(ok({ type: 'sources', sources: [{ title: 't', url: 'https://a.id', snippet: 's', origin: 'web' }] })).not.toBeNull()
+    expect(ok({ type: 'sources', sources: [{ title: 't', url: 'https://a.id', origin: 'web' }] })).not.toBeNull()
   })
   it('mengembalikan null untuk data tak valid, tanpa melempar error', () => {
     expect(parseServerMessage('bukan json')).toBeNull()
@@ -85,6 +85,16 @@ describe('parseServerMessage', () => {
     expect(ok({ type: 'token', content: 5 })).toBeNull()
     expect(ok({ type: 'error', code: 'ANEH', message: 'x' })).toBeNull()
     expect(ok({ type: 'sources', sources: [{ title: 't' }] })).toBeNull()
-    expect(ok({ type: 'sources', sources: [{ title: 't', url: 'u', snippet: 's', origin: 'lain' }] })).toBeNull()
+    expect(ok({ type: 'sources', sources: [{ title: 't', url: 'u', origin: 'lain' }] })).toBeNull()
+  })
+
+  it.each([
+    ['tanpa snippet', { title: 't', url: 'https://a.id', origin: 'web' }],
+    ['dengan snippet ekstra (diabaikan)', { title: 't', url: 'https://a.id', origin: 'web', snippet: 's' }],
+    ['dengan url kosong', { title: 'Mesin rute Jabotrip', url: '', origin: 'graph' }],
+  ])('menerima sumber %s', (_name, source) => {
+    const msg = parseServerMessage(JSON.stringify({ type: 'sources', sources: [source] }))
+    const { title, url, origin } = source
+    expect(msg).toEqual({ type: 'sources', sources: [{ title, url, origin }] })
   })
 })
