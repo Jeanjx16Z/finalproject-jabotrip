@@ -10,6 +10,8 @@ interface Props {
   onSubmit: (request: RouteRequest, choice: ModeChoice, origin: Station, destination: Station) => void
   /** Stasiun awal, mis. dari rute populer. Ganti `key` komponen untuk menerapkan nilai baru. */
   initial?: { origin: Station; destination: Station }
+  /** Stasiun yang dipilih dari diagram jalur; nonce baru berarti pilihan baru. */
+  pick?: { field: 'origin' | 'destination'; station: Station; nonce: number } | null
 }
 
 const EMPTY: StationFieldValue = { text: '', station: null }
@@ -20,7 +22,7 @@ interface FieldErrors {
   time?: string
 }
 
-export function SearchForm({ busy, onSubmit, initial }: Props) {
+export function SearchForm({ busy, onSubmit, initial, pick }: Props) {
   const [mode, setMode] = useState<ModeChoice>('all')
   const [origin, setOrigin] = useState<StationFieldValue>(() =>
     initial ? { text: initial.origin.name, station: initial.origin } : EMPTY,
@@ -30,6 +32,17 @@ export function SearchForm({ busy, onSubmit, initial }: Props) {
   )
   const [time, setTime] = useState(() => nowHHMM())
   const [errors, setErrors] = useState<FieldErrors>({})
+
+  const [seenPick, setSeenPick] = useState(0)
+  if (pick && pick.nonce !== seenPick) {
+    setSeenPick(pick.nonce)
+    const value = { text: pick.station.name, station: pick.station }
+    if (pick.field === 'origin') setOrigin(value)
+    else setDestination(value)
+    // Stasiun dari moda lain: kembali ke tab Semua supaya pilihannya sah
+    if (mode !== 'all' && mode !== pick.station.mode) setMode('all')
+    setErrors({})
+  }
 
   /** Ganti tab: stasiun terpilih dari moda lain dikosongkan agar tidak ikut terkirim. */
   function changeMode(next: ModeChoice) {

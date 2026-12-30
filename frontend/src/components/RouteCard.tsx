@@ -9,7 +9,7 @@ const LINE_COLORS: Record<string, string> = { krl: 'bg-[#c92a27]', mrt: 'bg-[#1b
 const dot = 'relative border-l-2 border-line py-1 pl-4 text-sm before:absolute before:top-2 before:-left-1.5 before:size-2.5 before:rounded-full before:bg-primary'
 
 /** Semua teks dari server dirender sebagai teks biasa (React meng-escape otomatis). */
-export function RouteCard({ route, saved, onToggleSave }: { route: Route; saved: boolean; onToggleSave: () => void }) {
+export function RouteCard({ route, saved, onToggleSave, onShow }: { route: Route; saved: boolean; onToggleSave: () => void; onShow: (route: Route) => void }) {
   const [open, setOpen] = useState(false)
   const detailId = useId()
   const dayOffset = arrivalDayOffset(route.depart_at, route.duration_min)
@@ -114,6 +114,9 @@ export function RouteCard({ route, saved, onToggleSave }: { route: Route; saved:
         className="mt-3 rounded-full border border-line px-4 py-1.5 text-sm font-semibold hover:border-primary aria-pressed:border-amber-500 aria-pressed:text-amber-700 dark:aria-pressed:text-amber-300"
       >
         {saved ? '★ Tersimpan' : '☆ Simpan rute'}
+      </button>
+      <button type="button" onClick={() => onShow(route)} className="mt-3 ml-2 rounded-full border border-line px-4 py-1.5 text-sm font-semibold hover:border-primary">
+        Lihat di diagram
       </button>
     </li>
   )

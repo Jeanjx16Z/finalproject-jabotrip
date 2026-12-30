@@ -19,6 +19,8 @@ const dropMockWorker = (): Plugin => ({
 export default defineConfig({
   plugins: [react(), tailwindcss(), dropMockWorker()],
   server: {
+    // Diagram jalur membaca ../data langsung
+    fs: { allow: ['.', '../data'] },
     proxy: {
       '/api': { target: backend, changeOrigin: true },
       '/ws': { target: backend.replace(/^http/, 'ws'), ws: true },

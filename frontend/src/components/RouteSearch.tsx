@@ -1,15 +1,21 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 
-import type { RouteRequest, Station } from '../api/types'
+import type { Route, RouteRequest, Station } from '../api/types'
 import { type SavedRoute, sameRoute, useSavedRoutes } from '../hooks/useSavedRoutes'
 import { useRouteSearch } from '../hooks/useRouteSearch'
 import { nowHHMM } from '../lib/format'
 import type { PopularRoute } from '../lib/popularRoutes'
+import type { Highlight } from './LineDiagram'
 import type { ModeChoice } from './ModeTabs'
 import { PopularRoutes } from './PopularRoutes'
 import { RouteResults } from './RouteResults'
 import { SearchForm } from './SearchForm'
 import { WhyRide } from './WhyRide'
+
+// Data jalur cukup besar, jadi dimuat terpisah
+const LineDiagram = lazy(() => import('./LineDiagram').catch(() => ({ default: () => <p className="mt-4">Diagram jalur gagal dimuat.</p> })))
+
+const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView?.({ behavior: 'smooth' })
 
 interface Props {
   /** Hanya untuk test; lihat PopularRoutes. */
@@ -36,7 +42,23 @@ export function RouteSearch({ popularRoutes }: Props) {
       ? { ...state, routes: state.routes.filter((r) => r.modes.includes(choice)) }
       : state
 
+  const [highlight, setHighlight] = useState<Highlight | null>(null)
+  const [pick, setPick] = useState<{ field: 'origin' | 'destination'; station: Station; nonce: number } | null>(null)
+
+  function pickFromDiagram(field: 'origin' | 'destination', station: Station) {
+    setPick((p) => ({ field, station, nonce: (p?.nonce ?? 0) + 1 }))
+    scrollTo('beranda')
+  }
+
+  function showOnDiagram(route: Route) {
+    const first = route.steps.find((s) => s.mode !== 'transfer')
+    if (!first) return
+    setHighlight({ line: first.line, keys: new Set(route.steps.flatMap((s) => [`${s.line}|${s.from}`, `${s.line}|${s.to}`])) })
+    scrollTo('diagram-jalur')
+  }
+
   function pickPopular(origin: Station, destination: Station) {
+    setPick(null)
     setPreset((p) => ({ origin, destination, nonce: (p?.nonce ?? 0) + 1 }))
     run({ origin_id: origin.id, destination_id: destination.id, depart_at: nowHHMM(), mode: 'all' }, 'all', origin, destination)
   }
@@ -49,6 +71,7 @@ export function RouteSearch({ popularRoutes }: Props) {
           initial={preset ?? undefined}
           busy={state.status === 'loading'}
           onSubmit={run}
+          pick={pick}
         />
       </div>
       {saved.length > 0 && (
@@ -69,10 +92,20 @@ export function RouteSearch({ popularRoutes }: Props) {
         state={shown}
         onRetry={retry}
         saved={current !== null && saved.some((r) => sameRoute(r, current.pair))}
+        onShow={showOnDiagram}
         onToggleSave={() => current && toggle(current.pair)}
       />
       <WhyRide />
       <PopularRoutes onPick={pickPopular} routes={popularRoutes} />
+      <section id="diagram-jalur" aria-labelledby="diagram-judul" className="mx-auto max-w-6xl px-4 py-10">
+        <h2 id="diagram-judul" className="text-2xl font-bold">
+          Diagram Jalur
+        </h2>
+        <p className="mt-2 text-muted">Ketuk stasiun untuk memakainya di pencarian. Skema, tidak sesuai skala jarak.</p>
+        <Suspense fallback={<p className="mt-4 text-muted">Memuat diagram…</p>}>
+          <LineDiagram highlight={highlight} onPick={pickFromDiagram} />
+        </Suspense>
+      </section>
     </>
   )
 }

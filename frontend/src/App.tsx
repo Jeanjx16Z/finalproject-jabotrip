@@ -6,7 +6,6 @@ import { HealthNotice } from './components/HealthNotice'
 import { Hero } from './components/Hero'
 import { MockBadge } from './components/MockBadge'
 import { RouteSearch } from './components/RouteSearch'
-import { StationList } from './components/StationList'
 import { useHealth } from './hooks/useHealth'
 import { useTheme } from './hooks/useTheme'
 
@@ -25,7 +24,6 @@ export default function App() {
       <main id="konten">
         <Hero />
         <RouteSearch />
-        <StationList />
         <FareInfo />
       </main>
       <Footer />
